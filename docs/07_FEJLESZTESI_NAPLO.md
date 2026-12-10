@@ -120,3 +120,11 @@ A következő munkaszakaszoknál ezt a szerkezetet használjuk:
 - Külön **Lezárva** állapotot nem tartunk fenn, és nem vezetünk be külön bejelentői megerősítést vagy automatikus várakozási időt.
 - Ezzel egyszerűsítjük az ügykezelési folyamatot, és csökkentjük az MVP határidő-kockázatát.
 - A User Stories dokumentum 8. fejezetében a hét állapot hatra módosult.
+
+
+### 2026-12-10 – Lezárt ügyek végleges kezelése
+
+- Jóváhagytuk, hogy a **Megoldva** állapot végleges lezárást jelentsen; lezárt ügyet nem lehet újranyitni.
+- Ha egy probléma ismét jelentkezik, új bejelentést kell létrehozni.
+- Az új bejelentés hivatkozhat a korábbi kapcsolódó ügyre, így a korábbi előzmények visszakereshetők.
+- Ezzel elkerüljük a lezárt ügyek újranyitásához szükséges külön folyamatot, és egyszerűen tartjuk az MVP működését.
