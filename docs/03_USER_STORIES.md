@@ -70,20 +70,19 @@ Master adminisztrátorként szeretném a teljes rendszert, az összes felhaszná
 
 **Felhasználói történet**
 
-Normál adminisztrátorként szeretném a vállalati működéshez szükséges adminisztrációs feladatokat elvégezni és a rendszer adatait áttekinteni, hogy biztosíthassam a napi működés szervezését, a Master adminisztrátor kizárólagos jogosultságainak megtartása mellett.
+Normál adminisztrátorként szeretném a Master adminisztrátoréval azonos teljes körű rendszerhatáskört gyakorolni, hogy a rendszer valamennyi területét kezelhessem, a törlési műveletek kivételével.
 
 **Jogosultságok és korlátozások**
 
-- Minden részleg adatainak és ügyeinek megtekintése.
-- Ügyek kezelése.
-- Felhasználók kezelése a számára engedélyezett körben.
-- Részlegek kezelése a számára engedélyezett körben.
-- Egyes jogosultságok kezelése a Master adminisztrátor által meghatározott korlátok között.
-- Nem hozhat létre, nem törölhet és nem módosíthat Master adminisztrátort.
-- Nem módosíthatja a Master adminisztrátor kizárólagos jogosultságait.
-- Nem módosíthatja a kritikus rendszerszintű biztonsági beállításokat.
+- Minden részleg adatainak és ügyeinek megtekintése és kezelése.
+- Felhasználók és adminisztrátorok kezelése a törlési jogosultság kivételével.
+- Részlegek, szerepkörök és jogosultságok kezelése.
+- Rendszerszintű és biztonsági beállítások kezelése.
+- Az összes audit- és naplófájl megtekintése, beleértve a többi adminisztrátor tevékenységeit is.
+- A rendszerben minden egyéb adminisztrációs művelet elvégzése, amely a Master adminisztrátor számára elérhető.
+- **Törlési jogosultsággal nem rendelkezik.** A törlési műveletek a Master adminisztrátor kizárólagos hatáskörébe tartoznak.
 
-**Elfogadott alapelv:** a Master adminisztrátor teljes rendszerjogosultsággal rendelkezik. A Normál adminisztrátor széles körű hozzáférést kap, de a kritikus adminisztrációs és biztonsági műveletek a Master adminisztrátor kizárólagos hatáskörében maradnak.
+**Elfogadott alapelv:** a Normál adminisztrátor hatásköre megegyezik a Master adminisztrátoréval, kivéve a törlési jogosultságot. A Master adminisztrátor minden műveletet elvégezhet, beleértve a törlést is.
 
 ## 4. Általános hozzáférés-ellenőrzési alapelv
 
