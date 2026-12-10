@@ -246,6 +246,13 @@ Az „Információra vár” állapotból a bejelentő válaszának vagy kiegés
 
 A rendszer minden állapotmódosításnál szerveroldalon ellenőrzi a végrehajtó felhasználó jogosultságát.
 
+**Bejelentések megőrzése és hibás bejelentések kezelése**
+
+- A bejelentések a normál ügykezelés során nem törölhetők.
+- A téves vagy duplikált bejelentéseket törlés helyett megfelelő jelöléssel kell ellátni (például: **Téves bejelentés** vagy **Duplikált bejelentés**).
+- Az eredeti bejelentés és annak előzményei megmaradnak, így az ügytörténet és a statisztikák megőrizhetők.
+
+
 **Lezárt ügyek kezelése**
 
 - A **Megoldva** állapot végleges lezárást jelent; a lezárt ügyet nem lehet újranyitni.
