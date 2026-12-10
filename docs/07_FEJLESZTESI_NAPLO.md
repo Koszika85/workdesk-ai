@@ -161,3 +161,10 @@ A következő munkaszakaszoknál ezt a szerkezetet használjuk:
 - Az MVP-ben nem készítünk automatikus késéskezelést vagy külön határidő-emlékeztető rendszert.
 - A határidő beállításának és módosításának pontos jogosultságait a részletes funkcionális követelmények kidolgozásakor határozzuk meg.
 - A szabály bekerült a `docs/03_USER_STORIES.md` 1. fejezetébe.
+
+
+### 2026-12-10 – Egyetlen felelős operátor kijelölése ügyenként
+
+- Jóváhagytuk, hogy egy ügyhöz egyszerre csak egy felelős operátor rendelhető.
+- Több operátor egyidejű kijelölését nem vezetjük be az MVP-ben.
+- A szabály bekerült a `docs/03_USER_STORIES.md` 8. fejezetébe.
