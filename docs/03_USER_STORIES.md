@@ -248,7 +248,8 @@ Felhasználóként szeretném látni a bejelentésem aktuális állapotát és a
 - Több operátor egyidejű kijelölésére nincs szükség az MVP-ben.
 - A részleghez rendelés és az egyetlen felelős operátor kijelölése az ügykezelés része.
 - Az AI a bejelentés tartalma alapján kiválasztja a releváns részleget, majd az adott részleg megfelelő operátorához rendeli az ügyet.
-- A kijelölésnél figyelembe veszi az operátor feladatkörét és aktuális aktív ügyterhelését, hogy lehetőség szerint kiegyensúlyozza a munkamegosztást.
+- Minden új ügy kiosztásakor a rendszer az adott részleg ügy kezelésére jogosult operátorai közül azt választja, akinek abban a pillanatban a legkevesebb aktív ügye van.
+- A kijelölésnél az operátor feladatköri megfelelősége és jogosultsága előfeltétel; a terhelés összehasonlítása csak a megfelelő operátorok között történik.
 - Kizárólag olyan operátort jelölhet ki, aki az adott ügy kezelésére jogosult.
 - Ha nem található megfelelő vagy jogosult operátor, az ügy emberi kijelölésre vár; az AI nem kerülheti meg a jogosultsági szabályokat.
 4. **Folyamatban** – az ügyintéző megkezdte a szükséges munkát.
