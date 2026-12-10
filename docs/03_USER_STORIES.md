@@ -252,6 +252,8 @@ Felhasználóként szeretném látni a bejelentésem aktuális állapotát és a
 - A kijelölésnél az operátor feladatköri megfelelősége és jogosultsága előfeltétel; a terhelés összehasonlítása csak a megfelelő operátorok között történik.
 - Kizárólag olyan operátort jelölhet ki, aki az adott ügy kezelésére jogosult.
 - Ha nem található megfelelő vagy jogosult operátor, az ügy emberi kijelölésre vár; az AI nem kerülheti meg a jogosultsági szabályokat.
+- Az operátor aktuális terhelésének számításakor csak az aktív ügyeket kell figyelembe venni. Az **Új**, **Ellenőrzés alatt**, **Kiosztva**, **Folyamatban** és **Információra vár** állapotú ügyek aktívnak számítanak.
+- A **Megoldva** állapotú, véglegesen lezárt ügyek már nem számítanak bele az operátor aktív terhelésébe; ezek az ügytörténetben és a statisztikákban továbbra is megmaradnak.
 4. **Folyamatban** – az ügyintéző megkezdte a szükséges munkát.
 5. **Információra vár** – az ügyintézéshez további információ szükséges a bejelentőtől.
 6. **Megoldva** – a probléma megoldódott, és az ügy ezzel egyidejűleg véglegesen lezárul.
