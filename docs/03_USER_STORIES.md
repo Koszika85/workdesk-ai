@@ -46,43 +46,52 @@ Operátorként szeretném megtekinteni és kezelni a jogosultságomhoz és rész
 
 **Elfogadott alapelv:** a hozzáférés jogosultságfüggő. Minden felhasználó csak a munkájához szükséges és számára engedélyezett adatokat érheti el.
 
-## 3. Adminisztrátori feladatok és jogosultsági szintek
+## 3. Felhasználói hierarchia és jogosultsági szintek
 
-A rendszerben két adminisztrátori szintet különböztetünk meg: **Master adminisztrátor** és **Normál adminisztrátor**.
+A rendszer jogosultsági modellje négyszintű, a klánokhoz hasonló hierarchiát követ. A magasabb szintű szerepkörök szélesebb hatáskörrel rendelkeznek. A jogosultságok szerveroldalon érvényesülnek.
 
-### 3.1. Master adminisztrátor
+### 3.1. Master adminisztrátor – vezető
 
-**Felhasználói történet**
+A Master adminisztrátor a rendszer legmagasabb szintű vezetője.
 
-Master adminisztrátorként szeretném a teljes rendszert, az összes felhasználót, adminisztrátort, részleget, jogosultságot és rendszerszintű beállítást kezelni, hogy teljes körű felügyeletet és ellenőrzést biztosíthassak.
+- Teljes hozzáférése van minden részleghez, ügyhöz, felhasználóhoz, beállításhoz és naplóhoz.
+- Felhasználókat és adminisztrátorokat hozhat létre, módosíthat, előléptethet, lefokozhat, letilthat és törölhet.
+- Minden rendszer- és biztonsági beállítást kezelhet.
+- Más adminisztrátorok műveleteit is felülbírálhatja vagy módosíthatja.
+- Minden adat- és felhasználókezelési műveletre jogosult.
 
-**Jogosultságok**
+### 3.2. Adminisztrátor – második szint
 
-- Minden részleg és az összes ügy megtekintése.
-- Minden ügy kezelése és előzményeinek megtekintése.
-- Felhasználók létrehozása, módosítása, letiltása és törlése a rendszer szabályai szerint.
-- Részlegek kezelése.
-- Normál és Master adminisztrátorok kezelése.
-- Szerepkörök és jogosultságok teljes körű kezelése.
-- Kritikus, rendszerszintű beállítások módosítása.
+Az adminisztrátor a Master adminisztrátoréhoz hasonló, teljes körű működtetési hatáskörrel rendelkezik, de a Master adminisztrátor kizárólagos műveleteibe nem avatkozhat be.
 
-### 3.2. Normál adminisztrátor
+- A rendszer minden részlegét, ügyét, adatát, beállítását és naplóját megtekintheti és kezelheti.
+- A Master adminisztrátor által végzett műveleteket, beállításokat vagy döntéseket nem módosíthatja, nem vonhatja vissza és nem írhatja felül.
+- Felhasználókat – a saját hatáskörén belül – létrehozhat, módosíthat és előléptethet az alacsonyabb szintekre.
+- Adminisztrátori jogosultságot nem hozhat létre és nem adhat más felhasználónak.
+- Felhasználót nem törölhet és nem távolíthat el a rendszerből.
+- A Master adminisztrátor által végzett műveletek naplóbejegyzéseit megtekintheti, de azokat nem módosíthatja vagy törölheti.
 
-**Felhasználói történet**
+### 3.3. Operátor / moderátor – harmadik szint
 
-Normál adminisztrátorként szeretném a Master adminisztrátoréval azonos teljes körű rendszerhatáskört gyakorolni, hogy a rendszer valamennyi területét kezelhessem, a törlési műveletek kivételével.
+Az operátor a napi működéshez szükséges adat- és ügykezelési feladatokat végezheti.
 
-**Jogosultságok és korlátozások**
+- A jogosultságának megfelelő ügyeket és adatokat megtekintheti és módosíthatja.
+- Az ügyek állapotát frissítheti, megjegyzéseket és munkavégzési információkat rögzíthet.
+- Nem hozhat létre és nem távolíthat el felhasználókat.
+- Nem léptethet elő vagy fokozhat le felhasználókat.
+- Nem módosíthatja a magasabb szintű szerepkörök és jogosultságok beállításait.
 
-- Minden részleg adatainak és ügyeinek megtekintése és kezelése.
-- Felhasználók és adminisztrátorok kezelése a törlési jogosultság kivételével.
-- Részlegek, szerepkörök és jogosultságok kezelése.
-- Rendszerszintű és biztonsági beállítások kezelése.
-- Az összes audit- és naplófájl megtekintése, beleértve a többi adminisztrátor tevékenységeit is.
-- A rendszerben minden egyéb adminisztrációs művelet elvégzése, amely a Master adminisztrátor számára elérhető.
-- **Törlési jogosultsággal nem rendelkezik.** A törlési műveletek a Master adminisztrátor kizárólagos hatáskörébe tartoznak.
+### 3.4. Tag / munkatárs – negyedik szint
 
-**Elfogadott alapelv:** a Normál adminisztrátor hatásköre megegyezik a Master adminisztrátoréval, kivéve a törlési jogosultságot. A Master adminisztrátor minden műveletet elvégezhet, beleértve a törlést is.
+A tag a rendszer alapfelhasználója.
+
+- Bejelentéseket és kéréseket hozhat létre.
+- Megtekintheti és követheti a saját ügyeit, azok számára engedélyezett előzményeit és értesítéseit.
+- Kiegészítő információkat adhat meg, és válaszolhat az operátorok kérdéseire.
+- Nem kezelhet más felhasználókat, és nem módosíthat adminisztrációs beállításokat.
+
+**Elfogadott alapelv:** a Master adminisztrátor a legfelső szintű vezető. Az Adminisztrátor széles, a Masteréhez hasonló működtetési jogosultságot kap, de nem hozhat létre további adminisztrátort, nem törölhet vagy távolíthat el felhasználót, és nem avatkozhat be a Master adminisztrátor saját műveleteibe. Az Operátor módosítási és ügykezelési feladatokat végezhet, felhasználókat nem vehet fel és nem távolíthat el. A Tag a rendszer alapvető funkcióit használja.
+
 
 ## 4. Általános hozzáférés-ellenőrzési alapelv
 
