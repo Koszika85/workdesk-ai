@@ -44,7 +44,9 @@ Az AI a bejelentés tartalma alapján javaslatot tesz a prioritásra. Az Operát
 - Az Operátor a saját jogosultsági körébe tartozó ügyek határidejét szükség esetén módosíthatja.
 - Az Adminisztrátor és a Master adminisztrátor bármely ügy határidejét módosíthatja.
 - A Tag nem módosíthatja a határidőt.
-- Az egyes prioritási szintekhez tartozó konkrét alapértelmezett időtartamokat később határozzuk meg.
+- **Magas prioritás:** 4 munkaóra.
+- **Normál prioritás:** 2 munkanap.
+- **Alacsony prioritás:** 5 munkanap.
 - Az MVP-ben nem készítünk automatikus késéskezelést vagy külön határidő-emlékeztető rendszert.
 
 
