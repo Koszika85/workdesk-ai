@@ -102,3 +102,13 @@ A következő munkaszakaszoknál ezt a szerkezetet használjuk:
 - Az „Információra vár” állapotból a bejelentő válasza után vissza lehet térni a „Folyamatban” állapotba; az automatikus vagy operátori vezérlés részlete még pontosítandó.
 - A megengedett állapotátmeneteket és az egyes váltásokhoz szükséges szerepkör-jogosultságokat a következő tervezési lépésben határozzuk meg.
 - A változtatás a `docs/03_USER_STORIES.md` fájl 8. fejezetébe került.
+
+
+### 2026-12-10 – Ügyállapot-módosítási jogosultságok elfogadása
+
+- Jóváhagytuk, hogy az AI az új bejelentést Ellenőrzés alatt állapotba helyezze, és javaslatot tegyen a besorolásra.
+- Az operátor a saját jogosultsági körébe tartozó ügyek állapotát módosíthatja.
+- Az Adminisztrátor és a Master adminisztrátor bármely ügy állapotát módosíthatja.
+- A Tag közvetlenül nem módosíthatja az állapotot, de válaszolhat az információkérésre vagy kiegészítő adatot adhat meg; ezt követően az ügy visszatérhet a Folyamatban állapotba.
+- Rögzítettük, hogy az állapotmódosítási jogosultságokat a rendszer szerveroldalon ellenőrzi.
+- A szabályok bekerültek a `docs/03_USER_STORIES.md` 8. fejezetébe.
