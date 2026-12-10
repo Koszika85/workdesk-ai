@@ -227,14 +227,13 @@ Felhasználóként szeretném látni a bejelentésem aktuális állapotát és a
 3. **Kiosztva** – az ügyet hozzárendelték az illetékes részleghez vagy felelőshöz.
 4. **Folyamatban** – az ügyintéző megkezdte a szükséges munkát.
 5. **Információra vár** – az ügyintézéshez további információ szükséges a bejelentőtől.
-6. **Megoldva** – a probléma megoldódott, az ügy lezárásra vár.
-7. **Lezárva** – az ügyintézés véglegesen befejeződött.
+6. **Megoldva** – a probléma megoldódott, és az ügy ezzel egyidejűleg véglegesen lezárul.
 
 **Állapotok sorrendje**
 
 Az alapértelmezett ügyintézési folyamat:
 
-**Új → Ellenőrzés alatt → Kiosztva → Folyamatban → Információra vár → Megoldva → Lezárva**
+**Új → Ellenőrzés alatt → Kiosztva → Folyamatban → Információra vár → Megoldva (lezárva)**
 
 Az „Információra vár” állapotból a bejelentő válaszának vagy kiegészítő információjának beérkezése után az ügy visszatérhet a „Folyamatban” állapotba. Ennek pontos vezérlését – automatikus vagy operátori állapotváltás – a részletes működési szabályok kidolgozásakor határozzuk meg.
 
