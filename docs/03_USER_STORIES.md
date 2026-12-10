@@ -41,6 +41,7 @@ Az AI a bejelentés tartalma alapján javaslatot tesz a prioritásra. Az Operát
 
 - Minden prioritási szinthez (Alacsony, Normál, Magas) tartozik egy alapértelmezett határidő.
 - Az ügy létrehozásakor a rendszer a beállított prioritásnak megfelelő alapértelmezett határidőt rendeli az ügyhöz.
+- A határidő számítása a bejelentés létrehozásának pillanatában indul; az AI-feldolgozás és az operátorhoz rendelés ideje is beleszámít.
 - Az Operátor a saját jogosultsági körébe tartozó ügyek határidejét szükség esetén módosíthatja.
 - Az Adminisztrátor és a Master adminisztrátor bármely ügy határidejét módosíthatja.
 - A Tag nem módosíthatja a határidőt.
