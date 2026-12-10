@@ -237,3 +237,9 @@ A következő munkaszakaszoknál ezt a szerkezetet használjuk:
 - Az új határidő számítása továbbra is az eredeti bejelentés létrehozási időpontjától történik; a prioritásváltás nem indítja újra az időszámítást.
 - Ha az új prioritáshoz tartozó számított határidő nem megfelelő, az arra jogosult Operátor vagy Adminisztrátor kézzel módosíthatja.
 - A szabály bekerült a `docs/03_USER_STORIES.md` 1. fejezetébe.
+
+### 2026-12-10 – A munkanap hosszának és az MVP határidő-számításának pontosítása
+
+- Jóváhagytuk, hogy a határidők értelmezésénél egy munkanap alapértelmezett hossza **8 munkaóra**.
+- Az MVP rövid fejlesztési határideje miatt nem készítünk külön munkanaptárat vagy összetett munkaidő-/munkanap-számítási rendszert.
+- A határidőkezelés egyszerű marad; a pontosítás a docs/03_USER_STORIES.md 1. fejezetébe került.
