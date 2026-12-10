@@ -91,3 +91,28 @@ A rendszer minden műveletnél ellenőrzi a bejelentkezett felhasználó szerepk
 
 A jogosultságokat szerveroldalon is ellenőrizni kell. Az AI nem adhat felül jogosultságot, és nem tehet hozzáférhetővé olyan adatot, amelyet a felhasználó egyébként nem láthat.
 
+
+
+## 5. Bejelentkezés és felhasználói fiókok kezelése
+
+**Felhasználói történet**
+
+Felhasználóként szeretnék biztonságosan bejelentkezni a rendszerbe, hogy a szerepkörömnek és jogosultságaimnak megfelelő funkciókat és adatokat érhessem el.
+
+**Fiókkezelési szabályok**
+
+- Nyilvános, önálló felhasználói regisztráció nincs.
+- Új felhasználói fiókot adminisztrátor hozhat létre a saját jogosultsági szintjén belül.
+- A fiók létrehozásakor meg kell adni a felhasználó szerepkörét és részlegét.
+- A felhasználó a számára létrehozott fiókkal jelentkezik be.
+- Az adminisztrátor a jogosultságainak megfelelően módosíthatja vagy letilthatja a felhasználói fiókokat.
+- Adminisztrátori fiókok és Master adminisztrátori jogosultságok kezelése a korábban meghatározott adminisztrátori szintek szerint történik.
+
+**Jelszókezelési szabályok**
+
+- A felhasználó saját maga megváltoztathatja a jelszavát.
+- A jelszómódosítás során a rendszer ellenőrzi a felhasználó személyazonosságát.
+- A jelszavakat tilos olvasható, egyszerű szövegként tárolni; biztonságos, erre a célra készült jelszó-hash algoritmust kell használni.
+- A kezdeti jelszó átadásának és az első belépéskori megváltoztatásának részletes folyamata a funkcionális és biztonsági követelmények kidolgozásakor kerül meghatározásra.
+
+**Elfogadott alapelv:** a felhasználói fiókok létrehozása adminisztrátori feladat, a saját jelszó megváltoztatása viszont minden felhasználó számára elérhető funkció.
