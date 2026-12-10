@@ -128,3 +128,11 @@ A következő munkaszakaszoknál ezt a szerkezetet használjuk:
 - Ha egy probléma ismét jelentkezik, új bejelentést kell létrehozni.
 - Az új bejelentés hivatkozhat a korábbi kapcsolódó ügyre, így a korábbi előzmények visszakereshetők.
 - Ezzel elkerüljük a lezárt ügyek újranyitásához szükséges külön folyamatot, és egyszerűen tartjuk az MVP működését.
+
+
+### 2026-12-10 – Bejelentések megőrzése és hibás bejelentések kezelése
+
+- Jóváhagytuk, hogy a bejelentések a normál ügykezelés során nem törölhetők.
+- A téves vagy duplikált bejelentéseket törlés helyett megfelelő jelöléssel látjuk el.
+- Az eredeti bejelentés és előzményei megmaradnak az ügytörténet és a statisztikák megőrzése érdekében.
+- A szabály bekerült a `docs/03_USER_STORIES.md` 8. fejezetébe.
