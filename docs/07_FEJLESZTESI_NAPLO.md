@@ -211,3 +211,13 @@ A következő munkaszakaszoknál ezt a szerkezetet használjuk:
 - Az Adminisztrátor és a Master adminisztrátor bármely ügy határidejét módosíthatja; a Tag nem módosíthat határidőt.
 - A három prioritási szint konkrét alapértelmezett időtartamát később határozzuk meg.
 - A pontosítás bekerült a `docs/03_USER_STORIES.md` 1. fejezetébe.
+
+### 2026-12-10 – Prioritásonkénti alapértelmezett határidők meghatározása
+
+- Jóváhagytuk a három prioritási szinthez tartozó alapértelmezett határidőket:
+  - **Magas:** 4 munkaóra.
+  - **Normál:** 2 munkanap.
+  - **Alacsony:** 5 munkanap.
+- Az ügy létrehozásakor a rendszer a prioritás alapján rendeli hozzá a megfelelő alapértelmezett határidőt.
+- Az Operátor a saját jogosultsági körébe tartozó ügyek határidejét szükség esetén módosíthatja; az Adminisztrátor és a Master adminisztrátor bármely ügyét módosíthatja.
+- A konkrét időtartamok bekerültek a `docs/03_USER_STORIES.md` 1. fejezetébe.
