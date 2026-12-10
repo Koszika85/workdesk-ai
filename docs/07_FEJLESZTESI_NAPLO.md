@@ -178,3 +178,11 @@ A következő munkaszakaszoknál ezt a szerkezetet használjuk:
 - A kijelölés csak az ügy kezelésére jogosult operátorok közül történhet.
 - Ha nincs megfelelő vagy jogosult operátor, az ügy emberi kijelölésre vár.
 - A szabály bekerült a `docs/03_USER_STORIES.md` 8. fejezetébe.
+
+
+### 2026-12-10 – Operátorkijelölés pontosítása: mindig a legkisebb aktív terhelés
+
+- Pontosítottuk, hogy minden új ügy kiosztásakor a rendszer az adott részleghez tartozó, az ügy kezelésére jogosult operátorok közül azt választja, akinek éppen a legkevesebb aktív ügye van.
+- A szakmai megfelelőség és a jogosultság előfeltétel; a terhelés összehasonlítása csak az ezeknek megfelelő operátorok között történik.
+- Nincs szükség a már kiosztott ügyek automatikus áthelyezésére pusztán a később változó terhelés miatt.
+- A pontosítás bekerült a `docs/03_USER_STORIES.md` 8. fejezetébe.
