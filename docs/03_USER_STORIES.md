@@ -249,6 +249,7 @@ Felhasználóként szeretném látni a bejelentésem aktuális állapotát és a
 - A részleghez rendelés és az egyetlen felelős operátor kijelölése az ügykezelés része.
 - Az AI a bejelentés tartalma alapján kiválasztja a releváns részleget, majd az adott részleg megfelelő operátorához rendeli az ügyet.
 - Minden új ügy kiosztásakor a rendszer az adott részleg ügy kezelésére jogosult operátorai közül azt választja, akinek abban a pillanatban a legkevesebb aktív ügye van.
+- Ha több megfelelő operátornak ugyanannyi aktív ügye van, a rendszer azt választja, aki közülük a legrégebben kapott új ügyet (a legutóbbi ügykiosztás időpontja alapján).
 - A kijelölésnél az operátor feladatköri megfelelősége és jogosultsága előfeltétel; a terhelés összehasonlítása csak a megfelelő operátorok között történik.
 - Kizárólag olyan operátort jelölhet ki, aki az adott ügy kezelésére jogosult.
 - Ha nem található megfelelő vagy jogosult operátor, az ügy emberi kijelölésre vár; az AI nem kerülheti meg a jogosultsági szabályokat.
