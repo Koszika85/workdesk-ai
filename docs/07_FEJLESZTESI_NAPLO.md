@@ -93,3 +93,12 @@ A következő munkaszakaszoknál ezt a szerkezetet használjuk:
 - A Normál adminisztrátor nem léptethet elő Operátort Adminisztrátorrá, és más módon sem adhat Adminisztrátori jogosultságot.
 - Adminisztrátori jogosultságot kizárólag a Master adminisztrátor adhat.
 - A pontosítás a `docs/03_USER_STORIES.md` hierarchialeírásába is bekerült.
+
+
+### 2026-12-10 – Ügyállapotok elfogadása
+
+- Jóváhagytuk a bejelentések hét alapállapotát: Új, Ellenőrzés alatt, Kiosztva, Folyamatban, Információra vár, Megoldva és Lezárva.
+- Rögzítettük az alapértelmezett állapotsorrendet a User Stories dokumentumban.
+- Az „Információra vár” állapotból a bejelentő válasza után vissza lehet térni a „Folyamatban” állapotba; az automatikus vagy operátori vezérlés részlete még pontosítandó.
+- A megengedett állapotátmeneteket és az egyes váltásokhoz szükséges szerepkör-jogosultságokat a következő tervezési lépésben határozzuk meg.
+- A változtatás a `docs/03_USER_STORIES.md` fájl 8. fejezetébe került.
