@@ -168,3 +168,13 @@ A következő munkaszakaszoknál ezt a szerkezetet használjuk:
 - Jóváhagytuk, hogy egy ügyhöz egyszerre csak egy felelős operátor rendelhető.
 - Több operátor egyidejű kijelölését nem vezetjük be az MVP-ben.
 - A szabály bekerült a `docs/03_USER_STORIES.md` 8. fejezetébe.
+
+
+### 2026-12-10 – AI-alapú operátorkijelölés és terhelésfigyelés
+
+- Jóváhagytuk, hogy az AI ne csak a megfelelő részleget határozza meg, hanem az adott részleg releváns operátorához is rendelje az ügyet.
+- A kijelölésnél figyelembe kell venni az operátor feladatkörét és aktuális aktív ügyterhelését.
+- Egy ügyhöz továbbra is csak egy felelős operátor rendelhető.
+- A kijelölés csak az ügy kezelésére jogosult operátorok közül történhet.
+- Ha nincs megfelelő vagy jogosult operátor, az ügy emberi kijelölésre vár.
+- A szabály bekerült a `docs/03_USER_STORIES.md` 8. fejezetébe.
