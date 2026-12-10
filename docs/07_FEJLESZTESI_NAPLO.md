@@ -24,6 +24,8 @@ A napló a projekt tényleges előrehaladását rögzíti. Csak elvégzett és e
 - Rögzítettük, hogy minden felhasználó saját maga módosíthatja a jelszavát, a jelszavakat pedig biztonságos hash formában kell tárolni.
 - Jóváhagytuk a kétféle jelszó-visszaállítási lehetőséget: e-mailes, időkorlátos visszaállító hivatkozás és adminisztrátori segítség.
 - Rögzítettük, hogy a rendszer belső értesítéseket használ: a felhasználók a saját fiókjukban látják a számukra engedélyezett értesítéseket; külön e-mail értesítések nem készülnek.
+- Jóváhagytuk, hogy a dolgozó a saját bejelentését a lezárás után is megtekintheti, de csak az eredeti bejelentést és a lezárás eredményét; a belső egyeztetések, megjegyzések és bizalmas információk nem láthatók számára.
+- Rögzítettük, hogy a belső ügyintézési előzmények elkülönített, jogosultságvédett adatok; a bejelentő nem kaphat hozzáférést a teljes belső eseménytörténethez.
 
 ### Létrehozott fájlok
 
