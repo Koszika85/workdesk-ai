@@ -116,3 +116,14 @@ Felhasználóként szeretnék biztonságosan bejelentkezni a rendszerbe, hogy a 
 - A kezdeti jelszó átadásának és az első belépéskori megváltoztatásának részletes folyamata a funkcionális és biztonsági követelmények kidolgozásakor kerül meghatározásra.
 
 **Elfogadott alapelv:** a felhasználói fiókok létrehozása adminisztrátori feladat, a saját jelszó megváltoztatása viszont minden felhasználó számára elérhető funkció.
+
+
+**Elfelejtett jelszó visszaállítása**
+
+- A felhasználó kérhet jelszó-visszaállítást e-mailben küldött, időkorlátos és egyszer használható hivatkozással.
+- Ha az e-mailes visszaállítás nem elérhető, a felhasználó az adminisztrátor segítségét kérheti.
+- Az adminisztrátor csak a saját jogosultsági szintjén belül kezdeményezhet jelszó-visszaállítást.
+- Az adminisztrátor nem ismerheti meg és nem tekintheti meg a felhasználó új jelszavát.
+- A visszaállítási folyamat részletes biztonsági szabályait a funkcionális követelményeknél pontosítjuk.
+
+**Elfogadott alapelv:** a jelszó-visszaállítás két módon legyen elérhető: e-mailes önkiszolgáló visszaállítással és adminisztrátori segítséggel.
