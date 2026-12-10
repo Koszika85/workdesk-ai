@@ -144,3 +144,11 @@ A következő munkaszakaszoknál ezt a szerkezetet használjuk:
 - Az AI a bejelentés tartalma alapján javaslatot tesz a prioritásra.
 - Az Operátor és az Adminisztrátor a saját jogosultsági körén belül módosíthatja a prioritást.
 - A prioritási szintek és a módosítási jogosultságok bekerültek a `docs/03_USER_STORIES.md` 1. fejezetébe.
+
+
+### 2026-12-10 – Prioritásmódosítási jogosultságok elfogadása
+
+- Jóváhagytuk, hogy az Operátor a saját részlegéhez tartozó ügyek prioritását módosíthatja.
+- Az Adminisztrátor és a Master adminisztrátor bármely ügy prioritását módosíthatja.
+- A Tag nem módosíthat prioritást.
+- A jogosultsági szabály bekerült a `docs/03_USER_STORIES.md` prioritási szakaszába.
