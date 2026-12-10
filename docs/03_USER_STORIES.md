@@ -247,6 +247,10 @@ Felhasználóként szeretném látni a bejelentésem aktuális állapotát és a
 - Egy ügyhöz egyszerre csak egy felelős operátor rendelhető hozzá.
 - Több operátor egyidejű kijelölésére nincs szükség az MVP-ben.
 - A részleghez rendelés és az egyetlen felelős operátor kijelölése az ügykezelés része.
+- Az AI a bejelentés tartalma alapján kiválasztja a releváns részleget, majd az adott részleg megfelelő operátorához rendeli az ügyet.
+- A kijelölésnél figyelembe veszi az operátor feladatkörét és aktuális aktív ügyterhelését, hogy lehetőség szerint kiegyensúlyozza a munkamegosztást.
+- Kizárólag olyan operátort jelölhet ki, aki az adott ügy kezelésére jogosult.
+- Ha nem található megfelelő vagy jogosult operátor, az ügy emberi kijelölésre vár; az AI nem kerülheti meg a jogosultsági szabályokat.
 4. **Folyamatban** – az ügyintéző megkezdte a szükséges munkát.
 5. **Információra vár** – az ügyintézéshez további információ szükséges a bejelentőtől.
 6. **Megoldva** – a probléma megoldódott, és az ügy ezzel egyidejűleg véglegesen lezárul.
