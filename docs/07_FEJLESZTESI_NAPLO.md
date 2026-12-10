@@ -22,6 +22,7 @@ A napló a projekt tényleges előrehaladását rögzíti. Csak elvégzett és e
 - Rögzítettük, hogy a hozzáférés-ellenőrzés szerveroldalon történik; az AI nem írhatja felül a jogosultságokat.
 - Jóváhagytuk, hogy nyilvános önálló regisztráció nem lesz; új felhasználói fiókot adminisztrátor hoz létre.
 - Rögzítettük, hogy minden felhasználó saját maga módosíthatja a jelszavát, a jelszavakat pedig biztonságos hash formában kell tárolni.
+- Jóváhagytuk a kétféle jelszó-visszaállítási lehetőséget: e-mailes, időkorlátos visszaállító hivatkozás és adminisztrátori segítség.
 
 ### Létrehozott fájlok
 
