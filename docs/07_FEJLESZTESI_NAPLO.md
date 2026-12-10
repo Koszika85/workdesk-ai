@@ -14,6 +14,8 @@ A napló a projekt tényleges előrehaladását rögzíti. Csak elvégzett és e
 - A koncepció az egyszerű hibajegykezelőből általános vállalati belső kommunikációs és munkafolyamat-kezelő platformmá bővült.
 - Rögzítettük, hogy az első cél egy hét alatt elkészíthető, bemutatható MVP; a pénzügyi, bér- és munkaidőmodulok későbbi bővítések.
 - Elkészült a projektleírás és a hét napos fejlesztési terv.
+- Elkészült és jóváhagyást kapott az első User Story: a dolgozó bármilyen munkahelyi problémát, kérést vagy igényt természetes nyelven jelenthet be; az AI javaslatot tesz a besorolásra, prioritásra és célrészlegre.
+- Rögzítettük, hogy bizonytalan AI-besorolás esetén emberi ellenőrzés szükséges.
 
 ### Létrehozott fájlok
 
@@ -37,7 +39,7 @@ A napló a projekt tényleges előrehaladását rögzíti. Csak elvégzett és e
 
 ### Nyitott feladatok
 
-- User Story-k teljes listájának elkészítése.
+- További User Story-k kidolgozása a munkatársi, operátori és adminisztrátori szerepkörökhöz.
 - Funkcionális követelmények pontosítása.
 - Relációs adatbázisséma és idegen kulcsok megtervezése.
 - Architektúra és mappastruktúra véglegesítése.
@@ -45,7 +47,7 @@ A napló a projekt tényleges előrehaladását rögzíti. Csak elvégzett és e
 
 ### Következő lépés
 
-A felhasználói szerepkörök és a dolgozói bejelentések folyamatának magyar nyelvű User Story-kká alakítása, majd ezekből a funkcionális követelmények levezetése.
+A részleghez tartozó operátor feladatainak meghatározása: hogyan kapja meg, tekinti át és kezeli a hozzá irányított ügyeket.
 
 ---
 
