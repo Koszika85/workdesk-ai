@@ -186,3 +186,11 @@ A következő munkaszakaszoknál ezt a szerkezetet használjuk:
 - A szakmai megfelelőség és a jogosultság előfeltétel; a terhelés összehasonlítása csak az ezeknek megfelelő operátorok között történik.
 - Nincs szükség a már kiosztott ügyek automatikus áthelyezésére pusztán a később változó terhelés miatt.
 - A pontosítás bekerült a `docs/03_USER_STORIES.md` 8. fejezetébe.
+
+
+### 2026-12-10 – Aktív ügyterhelés meghatározása operátorkijelöléshez
+
+- Jóváhagytuk, hogy az operátor terhelésének számításakor csak az aktív ügyek számítanak.
+- Aktívnak számítanak az **Új**, **Ellenőrzés alatt**, **Kiosztva**, **Folyamatban** és **Információra vár** állapotú ügyek.
+- A **Megoldva** állapotú, véglegesen lezárt ügyek nem számítanak bele az aktuális terhelésbe, de az ügytörténetben és a statisztikákban megmaradnak.
+- A pontosítás bekerült a `docs/03_USER_STORIES.md` 8. fejezetébe.
