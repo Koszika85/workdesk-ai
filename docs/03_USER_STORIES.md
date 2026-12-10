@@ -29,6 +29,15 @@ Munkatársként szeretnék bármilyen munkahelyi problémát, kérést vagy igé
 
 **Elfogadott alapelv:** a bejelentés típusa és útvonala ne a dolgozó előzetes kategóriaválasztásától, hanem a bejelentés tartalmának elemzésétől függjön.
 
+**Prioritási szintek**
+
+- **Alacsony:** nem sürgős kérés vagy probléma.
+- **Normál:** szokásos munkahelyi probléma vagy igény.
+- **Magas:** sürgős probléma, amely akadályozza a munkavégzést.
+
+Az AI a bejelentés tartalma alapján javaslatot tesz a prioritásra. Az Operátor és az Adminisztrátor a saját jogosultsági körén belül módosíthatja a prioritást. A prioritás meghatározása nem írhatja felül a hozzáférési jogosultságokat.
+
+
 ## 2. Részleg operátorának ügykezelése
 
 **Felhasználói történet**
