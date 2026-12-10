@@ -246,3 +246,10 @@ Az „Információra vár” állapotból a bejelentő válaszának vagy kiegés
 
 A rendszer minden állapotmódosításnál szerveroldalon ellenőrzi a végrehajtó felhasználó jogosultságát.
 
+**Lezárt ügyek kezelése**
+
+- A **Megoldva** állapot végleges lezárást jelent; a lezárt ügyet nem lehet újranyitni.
+- Ha ugyanaz a probléma ismét jelentkezik, új bejelentést kell létrehozni.
+- Az új bejelentés hivatkozhat a korábbi, kapcsolódó ügyre, hogy az előzmények visszakereshetők legyenek.
+
+
