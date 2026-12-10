@@ -136,3 +136,11 @@ A következő munkaszakaszoknál ezt a szerkezetet használjuk:
 - A téves vagy duplikált bejelentéseket törlés helyett megfelelő jelöléssel látjuk el.
 - Az eredeti bejelentés és előzményei megmaradnak az ügytörténet és a statisztikák megőrzése érdekében.
 - A szabály bekerült a `docs/03_USER_STORIES.md` 8. fejezetébe.
+
+
+### 2026-12-10 – Bejelentések prioritási szintjeinek elfogadása
+
+- Jóváhagytuk a három prioritási szintet: **Alacsony**, **Normál** és **Magas**.
+- Az AI a bejelentés tartalma alapján javaslatot tesz a prioritásra.
+- Az Operátor és az Adminisztrátor a saját jogosultsági körén belül módosíthatja a prioritást.
+- A prioritási szintek és a módosítási jogosultságok bekerültek a `docs/03_USER_STORIES.md` 1. fejezetébe.
