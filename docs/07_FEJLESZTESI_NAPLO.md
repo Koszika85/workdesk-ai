@@ -221,3 +221,11 @@ A következő munkaszakaszoknál ezt a szerkezetet használjuk:
 - Az ügy létrehozásakor a rendszer a prioritás alapján rendeli hozzá a megfelelő alapértelmezett határidőt.
 - Az Operátor a saját jogosultsági körébe tartozó ügyek határidejét szükség esetén módosíthatja; az Adminisztrátor és a Master adminisztrátor bármely ügyét módosíthatja.
 - A konkrét időtartamok bekerültek a `docs/03_USER_STORIES.md` 1. fejezetébe.
+
+
+### 2026-12-10 – A határidő számításának kezdőpontja
+
+- Jóváhagytuk, hogy az ügy határidejének számítása már a bejelentés létrehozásának pillanatában elindul.
+- Az AI-feldolgozás és az operátorhoz rendelés időtartama is beleszámít a határidőbe; ezek nem tolják későbbre a kezdőpontot.
+- A prioritásonkénti alapértelmezett határidők változatlanok: **Magas: 4 munkaóra; Normál: 2 munkanap; Alacsony: 5 munkanap.**
+- A döntés bekerült a `docs/03_USER_STORIES.md` 1. fejezetébe.
