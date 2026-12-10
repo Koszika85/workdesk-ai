@@ -229,3 +229,11 @@ A következő munkaszakaszoknál ezt a szerkezetet használjuk:
 - Az AI-feldolgozás és az operátorhoz rendelés időtartama is beleszámít a határidőbe; ezek nem tolják későbbre a kezdőpontot.
 - A prioritásonkénti alapértelmezett határidők változatlanok: **Magas: 4 munkaóra; Normál: 2 munkanap; Alacsony: 5 munkanap.**
 - A döntés bekerült a `docs/03_USER_STORIES.md` 1. fejezetébe.
+
+
+### 2026-12-10 – Határidő újraszámítása prioritásváltáskor
+
+- Jóváhagytuk, hogy prioritásmódosításkor a rendszer az új prioritáshoz tartozó alapértelmezett határidőt alkalmazza.
+- Az új határidő számítása továbbra is az eredeti bejelentés létrehozási időpontjától történik; a prioritásváltás nem indítja újra az időszámítást.
+- Ha az új prioritáshoz tartozó számított határidő nem megfelelő, az arra jogosult Operátor vagy Adminisztrátor kézzel módosíthatja.
+- A szabály bekerült a `docs/03_USER_STORIES.md` 1. fejezetébe.
