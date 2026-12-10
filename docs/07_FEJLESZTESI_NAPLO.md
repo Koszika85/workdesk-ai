@@ -1,0 +1,64 @@
+# WorkDesk AI – Fejlesztési napló
+
+A napló a projekt tényleges előrehaladását rögzíti. Csak elvégzett és ellenőrzött munkát jelölünk késznek; a tervezett feladatok nem számítanak befejezettnek.
+
+## 2026-12-10 – Projektindítás és tervezési alapok
+
+### Elvégzett tevékenységek
+
+- A projekt neve és GitHub-repozitóriuma létrejött: [Koszika85/workdesk-ai](https://github.com/Koszika85/workdesk-ai).
+- A repozitórium nyilvános, alapértelmezett ága: `main`.
+- Létrejött a `README.md` a projekt rövid bemutatásával és a dokumentációs hivatkozásokkal.
+- Létrejött a `sprint-1` ág a `main` kezdeti commitjából.
+- A projekt alapdokumentációja magyar nyelven készül.
+- A koncepció az egyszerű hibajegykezelőből általános vállalati belső kommunikációs és munkafolyamat-kezelő platformmá bővült.
+- Rögzítettük, hogy az első cél egy hét alatt elkészíthető, bemutatható MVP; a pénzügyi, bér- és munkaidőmodulok későbbi bővítések.
+- Elkészült a projektleírás és a hét napos fejlesztési terv.
+
+### Létrehozott fájlok
+
+- `README.md`
+- `docs/01_PROJEKTLEIRAS.md`
+- `docs/02_FEJLESZTESI_TERV.md`
+- `docs/07_FEJLESZTESI_NAPLO.md`
+
+### Git-állapot
+
+- `main`: a kezdeti README commitot tartalmazza.
+- `sprint-1`: a tervezési dokumentáció fejlesztési ága.
+- A dokumentációs fájlok ezen a ponton a `sprint-1` ágon készülnek.
+
+### Ellenőrzés
+
+- A GitHub-repozitórium elérhető, a csatlakozás írási jogosultsága ellenőrizve.
+- A kezdeti README commit sikeres.
+- A `sprint-1` ág létrehozása sikeres.
+- A programkód és az adatbázis még nem készült el.
+
+### Nyitott feladatok
+
+- User Story-k teljes listájának elkészítése.
+- Funkcionális követelmények pontosítása.
+- Relációs adatbázisséma és idegen kulcsok megtervezése.
+- Architektúra és mappastruktúra véglegesítése.
+- A szükséges Git feature ágak létrehozása a fejlesztési feladatok megkezdésekor.
+
+### Következő lépés
+
+A felhasználói szerepkörök és a dolgozói bejelentések folyamatának magyar nyelvű User Story-kká alakítása, majd ezekből a funkcionális követelmények levezetése.
+
+---
+
+## Naplóbejegyzés-sablon
+
+A következő munkaszakaszoknál ezt a szerkezetet használjuk:
+
+### ÉÉÉÉ-HH-NN – Munkaszakasz címe
+
+- **Cél:**
+- **Elvégzett feladatok:**
+- **Létrehozott/módosított fájlok:**
+- **Tesztelés és eredmény:**
+- **Git-ág és commit:**
+- **Nyitott kérdések / akadályok:**
+- **Következő lépés:**
