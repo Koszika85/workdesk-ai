@@ -20,6 +20,8 @@ A napló a projekt tényleges előrehaladását rögzíti. Csak elvégzett és e
 - Meghatároztuk a két adminisztrátori szintet: Master adminisztrátor és Normál adminisztrátor.
 - Rögzítettük, hogy a Master adminisztrátor teljes rendszerjogosultságot kap, míg a Normál adminisztrátor széles körű, de a kritikus biztonsági műveletekre korlátozott hozzáféréssel rendelkezik.
 - Rögzítettük, hogy a hozzáférés-ellenőrzés szerveroldalon történik; az AI nem írhatja felül a jogosultságokat.
+- Jóváhagytuk, hogy nyilvános önálló regisztráció nem lesz; új felhasználói fiókot adminisztrátor hoz létre.
+- Rögzítettük, hogy minden felhasználó saját maga módosíthatja a jelszavát, a jelszavakat pedig biztonságos hash formában kell tárolni.
 
 ### Létrehozott fájlok
 
@@ -43,7 +45,7 @@ A napló a projekt tényleges előrehaladását rögzíti. Csak elvégzett és e
 
 ### Nyitott feladatok
 
-- További User Story-k kidolgozása, különösen a bejelentések állapotkövetése, a vezetői áttekintés és a bejelentkezés témakörében.
+- További User Story-k kidolgozása, különösen a bejelentések állapotkövetése és a vezetői áttekintés témakörében.
 - Funkcionális követelmények pontosítása.
 - Relációs adatbázisséma és idegen kulcsok megtervezése.
 - Architektúra és mappastruktúra véglegesítése.
