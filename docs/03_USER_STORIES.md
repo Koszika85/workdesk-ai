@@ -213,3 +213,30 @@ A napló legalább a következő adatokat tartalmazza:
 A naplófájlokat minden adminisztrátor – a Master és a Normál adminisztrátor is – megtekintheti. Ez a szabály a napló megtekintésére vonatkozik; a napló módosítására vagy törlésére nem ad automatikusan jogosultságot.
 
 A részletes naplózási megoldást az adatbázis- és architektúratervezés során kell kialakítani.
+
+## 8. Bejelentések állapotkövetése
+
+**Felhasználói történet**
+
+Felhasználóként szeretném látni a bejelentésem aktuális állapotát és annak változásait, hogy tudjam, hol tart az ügyintézés.
+
+**Elfogadott ügyállapotok**
+
+1. **Új** – a bejelentés beérkezett a rendszerbe.
+2. **Ellenőrzés alatt** – a bejelentés ellenőrzése és besorolása folyamatban van.
+3. **Kiosztva** – az ügyet hozzárendelték az illetékes részleghez vagy felelőshöz.
+4. **Folyamatban** – az ügyintéző megkezdte a szükséges munkát.
+5. **Információra vár** – az ügyintézéshez további információ szükséges a bejelentőtől.
+6. **Megoldva** – a probléma megoldódott, az ügy lezárásra vár.
+7. **Lezárva** – az ügyintézés véglegesen befejeződött.
+
+**Állapotok sorrendje**
+
+Az alapértelmezett ügyintézési folyamat:
+
+**Új → Ellenőrzés alatt → Kiosztva → Folyamatban → Információra vár → Megoldva → Lezárva**
+
+Az „Információra vár” állapotból a bejelentő válaszának vagy kiegészítő információjának beérkezése után az ügy visszatérhet a „Folyamatban” állapotba. Ennek pontos vezérlését – automatikus vagy operátori állapotváltás – a részletes működési szabályok kidolgozásakor határozzuk meg.
+
+Az egyes állapotváltások végrehajtására jogosult szerepköröket, a megengedett átmeneteket és az esetleges visszalépéseket külön szabályozzuk.
+
