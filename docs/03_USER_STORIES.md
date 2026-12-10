@@ -66,8 +66,10 @@ Az adminisztrátor a Master adminisztrátoréhoz hasonló, teljes körű működ
 
 - A rendszer minden részlegét, ügyét, adatát, beállítását és naplóját megtekintheti és kezelheti.
 - A Master adminisztrátor által végzett műveleteket, beállításokat vagy döntéseket nem módosíthatja, nem vonhatja vissza és nem írhatja felül.
-- Felhasználókat – a saját hatáskörén belül – létrehozhat, módosíthat és előléptethet az alacsonyabb szintekre.
-- Adminisztrátori jogosultságot nem hozhat létre és nem adhat más felhasználónak.
+- Felhasználókat – a saját hatáskörén belül – létrehozhat és módosíthat.
+- Tagot előléptethet Operátorrá.
+- Operátort nem léptethet elő Adminisztrátorrá, és más módon sem adhat Adminisztrátori jogosultságot.
+- Adminisztrátori jogosultságot kizárólag a Master adminisztrátor adhat.
 - Felhasználót nem törölhet és nem távolíthat el a rendszerből.
 - A Master adminisztrátor által végzett műveletek naplóbejegyzéseit megtekintheti, de azokat nem módosíthatja vagy törölheti.
 
@@ -90,7 +92,7 @@ A tag a rendszer alapfelhasználója.
 - Kiegészítő információkat adhat meg, és válaszolhat az operátorok kérdéseire.
 - Nem kezelhet más felhasználókat, és nem módosíthat adminisztrációs beállításokat.
 
-**Elfogadott alapelv:** a Master adminisztrátor a legfelső szintű vezető. Az Adminisztrátor széles, a Masteréhez hasonló működtetési jogosultságot kap, de nem hozhat létre további adminisztrátort, nem törölhet vagy távolíthat el felhasználót, és nem avatkozhat be a Master adminisztrátor saját műveleteibe. Az Operátor módosítási és ügykezelési feladatokat végezhet, felhasználókat nem vehet fel és nem távolíthat el. A Tag a rendszer alapvető funkcióit használja.
+**Elfogadott alapelv:** a Master adminisztrátor a legfelső szintű vezető, és kizárólag ő adhat Adminisztrátori jogosultságot. Az Adminisztrátor széles, a Masteréhez hasonló működtetési jogosultságot kap, de csak Tagot léptethet elő Operátorrá; Adminisztrátori jogosultságot nem adhat, felhasználót nem törölhet vagy távolíthat el, és nem avatkozhat be a Master adminisztrátor saját műveleteibe. Az Operátor módosítási és ügykezelési feladatokat végezhet, felhasználókat nem vehet fel és nem távolíthat el. A Tag a rendszer alapvető funkcióit használja.
 
 
 ## 4. Általános hozzáférés-ellenőrzési alapelv
