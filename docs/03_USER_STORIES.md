@@ -35,7 +35,7 @@ Munkatársként szeretnék bármilyen munkahelyi problémát, kérést vagy igé
 - **Normál:** szokásos munkahelyi probléma vagy igény.
 - **Magas:** sürgős probléma, amely akadályozza a munkavégzést.
 
-Az AI a bejelentés tartalma alapján javaslatot tesz a prioritásra. Az Operátor és az Adminisztrátor a saját jogosultsági körén belül módosíthatja a prioritást. A prioritás meghatározása nem írhatja felül a hozzáférési jogosultságokat.
+Az AI a bejelentés tartalma alapján javaslatot tesz a prioritásra. Az Operátor a saját részlegéhez tartozó ügyek prioritását módosíthatja. Az Adminisztrátor és a Master adminisztrátor bármely ügy prioritását módosíthatja. A Tag nem módosíthat prioritást. A prioritás meghatározása nem írhatja felül a hozzáférési jogosultságokat.
 
 
 ## 2. Részleg operátorának ügykezelése
