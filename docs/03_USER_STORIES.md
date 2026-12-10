@@ -146,3 +146,25 @@ Felhasználóként szeretném a saját fiókomban megkapni a bejelentéseimmel �
 - A rendszer nem küld külön e-mail értesítéseket.
 
 **Elfogadott alapelv:** az értesítések kizárólag a WorkDesk AI saját felületén, a felhasználó bejelentkezett fiókjában jelennek meg.
+
+
+## 7. Saját bejelentés megtekintése lezárás után
+
+**Felhasználói történet**
+
+Dolgozóként szeretném a saját bejelentésemet a lezárás után is megtekinteni, hogy lássam, mit jelentettem be, és mi lett az ügy végleges eredménye.
+
+**Látható adatok**
+
+- Az eredeti bejelentés teljes tartalma.
+- Az ügy aktuális vagy végleges állapota, különösen a lezárás ténye.
+- A dolgozó számára közölt végleges megoldás vagy lezárási összefoglaló.
+
+**Nem látható adatok**
+
+- Az operátorok közötti belső egyeztetések.
+- A belső megjegyzések és munkanapló teljes tartalma.
+- A bizalmas vagy korlátozott hozzáférésű információk.
+- Az ügyintézés teljes belső eseménytörténete.
+
+**Elfogadott alapelv:** a bejelentő a saját bejelentését és annak lezárási eredményét láthatja, de nem férhet hozzá a teljes belső ügyintézési folyamathoz. A belső megjegyzések és események láthatóságát szerveroldali jogosultság-ellenőrzésnek kell biztosítania.
