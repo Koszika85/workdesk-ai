@@ -30,6 +30,8 @@ A napló a projekt tényleges előrehaladását rögzíti. Csak elvégzett és e
 - Rögzítettük, hogy a bizalmas tartalom láthatósága elemenként szabályozható, így nem szükséges a teljes ügyet elrejteni; a szerveroldali jogosultság-ellenőrzés az API-válaszokra is kötelező.
 - Jóváhagytuk, hogy az ügyért felelős operátor és az adminisztrátor a saját jogosultsági szintjén belül állíthassa a megjegyzések és események láthatóságát; a Master adminisztrátor minden ilyen beállítást felülbírálhat.
 
+- Elfogadtuk az egyszerű auditnapló bevezetését a jogosultsági és láthatósági változtatások követésére, a fő alkalmazáskód túlzott bonyolítása nélkül. A napló rögzíti a módosítást végző felhasználót, az időpontot, az érintett ügyet vagy bejegyzést, valamint a korábbi és az új láthatósági szintet. A konkrét adatbázis-megvalósítás az adatbázis- és architektúratervezés során kerül meghatározásra.
+
 ### Létrehozott fájlok
 
 - `README.md`
