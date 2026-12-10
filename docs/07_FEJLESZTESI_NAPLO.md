@@ -28,6 +28,7 @@ A napló a projekt tényleges előrehaladását rögzíti. Csak elvégzett és e
 - Módosítottuk a bejelentő láthatósági szabályát: a saját ügyének teljes történetét láthatja, kivéve az egyedileg belső vagy bizalmas láthatóságúvá tett elemeket.
 - Rögzítettük az ügybejegyzések három javasolt láthatósági szintjét: ügy résztvevői, belső, valamint korlátozott/bizalmas. A hozzáférést szerepkörök és egyedi jogosultságok is szabályozzák.
 - Rögzítettük, hogy a bizalmas tartalom láthatósága elemenként szabályozható, így nem szükséges a teljes ügyet elrejteni; a szerveroldali jogosultság-ellenőrzés az API-válaszokra is kötelező.
+- Jóváhagytuk, hogy az ügyért felelős operátor és az adminisztrátor a saját jogosultsági szintjén belül állíthassa a megjegyzések és események láthatóságát; a Master adminisztrátor minden ilyen beállítást felülbírálhat.
 
 ### Létrehozott fájlok
 
