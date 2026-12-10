@@ -127,3 +127,22 @@ Felhasználóként szeretnék biztonságosan bejelentkezni a rendszerbe, hogy a 
 - A visszaállítási folyamat részletes biztonsági szabályait a funkcionális követelményeknél pontosítjuk.
 
 **Elfogadott alapelv:** a jelszó-visszaállítás két módon legyen elérhető: e-mailes önkiszolgáló visszaállítással és adminisztrátori segítséggel.
+
+
+## 6. Belső értesítések
+
+**Felhasználói történet**
+
+Felhasználóként szeretném a saját fiókomban megkapni a bejelentéseimmel és feladataimmal kapcsolatos értesítéseket, hogy követni tudjam az ügyek alakulását anélkül, hogy külön e-mail értesítéseket kapnék.
+
+**Működési szabályok**
+
+- Az értesítések a felhasználó saját fiókjában, a rendszeren belül jelennek meg.
+- A felhasználó értesítést kaphat a saját bejelentése állapotváltozásáról.
+- Értesítést kaphat, ha további információt kérnek tőle.
+- Értesítést kaphat az ügy megoldásáról vagy lezárásáról.
+- Az operátor a számára kiosztott vagy jogosultsága alapján elérhető új ügyekről kaphat belső értesítést.
+- Minden felhasználó kizárólag a számára engedélyezett értesítéseket láthatja.
+- A rendszer nem küld külön e-mail értesítéseket.
+
+**Elfogadott alapelv:** az értesítések kizárólag a WorkDesk AI saját felületén, a felhasználó bejelentkezett fiókjában jelennek meg.
