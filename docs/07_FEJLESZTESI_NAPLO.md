@@ -20,6 +20,7 @@ A napló a projekt tényleges előrehaladását rögzíti. Csak elvégzett és e
 - Meghatároztuk a két adminisztrátori szintet: Master adminisztrátor és Normál adminisztrátor.
 - Rögzítettük, hogy a Master adminisztrátor teljes rendszerjogosultságot kap, míg a Normál adminisztrátor széles körű, de a kritikus biztonsági műveletekre korlátozott hozzáféréssel rendelkezik.
 - Rögzítettük, hogy a hozzáférés-ellenőrzés szerveroldalon történik; az AI nem írhatja felül a jogosultságokat.
+- **Pontosítottuk a négyszintű felhasználói hierarchiát:** Master adminisztrátor, Adminisztrátor, Operátor/moderátor és Tag/munkatárs. A Master adminisztrátor teljes jogosultságú; az Adminisztrátor nem hozhat létre további adminisztrátort, nem törölhet vagy távolíthat el felhasználót, és nem írhatja felül a Master adminisztrátor műveleteit, de a rendszer többi területét kezelheti. Az Operátor ügyeket és adatokat módosíthat, de felhasználókat nem vehet fel vagy távolíthat el. A Tag a saját ügyeit és alapfunkcióit használja.
 - Jóváhagytuk, hogy nyilvános önálló regisztráció nem lesz; új felhasználói fiókot adminisztrátor hoz létre.
 - Rögzítettük, hogy minden felhasználó saját maga módosíthatja a jelszavát, a jelszavakat pedig biztonságos hash formában kell tárolni.
 - Jóváhagytuk a kétféle jelszó-visszaállítási lehetőséget: e-mailes, időkorlátos visszaállító hivatkozás és adminisztrátori segítség.
