@@ -152,3 +152,12 @@ A következő munkaszakaszoknál ezt a szerkezetet használjuk:
 - Az Adminisztrátor és a Master adminisztrátor bármely ügy prioritását módosíthatja.
 - A Tag nem módosíthat prioritást.
 - A jogosultsági szabály bekerült a `docs/03_USER_STORIES.md` prioritási szakaszába.
+
+
+### 2026-12-10 – Ügyek határidejének elfogadása
+
+- Jóváhagytuk, hogy az ügyekhez határidő legyen rendelhető.
+- A határidő az ügyintézés tervezését és nyomon követését segíti.
+- Az MVP-ben nem készítünk automatikus késéskezelést vagy külön határidő-emlékeztető rendszert.
+- A határidő beállításának és módosításának pontos jogosultságait a részletes funkcionális követelmények kidolgozásakor határozzuk meg.
+- A szabály bekerült a `docs/03_USER_STORIES.md` 1. fejezetébe.
