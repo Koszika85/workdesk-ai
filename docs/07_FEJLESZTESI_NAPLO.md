@@ -194,3 +194,11 @@ A következő munkaszakaszoknál ezt a szerkezetet használjuk:
 - Aktívnak számítanak az **Új**, **Ellenőrzés alatt**, **Kiosztva**, **Folyamatban** és **Információra vár** állapotú ügyek.
 - A **Megoldva** állapotú, véglegesen lezárt ügyek nem számítanak bele az aktuális terhelésbe, de az ügytörténetben és a statisztikákban megmaradnak.
 - A pontosítás bekerült a `docs/03_USER_STORIES.md` 8. fejezetébe.
+
+
+### 2026-12-10 – Operátorkijelölési holtverseny feloldása
+
+- Jóváhagytuk, hogy ha több megfelelő operátornak ugyanannyi aktív ügye van, az új ügyet az kapja, aki közülük a legrégebben kapott új ügyet.
+- A sorrend meghatározásának alapja az operátor legutóbbi ügykiosztásának időpontja.
+- A szabály kiegészíti a legkevesebb aktív ügy alapján működő automatikus kiosztást.
+- A pontosítás bekerült a `docs/03_USER_STORIES.md` 8. fejezetébe.
