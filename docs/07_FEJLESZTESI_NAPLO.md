@@ -112,3 +112,11 @@ A következő munkaszakaszoknál ezt a szerkezetet használjuk:
 - A Tag közvetlenül nem módosíthatja az állapotot, de válaszolhat az információkérésre vagy kiegészítő adatot adhat meg; ezt követően az ügy visszatérhet a Folyamatban állapotba.
 - Rögzítettük, hogy az állapotmódosítási jogosultságokat a rendszer szerveroldalon ellenőrzi.
 - A szabályok bekerültek a `docs/03_USER_STORIES.md` 8. fejezetébe.
+
+
+### 2026-12-10 – Megoldva állapot és az ügy lezárásának összevonása
+
+- Jóváhagytuk, hogy a **Megoldva** állapot egyben az ügy végleges lezárását is jelentse.
+- Külön **Lezárva** állapotot nem tartunk fenn, és nem vezetünk be külön bejelentői megerősítést vagy automatikus várakozási időt.
+- Ezzel egyszerűsítjük az ügykezelési folyamatot, és csökkentjük az MVP határidő-kockázatát.
+- A User Stories dokumentum 8. fejezetében a hét állapot hatra módosult.
