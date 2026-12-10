@@ -187,3 +187,17 @@ Javasolt láthatósági szintek:
 - A hozzáférés-ellenőrzés szerveroldalon történik. A korlátozott tartalom nem kerülhet ki olyan felhasználóhoz sem API-válaszban, sem felületi elemként, akinek nincs hozzá jogosultsága.
 
 **Elfogadott alapelv:** a bejelentő alapértelmezés szerint követheti a saját ügyének teljes, számára engedélyezett kommunikációját és előzményeit. A bizalmas információkat az ügy egészétől elkülönítve, elemenként lehet belső vagy korlátozott láthatóságúvá tenni, szerepkör- és egyedi jogosultságokkal kiegészítve.
+
+
+**Egyszerű auditnapló a láthatósági változtatásokhoz**
+
+A jogosultsági és láthatósági változtatásokat a rendszer egyszerű, külön naplózási megoldással rögzíti, hogy a megvalósítás ne bonyolítsa túl a fő alkalmazáskódot.
+
+A napló legalább a következő adatokat tartalmazza:
+
+- a módosítást végző felhasználó;
+- a módosítás időpontja;
+- az érintett ügy vagy bejegyzés azonosítója;
+- a korábbi és az új láthatósági szint.
+
+A részletes naplózási megoldást az adatbázis- és architektúratervezés során kell kialakítani.
