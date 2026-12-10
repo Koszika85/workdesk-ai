@@ -238,5 +238,12 @@ Az alapértelmezett ügyintézési folyamat:
 
 Az „Információra vár” állapotból a bejelentő válaszának vagy kiegészítő információjának beérkezése után az ügy visszatérhet a „Folyamatban” állapotba. Ennek pontos vezérlését – automatikus vagy operátori állapotváltás – a részletes működési szabályok kidolgozásakor határozzuk meg.
 
-Az egyes állapotváltások végrehajtására jogosult szerepköröket, a megengedett átmeneteket és az esetleges visszalépéseket külön szabályozzuk.
+**Állapotmódosítási jogosultságok**
+
+- Az AI az új bejelentést automatikusan **Ellenőrzés alatt** állapotba helyezi, és javaslatot tesz a besorolásra. Az AI nem dönthet a felhasználói jogosultságokról.
+- Az operátor a szerepköre, részlege és egyedi jogosultságai alapján elérhető ügyek állapotát módosíthatja.
+- Az Adminisztrátor és a Master adminisztrátor bármely ügy állapotát módosíthatja.
+- A Tag közvetlenül nem módosíthatja az ügy állapotát. A saját ügyében válaszolhat az információkérésre vagy kiegészítő adatot adhat meg; ezt követően az ügy visszatérhet a **Folyamatban** állapotba.
+
+A rendszer minden állapotmódosításnál szerveroldalon ellenőrzi a végrehajtó felhasználó jogosultságát.
 
