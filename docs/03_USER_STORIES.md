@@ -148,23 +148,39 @@ Felhasználóként szeretném a saját fiókomban megkapni a bejelentéseimmel �
 **Elfogadott alapelv:** az értesítések kizárólag a WorkDesk AI saját felületén, a felhasználó bejelentkezett fiókjában jelennek meg.
 
 
-## 7. Saját bejelentés megtekintése lezárás után
+## 7. Bejelentés követése és kommunikáció a bejelentővel
 
 **Felhasználói történet**
 
-Dolgozóként szeretném a saját bejelentésemet a lezárás után is megtekinteni, hogy lássam, mit jelentettem be, és mi lett az ügy végleges eredménye.
+Dolgozóként szeretném a saját bejelentésem teljes, számomra engedélyezett történetét megtekinteni, a feldolgozás alatt további információkat hozzáadni és az operátorok kérdéseire válaszolni, hogy végig követni tudjam az ügyem alakulását, majd a lezárás eredményét is megismerhessem.
 
-**Látható adatok**
+**A bejelentő számára látható tartalom**
 
 - Az eredeti bejelentés teljes tartalma.
-- Az ügy aktuális vagy végleges állapota, különösen a lezárás ténye.
-- A dolgozó számára közölt végleges megoldás vagy lezárási összefoglaló.
+- A bejelentéshez kapcsolódó, résztvevők számára látható kérdések és válaszok.
+- Az ügy állapotváltozásai és a bejelentővel megosztott tájékoztatások.
+- A bejelentő által hozzáadott kiegészítések.
+- A végleges megoldás vagy lezárási összefoglaló.
+- A teljes ügytörténet minden olyan eleme, amelynek láthatósága nincs korlátozva.
 
-**Nem látható adatok**
+**Bizalmas információk és láthatósági szintek**
 
-- Az operátorok közötti belső egyeztetések.
-- A belső megjegyzések és munkanapló teljes tartalma.
-- A bizalmas vagy korlátozott hozzáférésű információk.
-- Az ügyintézés teljes belső eseménytörténete.
+Az ügy feldolgozása során keletkező minden megjegyzéshez, üzenethez vagy eseményhez láthatósági szint rendelhető. A láthatóságot az arra jogosult felhasználó állíthatja be.
 
-**Elfogadott alapelv:** a bejelentő a saját bejelentését és annak lezárási eredményét láthatja, de nem férhet hozzá a teljes belső ügyintézési folyamathoz. A belső megjegyzések és események láthatóságát szerveroldali jogosultság-ellenőrzésnek kell biztosítania.
+Javasolt láthatósági szintek:
+
+- **Ügy résztvevői:** a bejelentő és az ügy kezelésére jogosult résztvevők láthatják.
+- **Belső:** csak a megfelelő jogosultságú operátorok és adminisztrátorok láthatják.
+- **Korlátozott / bizalmas:** csak a külön engedélyezett szerepkörök vagy konkrét felhasználók láthatják.
+
+**Működési szabályok**
+
+- A bejelentő a feldolgozás alatt további információt fűzhet a saját ügyéhez.
+- Válaszolhat az operátorok információkérő üzeneteire.
+- A bejelentő az ügy teljes történetét megtekintheti, kivéve azokat az elemeket, amelyek láthatóságát belső vagy bizalmas szintre állították.
+- A bizalmas jelölés és a hozzáférési jogosultságok az ügy egyes elemeire külön-külön is alkalmazhatók; nem szükséges az egész ügyet elrejteni.
+- A láthatóságot az adott felhasználó szerepköre, részlege, egyedi jogosultságai és az elemhez rendelt láthatósági szint együttesen határozza meg.
+- Az AI javasolhatja egy tartalom bizalmas jellegének felismerését, de önmagában nem adhat hozzáférést és nem írhatja felül a jogosultsági szabályokat.
+- A hozzáférés-ellenőrzés szerveroldalon történik. A korlátozott tartalom nem kerülhet ki olyan felhasználóhoz sem API-válaszban, sem felületi elemként, akinek nincs hozzá jogosultsága.
+
+**Elfogadott alapelv:** a bejelentő alapértelmezés szerint követheti a saját ügyének teljes, számára engedélyezett kommunikációját és előzményeit. A bizalmas információkat az ügy egészétől elkülönítve, elemenként lehet belső vagy korlátozott láthatóságúvá tenni, szerepkör- és egyedi jogosultságokkal kiegészítve.
