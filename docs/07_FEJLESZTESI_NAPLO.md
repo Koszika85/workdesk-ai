@@ -23,6 +23,7 @@ A napló a projekt tényleges előrehaladását rögzíti. Csak elvégzett és e
 - Jóváhagytuk, hogy nyilvános önálló regisztráció nem lesz; új felhasználói fiókot adminisztrátor hoz létre.
 - Rögzítettük, hogy minden felhasználó saját maga módosíthatja a jelszavát, a jelszavakat pedig biztonságos hash formában kell tárolni.
 - Jóváhagytuk a kétféle jelszó-visszaállítási lehetőséget: e-mailes, időkorlátos visszaállító hivatkozás és adminisztrátori segítség.
+- Rögzítettük, hogy a rendszer belső értesítéseket használ: a felhasználók a saját fiókjukban látják a számukra engedélyezett értesítéseket; külön e-mail értesítések nem készülnek.
 
 ### Létrehozott fájlok
 
