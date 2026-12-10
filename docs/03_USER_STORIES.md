@@ -37,6 +37,13 @@ Munkatársként szeretnék bármilyen munkahelyi problémát, kérést vagy igé
 
 Az AI a bejelentés tartalma alapján javaslatot tesz a prioritásra. Az Operátor a saját részlegéhez tartozó ügyek prioritását módosíthatja. Az Adminisztrátor és a Master adminisztrátor bármely ügy prioritását módosíthatja. A Tag nem módosíthat prioritást. A prioritás meghatározása nem írhatja felül a hozzáférési jogosultságokat.
 
+**Ügyek határideje**
+
+- Az ügyekhez határidő rendelhető.
+- A határidő segíti a feladatok és az ügyintézés tervezését, valamint nyomon követését.
+- Az MVP-ben nem készítünk automatikus késéskezelést vagy külön határidő-emlékeztető rendszert.
+- A határidő beállításának és módosításának pontos jogosultságait a részletes funkcionális követelményeknél határozzuk meg.
+
 
 ## 2. Részleg operátorának ügykezelése
 
