@@ -180,6 +180,9 @@ Javasolt láthatósági szintek:
 - A bejelentő az ügy teljes történetét megtekintheti, kivéve azokat az elemeket, amelyek láthatóságát belső vagy bizalmas szintre állították.
 - A bizalmas jelölés és a hozzáférési jogosultságok az ügy egyes elemeire külön-külön is alkalmazhatók; nem szükséges az egész ügyet elrejteni.
 - A láthatóságot az adott felhasználó szerepköre, részlege, egyedi jogosultságai és az elemhez rendelt láthatósági szint együttesen határozza meg.
+- Az ügyért felelős operátor és az adminisztrátor a saját jogosultsági szintjén belül beállíthatja vagy módosíthatja egy megjegyzés, üzenet vagy esemény láthatóságát.
+- A Master adminisztrátor minden láthatósági beállítást felülbírálhat.
+- A Normál adminisztrátor és az operátor csak a számukra engedélyezett körben módosíthatja a láthatóságot; nem léphetik túl a saját jogosultságaikat.
 - Az AI javasolhatja egy tartalom bizalmas jellegének felismerését, de önmagában nem adhat hozzáférést és nem írhatja felül a jogosultsági szabályokat.
 - A hozzáférés-ellenőrzés szerveroldalon történik. A korlátozott tartalom nem kerülhet ki olyan felhasználóhoz sem API-válaszban, sem felületi elemként, akinek nincs hozzá jogosultsága.
 
