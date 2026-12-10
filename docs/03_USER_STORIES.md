@@ -51,6 +51,8 @@ Az AI a bejelentés tartalma alapján javaslatot tesz a prioritásra. Az Operát
 - **Normál prioritás:** 2 munkanap.
 - **Alacsony prioritás:** 5 munkanap.
 - Az MVP-ben nem készítünk automatikus késéskezelést vagy külön határidő-emlékeztető rendszert.
+- A határidők értelmezésénél egy munkanap alapértelmezett hossza 8 munkaóra.
+- Az MVP-ben nem készítünk külön munkanaptárat vagy összetett munkaidő-/munkanap-számítási rendszert; a határidőkezelés egyszerű marad.
 
 
 ## 2. Részleg operátorának ügykezelése
