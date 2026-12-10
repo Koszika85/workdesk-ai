@@ -202,3 +202,12 @@ A következő munkaszakaszoknál ezt a szerkezetet használjuk:
 - A sorrend meghatározásának alapja az operátor legutóbbi ügykiosztásának időpontja.
 - A szabály kiegészíti a legkevesebb aktív ügy alapján működő automatikus kiosztást.
 - A pontosítás bekerült a `docs/03_USER_STORIES.md` 8. fejezetébe.
+
+### 2026-12-10 – Alapértelmezett határidők és módosítási jogosultságok
+
+- Jóváhagytuk, hogy minden prioritási szinthez (Alacsony, Normál, Magas) külön alapértelmezett határidő tartozzon.
+- Az ügy létrehozásakor a rendszer a prioritás alapján rendeli hozzá az alapértelmezett határidőt.
+- Az Operátor a saját jogosultsági körébe tartozó ügyek határidejét szükség esetén módosíthatja.
+- Az Adminisztrátor és a Master adminisztrátor bármely ügy határidejét módosíthatja; a Tag nem módosíthat határidőt.
+- A három prioritási szint konkrét alapértelmezett időtartamát később határozzuk meg.
+- A pontosítás bekerült a `docs/03_USER_STORIES.md` 1. fejezetébe.
