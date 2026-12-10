@@ -28,3 +28,66 @@ Munkatársként szeretnék bármilyen munkahelyi problémát, kérést vagy igé
 - Ha az AI bizonytalan, emberi ellenőrzést kell kérni; nem hozhat megalapozatlan automatikus döntést.
 
 **Elfogadott alapelv:** a bejelentés típusa és útvonala ne a dolgozó előzetes kategóriaválasztásától, hanem a bejelentés tartalmának elemzésétől függjön.
+
+## 2. Részleg operátorának ügykezelése
+
+**Felhasználói történet**
+
+Operátorként szeretném megtekinteni és kezelni a jogosultságomhoz és részlegemhez tartozó bejelentéseket, hogy elvégezhessem a rám bízott feladatokat, és nyomon követhessem azok állapotát.
+
+**Működési szabályok**
+
+- Az operátor csak azokat az ügyeket és adatokat láthatja, amelyekhez a szerepköre, részlege és egyedi jogosultságai hozzáférést biztosítanak.
+- A saját részlegéhez tartozó, számára kiosztott vagy megtekintésre engedélyezett ügyeket kezelheti.
+- Az engedélyezett ügyek állapotát frissítheti.
+- Rögzítheti az elvégzett munkát és a kapcsolódó megjegyzéseket.
+- Más részlegek nem releváns vagy bizalmas adatai nem jelenhetnek meg számára.
+- A hozzáférést a szerveroldali rendszer ellenőrzi; az adatok puszta felületi elrejtése nem elegendő.
+
+**Elfogadott alapelv:** a hozzáférés jogosultságfüggő. Minden felhasználó csak a munkájához szükséges és számára engedélyezett adatokat érheti el.
+
+## 3. Adminisztrátori feladatok és jogosultsági szintek
+
+A rendszerben két adminisztrátori szintet különböztetünk meg: **Master adminisztrátor** és **Normál adminisztrátor**.
+
+### 3.1. Master adminisztrátor
+
+**Felhasználói történet**
+
+Master adminisztrátorként szeretném a teljes rendszert, az összes felhasználót, adminisztrátort, részleget, jogosultságot és rendszerszintű beállítást kezelni, hogy teljes körű felügyeletet és ellenőrzést biztosíthassak.
+
+**Jogosultságok**
+
+- Minden részleg és az összes ügy megtekintése.
+- Minden ügy kezelése és előzményeinek megtekintése.
+- Felhasználók létrehozása, módosítása, letiltása és törlése a rendszer szabályai szerint.
+- Részlegek kezelése.
+- Normál és Master adminisztrátorok kezelése.
+- Szerepkörök és jogosultságok teljes körű kezelése.
+- Kritikus, rendszerszintű beállítások módosítása.
+
+### 3.2. Normál adminisztrátor
+
+**Felhasználói történet**
+
+Normál adminisztrátorként szeretném a vállalati működéshez szükséges adminisztrációs feladatokat elvégezni és a rendszer adatait áttekinteni, hogy biztosíthassam a napi működés szervezését, a Master adminisztrátor kizárólagos jogosultságainak megtartása mellett.
+
+**Jogosultságok és korlátozások**
+
+- Minden részleg adatainak és ügyeinek megtekintése.
+- Ügyek kezelése.
+- Felhasználók kezelése a számára engedélyezett körben.
+- Részlegek kezelése a számára engedélyezett körben.
+- Egyes jogosultságok kezelése a Master adminisztrátor által meghatározott korlátok között.
+- Nem hozhat létre, nem törölhet és nem módosíthat Master adminisztrátort.
+- Nem módosíthatja a Master adminisztrátor kizárólagos jogosultságait.
+- Nem módosíthatja a kritikus rendszerszintű biztonsági beállításokat.
+
+**Elfogadott alapelv:** a Master adminisztrátor teljes rendszerjogosultsággal rendelkezik. A Normál adminisztrátor széles körű hozzáférést kap, de a kritikus adminisztrációs és biztonsági műveletek a Master adminisztrátor kizárólagos hatáskörében maradnak.
+
+## 4. Általános hozzáférés-ellenőrzési alapelv
+
+A rendszer minden műveletnél ellenőrzi a bejelentkezett felhasználó szerepkörét, részlegét és konkrét jogosultságait. A felhasználó csak azokat az adatokat tekintheti meg és azokat a műveleteket végezheti el, amelyekre engedélyt kapott.
+
+A jogosultságokat szerveroldalon is ellenőrizni kell. Az AI nem adhat felül jogosultságot, és nem tehet hozzáférhetővé olyan adatot, amelyet a felhasználó egyébként nem láthat.
+
