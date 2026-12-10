@@ -241,6 +241,12 @@ Felhasználóként szeretném látni a bejelentésem aktuális állapotát és a
 1. **Új** – a bejelentés beérkezett a rendszerbe.
 2. **Ellenőrzés alatt** – a bejelentés ellenőrzése és besorolása folyamatban van.
 3. **Kiosztva** – az ügyet hozzárendelték az illetékes részleghez vagy felelőshöz.
+
+**Ügyfelelős kijelölése**
+
+- Egy ügyhöz egyszerre csak egy felelős operátor rendelhető hozzá.
+- Több operátor egyidejű kijelölésére nincs szükség az MVP-ben.
+- A részleghez rendelés és az egyetlen felelős operátor kijelölése az ügykezelés része.
 4. **Folyamatban** – az ügyintéző megkezdte a szükséges munkát.
 5. **Információra vár** – az ügyintézéshez további információ szükséges a bejelentőtől.
 6. **Megoldva** – a probléma megoldódott, és az ügy ezzel egyidejűleg véglegesen lezárul.
