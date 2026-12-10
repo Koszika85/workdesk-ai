@@ -34,6 +34,9 @@ A napló a projekt tényleges előrehaladását rögzíti. Csak elvégzett és e
 - Rögzítettük, hogy az auditnaplókat minden adminisztrátor – a Master és a Normál adminisztrátor is – megtekintheti. A megtekintési jogosultság önmagában nem jelent módosítási vagy törlési jogosultságot.
 - A konkrét adatbázis-megvalósítás az adatbázis- és architektúratervezés során kerül meghatározásra.
 
+
+- **Pontosítottuk az adminisztrátori jogosultsági modellt:** a Normál adminisztrátor hatásköre megegyezik a Master adminisztrátoréval, beleértve a teljes rendszerhez, a biztonsági beállításokhoz és az összes naplófájlhoz való hozzáférést, valamint a többi adminisztrátor tevékenységének megtekintését. Egyetlen kivétel, hogy a Normál adminisztrátor nem rendelkezik törlési jogosultsággal; a törlés a Master adminisztrátor hatásköre. Ez a pontosítás felülírja a korábbi, szűkebb normál adminisztrátori jogosultságokról szóló megfogalmazást.
+
 ### Létrehozott fájlok
 
 - `README.md`
