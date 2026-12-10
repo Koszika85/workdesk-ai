@@ -200,4 +200,6 @@ A napló legalább a következő adatokat tartalmazza:
 - az érintett ügy vagy bejegyzés azonosítója;
 - a korábbi és az új láthatósági szint.
 
+A naplófájlokat minden adminisztrátor – a Master és a Normál adminisztrátor is – megtekintheti. Ez a szabály a napló megtekintésére vonatkozik; a napló módosítására vagy törlésére nem ad automatikusan jogosultságot.
+
 A részletes naplózási megoldást az adatbázis- és architektúratervezés során kell kialakítani.
