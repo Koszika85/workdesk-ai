@@ -16,6 +16,10 @@ A napló a projekt tényleges előrehaladását rögzíti. Csak elvégzett és e
 - Elkészült a projektleírás és a hét napos fejlesztési terv.
 - Elkészült és jóváhagyást kapott az első User Story: a dolgozó bármilyen munkahelyi problémát, kérést vagy igényt természetes nyelven jelenthet be; az AI javaslatot tesz a besorolásra, prioritásra és célrészlegre.
 - Rögzítettük, hogy bizonytalan AI-besorolás esetén emberi ellenőrzés szükséges.
+- Kidolgoztuk a részlegoperátor jogosultságfüggő ügykezelését: csak a szerepköre, részlege és egyedi engedélyei alapján releváns ügyeket láthatja és kezelheti.
+- Meghatároztuk a két adminisztrátori szintet: Master adminisztrátor és Normál adminisztrátor.
+- Rögzítettük, hogy a Master adminisztrátor teljes rendszerjogosultságot kap, míg a Normál adminisztrátor széles körű, de a kritikus biztonsági műveletekre korlátozott hozzáféréssel rendelkezik.
+- Rögzítettük, hogy a hozzáférés-ellenőrzés szerveroldalon történik; az AI nem írhatja felül a jogosultságokat.
 
 ### Létrehozott fájlok
 
@@ -39,7 +43,7 @@ A napló a projekt tényleges előrehaladását rögzíti. Csak elvégzett és e
 
 ### Nyitott feladatok
 
-- További User Story-k kidolgozása a munkatársi, operátori és adminisztrátori szerepkörökhöz.
+- További User Story-k kidolgozása, különösen a bejelentések állapotkövetése, a vezetői áttekintés és a bejelentkezés témakörében.
 - Funkcionális követelmények pontosítása.
 - Relációs adatbázisséma és idegen kulcsok megtervezése.
 - Architektúra és mappastruktúra véglegesítése.
@@ -47,7 +51,7 @@ A napló a projekt tényleges előrehaladását rögzíti. Csak elvégzett és e
 
 ### Következő lépés
 
-A részleghez tartozó operátor feladatainak meghatározása: hogyan kapja meg, tekinti át és kezeli a hozzá irányított ügyeket.
+A további felhasználói történetek kidolgozása: bejelentések állapotkövetése, vezetői áttekintés és belépési folyamat.
 
 ---
 
