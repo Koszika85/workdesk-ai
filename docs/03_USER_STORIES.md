@@ -39,10 +39,13 @@ Az AI a bejelentés tartalma alapján javaslatot tesz a prioritásra. Az Operát
 
 **Ügyek határideje**
 
-- Az ügyekhez határidő rendelhető.
-- A határidő segíti a feladatok és az ügyintézés tervezését, valamint nyomon követését.
+- Minden prioritási szinthez (Alacsony, Normál, Magas) tartozik egy alapértelmezett határidő.
+- Az ügy létrehozásakor a rendszer a beállított prioritásnak megfelelő alapértelmezett határidőt rendeli az ügyhöz.
+- Az Operátor a saját jogosultsági körébe tartozó ügyek határidejét szükség esetén módosíthatja.
+- Az Adminisztrátor és a Master adminisztrátor bármely ügy határidejét módosíthatja.
+- A Tag nem módosíthatja a határidőt.
+- Az egyes prioritási szintekhez tartozó konkrét alapértelmezett időtartamokat később határozzuk meg.
 - Az MVP-ben nem készítünk automatikus késéskezelést vagy külön határidő-emlékeztető rendszert.
-- A határidő beállításának és módosításának pontos jogosultságait a részletes funkcionális követelményeknél határozzuk meg.
 
 
 ## 2. Részleg operátorának ügykezelése
