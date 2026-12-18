@@ -82,10 +82,11 @@ A nap végére:
 Feladatok:
 
 - A `users` tábla véglegesítése.
-- A `tickets` tábla létrehozása.
-- A `ticket_events` tábla létrehozása.
 - A `departments` tábla létrehozása.
-- Idegen kulcsok és kapcsolatok beállítása.
+- A `tickets` tábla létrehozása.
+- A `ticket_events` tábla létrehozása a ticketek eseményeihez.
+- Az `audit_logs` tábla létrehozása az adminisztratív műveletekhez.
+- Az öt tábla közötti idegen kulcsok és kapcsolatok beállítása.
 - Paraméterezett SQL-lekérdezések alkalmazása.
 
 ### 4.2. Bejelentések kezelése
@@ -118,8 +119,9 @@ Feladatok:
 - Saját bejelentésekhez való hozzáférés biztosítása.
 - Operátorokhoz rendelt feladatok elkülönítése.
 - Adminisztrátori hozzáférések ellenőrzése.
-- Fontos műveletek rögzítése a `ticket_events` táblában.
-- Adminisztrátori műveletek naplózása.
+- Tickethez kapcsolódó műveletek rögzítése a `ticket_events` táblában.
+- Adminisztratív és jogosultságkezelési műveletek rögzítése az `audit_logs` táblában.
+- Annak ellenőrzése, hogy a két naplózási típus külön táblába kerül.
 
 ### 4.5. Második napi ellenőrzési pont
 
@@ -194,6 +196,7 @@ Feladatok:
 
 - Pytest környezet kialakítása.
 - Tesztadatbázis és fixture-ök létrehozása.
+- A `ticket_events` és az `audit_logs` naplózási működésének külön tesztelése.
 - Regisztráció tesztelése.
 - Bejelentkezés tesztelése.
 - Jogosultságok tesztelése.
@@ -283,7 +286,7 @@ A négynapos időkeret miatt a fejlesztés során az alábbi prioritásokat kell
 
 ## 8. Fejlesztési napló és ellenőrzés
 
-A fejlesztés minden napján frissíteni kell a `docs/07_FEJLESZTESI_NAPLO.md` fájlt.
+A fejlesztés minden napján frissíteni kell a `docs/FEJLESZTESI_NAPLO.md` fájlt. Ez a napi munkanapló külön dokumentum, nem azonos a `07_PROJEKT_ARCHITEKTURA.md` fájllal.
 
 A napló tartalmazza:
 
