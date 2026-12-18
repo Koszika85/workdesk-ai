@@ -270,7 +270,7 @@ Minden új tickethez 8 órás alapértelmezett célidőt kell rendelni.
 
 ### FR-25 – Ticketesemények rögzítése
 
-A rendszernek naplóznia kell a fontos ticketműveleteket.
+A rendszernek a `ticket_events` táblában kell naplóznia a fontos ticketműveleteket.
 
 Legalább az alábbi eseményeket kell rögzíteni:
 - ticket létrehozása;
@@ -282,22 +282,24 @@ Legalább az alábbi eseményeket kell rögzíteni:
 
 ### FR-26 – Adminisztratív események rögzítése
 
-A rendszernek naplóznia kell a fontos adminisztratív műveleteket.
+A rendszernek a külön `audit_logs` táblában kell naplóznia a fontos adminisztratív és jogosultságkezelési műveleteket.
 
 Például:
 - member operator szerepkörre emelése;
 - administrator jogosultság kiosztása;
 - egyéb jogosultságmódosítások.
 
-Az eseménynapló bejegyzéseinek tartalmazniuk kell a végrehajtó felhasználót és a művelet időpontját.
+Az adminisztratív naplóbejegyzéseknek tartalmazniuk kell a végrehajtó felhasználót (`actor_id`), az érintett felhasználót (`target_user_id`, ha van), a művelet típusát (`action`), a részleteket és a művelet időpontját.
 
 ### FR-27 – Eseménynapló megtekintése és védelme
 
 A rendszernek jogosultsághoz kell kötnie az eseménynapló megtekintését.
 
-- A normál administrator megtekintheti az engedélyezett naplóbejegyzéseket.
-- A normál administrator nem törölheti az eseménynapló bejegyzéseit.
-- Az eseménynaplóhoz csak megfelelő jogosultsággal lehet hozzáférni.
+- A ticketesemények a `ticket_events` táblából kérdezhetők le.
+- Az adminisztratív naplóbejegyzések az `audit_logs` táblából kérdezhetők le.
+- A normál administrator csak a jogosultságának megfelelő naplóbejegyzéseket tekintheti meg.
+- A normál administrator nem törölheti az `audit_logs` bejegyzéseit.
+- Mindkét naplóhoz csak megfelelő jogosultsággal lehet hozzáférni.
 
 ## 9. Adatbázis és adatelkülönítés
 
@@ -305,11 +307,12 @@ A rendszernek jogosultsághoz kell kötnie az eseménynapló megtekintését.
 
 A rendszernek SQLite adatbázist kell használnia.
 
-A projekt adatmodelljének legalább az alábbi, egymással kapcsolatban álló táblákat kell tartalmaznia:
+A projekt adatmodelljének az alábbi öt, egymással kapcsolatban álló táblát kell tartalmaznia:
 - `users`
-- `tickets`
-- `ticket_events`
 - `departments`
+- `tickets`
+- `ticket_events` – ticketekhez kapcsolódó események
+- `audit_logs` – adminisztratív és jogosultságkezelési műveletek
 
 A táblák közötti kapcsolatokat idegen kulcsokkal kell megvalósítani, ahol azok indokoltak.
 
