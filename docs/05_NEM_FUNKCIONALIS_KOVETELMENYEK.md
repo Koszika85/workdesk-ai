@@ -67,10 +67,11 @@ További fejlécek, például `X-Frame-Options` vagy megfelelő `Content-Securit
 
 ### NFR-08 – Eseménynapló integritása
 
-- A fontos műveleteket naplózni kell.
-- A naplóbejegyzésekhez kapcsolódjon végrehajtó felhasználó és időpont.
-- A normál administrator nem törölheti a naplóbejegyzéseket.
-- A napló tartalma nem módosítható jogosulatlanul.
+- A ticketekhez kapcsolódó eseményeket a `ticket_events` táblában kell tárolni.
+- Az adminisztratív és jogosultságkezelési műveleteket külön `audit_logs` táblában kell tárolni.
+- Az adminisztratív naplóbejegyzésekhez kapcsolódjon a végrehajtó (`actor_id`), az érintett felhasználó (`target_user_id`, ha van) és az időpont.
+- A normál administrator nem törölheti az `audit_logs` bejegyzéseit.
+- Egyik napló tartalma sem módosítható jogosulatlanul.
 
 ## 4. AI-integráció megbízhatósága
 
