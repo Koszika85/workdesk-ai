@@ -165,14 +165,15 @@ Kötelező architekturális elemek:
 
 ### 6.2. Adatbázis
 
-Az MVP SQLite adatbázist használ, legalább négy összekapcsolt táblával:
+Az MVP SQLite adatbázist használ, öt egymással kapcsolatban álló táblával:
 
 - `users`: felhasználói adatok és szerepkörök.
-- `tickets`: bejelentések és feladatok.
-- `ticket_events`: feladatokhoz kapcsolódó események és műveletek.
 - `departments`: szervezeti részlegek.
+- `tickets`: bejelentések és feladatok.
+- `ticket_events`: kizárólag ticketekhez kapcsolódó események.
+- `audit_logs`: adminisztratív és jogosultságkezelési műveletek naplója.
 
-A táblák közötti kapcsolatokat idegen kulcsok biztosítják.
+A táblák közötti kapcsolatokat idegen kulcsok biztosítják. A `ticket_events` és az `audit_logs` külön felelősségi körrel rendelkezik: ticketesemény nem kerül az adminisztratív naplóba, adminisztratív művelet pedig nem kerül a ticketesemények közé.
 
 ## 7. Tesztelés és kódminőség
 
