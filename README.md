@@ -12,7 +12,7 @@ A vállalati információáramlás egyszerűsítése, a részlegek közötti egy
 
 A hét nap alatt elkészítendő, bemutatható változat tervezett fő funkciói:
 
-- Felhasználói regisztráció, bejelentkezés és szerepkörök.
+- Admin által kezelt felhasználói fiókok, bejelentkezés, kijelentkezés és szerepkörök (önregisztráció nélkül).
 - Belső bejelentések és igények rögzítése.
 - AI-alapú kategorizálás, prioritás-meghatározás és továbbítási javaslat.
 - Részlegekhez és felelősökhöz rendelhető feladatok.
@@ -32,6 +32,7 @@ A projekttervezés és a fejlesztési napló a `docs/` mappában található. A 
 - [Funkcionális követelmények](docs/04_FUNKCIONALIS_KOVETELMENYEK.md)
 - [Adatbázisterv](docs/05_ADATBAZIS_TERV.md)
 - [Architektúra](docs/06_ARCHITEKTURA.md)
+- [Kötelező műszaki és architekturális irányelvek](docs/08_KOTELEZO_MUSZAKI_IRANYELVEK.md)
 - [Fejlesztési napló](docs/07_FEJLESZTESI_NAPLO.md)
 
 ## Fejlesztési állapot
