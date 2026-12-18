@@ -126,7 +126,7 @@ Elfogadási feltételek:
 - Member felhasználót operator szerepkörre emelhet.
 - Administrator vagy master administrator jogosultságot nem adhat.
 - Nem módosíthatja saját jogosultságát administrator vagy master administrator szintre.
-- Minden jogosultságmódosítás bekerül az eseménynaplóba.
+- Minden jogosultságmódosítás bekerül az adminisztratív `audit_logs` naplóba.
 
 ### US-11 – Ticketek felügyelete
 
@@ -140,13 +140,14 @@ Elfogadási feltételek:
 
 ### US-12 – Eseménynapló megtekintése
 
-**Adminisztrátorként** szeretném megtekinteni a fontos rendszer- és ticketeseményeket, hogy ellenőrizhessem a műveletek előzményeit.
+**Adminisztrátorként** szeretném megtekinteni a jogosultságomnak megfelelő ticketeseményeket és adminisztratív naplóbejegyzéseket, hogy ellenőrizhessem a műveletek előzményeit.
 
 Elfogadási feltételek:
 - A rendszer rögzíti a fontos ticketműveleteket.
-- A rendszer rögzíti a fontos adminisztratív műveleteket.
-- Az eseményhez tartozik időpont és végrehajtó felhasználó.
-- A normál administrator nem törölheti az eseménynapló bejegyzéseit.
+- A ticketekhez kapcsolódó eseményeket a rendszer a `ticket_events` táblában rögzíti.
+- Az adminisztratív és jogosultságkezelési műveleteket a rendszer külön `audit_logs` táblában rögzíti.
+- Az adminisztratív naplóbejegyzés tartalmazza a végrehajtó felhasználót, a művelet típusát és az időpontot.
+- A normál administrator nem törölheti az adminisztratív naplóbejegyzéseket.
 
 ## 6. Master Administrator – Főadminisztrátor
 
@@ -158,7 +159,7 @@ Elfogadási feltételek:
 - Administrator jogosultságot kizárólag master administrator adhat.
 - A master administrator előre létrehozott vagy seedelt fiókkal rendelkezik.
 - A normál regisztráció nem hozhat létre master administrator vagy administrator fiókot.
-- A jogosultságmódosítás bekerül az eseménynaplóba.
+- A jogosultságmódosítás bekerül az `audit_logs` adminisztratív naplóba.
 
 ### US-14 – Rendszerfelügyelet
 
@@ -167,7 +168,7 @@ Elfogadási feltételek:
 Elfogadási feltételek:
 - A master administrator rendelkezik a rendszer felügyeletéhez szükséges jogosultságokkal.
 - Megtekintheti a felhasználói és adminisztratív adatokat a rendszer szabályainak megfelelően.
-- A fontos adminisztratív műveletek naplózásra kerülnek.
+- A fontos adminisztratív műveletek az `audit_logs` táblába kerülnek.
 - A rendszer ellenőrzi a master administrator jogosultságát minden védett műveletnél.
 
 ## 7. AI-funkciók
