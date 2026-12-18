@@ -1,7 +1,7 @@
 # WorkDesk AI – Telepítés és futtatás
 
-**Verzió:** 1.0  
-**Állapot:** Tervezési dokumentum  
+**Verzió:** 1.1  
+**Állapot:** Javított tervezési dokumentum  
 **Projekt:** WorkDesk AI  
 **Környezet:** Windows 11, Python, Flask, SQLite
 
@@ -103,10 +103,12 @@ Az alkalmazás SQLite adatbázist használ.
 A fejlesztés során az adatbázis inicializálását külön függvény végzi.
 
 Feladata:
-- adatbázis-kapcsolat létrehozása;
-- szükséges táblák létrehozása;
-- idegen kulcsok engedélyezése;
-- alapvető adatok előkészítése.
+- adatbázis-kapcsolat létrehozása az `app/database.py` modulon keresztül;
+- az `app/schema.sql` fájlban meghatározott táblák létrehozása;
+- az SQLite idegen kulcsok engedélyezése;
+- szükséges alapadatok előkészítése.
+
+Az adatbázis öt táblát tartalmaz: `users`, `departments`, `tickets`, `ticket_events` és `audit_logs`. A ticketesemények és az adminisztratív műveletek külön táblában tárolódnak.
 
 Az adatbázis tervezett helye:
 
@@ -116,7 +118,7 @@ data/workdesk.db
 
 Az adatbázisfájl nem kerülhet a GitHub repositoryba.
 
-A tényleges inicializálási parancsot a fejlesztés során kell meghatározni.
+A tényleges inicializálási parancsot a fejlesztés során kell meghatározni, és ebben a dokumentumban a megvalósítás után pontosítani kell. Az inicializálást az Application Factory architektúrával összhangban kell kialakítani.
 
 ## 8. Master Administrator létrehozása
 
