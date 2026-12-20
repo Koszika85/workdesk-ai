@@ -25,16 +25,21 @@ class AdminService:
         if target_user["role"] == "master_administrator":
             raise ValueError("A master administrator szerepköre nem módosítható.")
 
-        if new_role not in ("operator", "administrator"):
+        if new_role not in ("member", "operator", "administrator"):
             raise ValueError("Érvénytelen cél szerepkör.")
 
         if actor_role == "administrator":
-            if target_user["role"] != "member" or new_role != "operator":
+            if target_user["role"] not in ("member", "operator"):
                 raise ValueError("Nincs jogosultság ehhez a szerepkör-módosításhoz.")
 
+            if new_role not in ("member", "operator"):
+                raise ValueError(
+                    "Az administrator csak member és operator szerepkört módosíthat."
+                )
+
         elif actor_role == "master_administrator":
-            if target_user["role"] not in ("member", "operator"):
-                raise ValueError("Ez a felhasználó nem léptethető elő.")
+            if target_user["role"] not in ("member", "operator", "administrator"):
+                raise ValueError("Ez a felhasználó nem módosítható.")
 
         else:
             raise ValueError("Nincs jogosultság a művelethez.")

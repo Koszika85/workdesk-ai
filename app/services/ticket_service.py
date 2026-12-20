@@ -2,6 +2,7 @@
 
 from app.repository import TicketRepository, TicketEventRepository
 from app.services.assignment_service import AssignmentService
+from app.services.ai_service import AIService
 
 
 class TicketService:
@@ -12,6 +13,7 @@ class TicketService:
 
         self.ticket_repository = TicketRepository()
         self.event_repository = TicketEventRepository()
+        self.ai_service = AIService()
 
     def create_ticket(self, title, description, user_id, department_id=None):
         """Létrehoz egy jegyet és rögzíti a létrehozás eseményét."""
@@ -22,11 +24,31 @@ class TicketService:
         if not description or not description.strip():
             raise ValueError("A bejelentés leírása kötelező.")
 
+        category = None
+        priority = "normal"
+        ai_reason = None
+
+        try:
+            ai_result = self.ai_service.analyze_ticket(
+                title.strip(),
+                description.strip(),
+            )
+
+            category = ai_result["category"]
+            priority = ai_result["priority"]
+            ai_reason = ai_result["reason"]
+
+        except Exception:
+            pass
+
         ticket_id = self.ticket_repository.create(
             title=title.strip(),
             description=description.strip(),
             created_by=user_id,
             department_id=department_id,
+            priority=priority,
+            category=category,
+            ai_reason=ai_reason,
         )
 
         self.event_repository.create(
@@ -69,10 +91,18 @@ class TicketService:
 
         return ticket, events
 
-    def get_all_tickets(self):
-        """Lekéri az összes bejelentést az operátori felülethez."""
+    def get_all_tickets(self, search="", status=""):
+        """Lekéri a keresési feltételeknek megfelelő bejelentéseket."""
 
-        return self.ticket_repository.get_all()
+        return self.ticket_repository.get_all(
+            search=search,
+            status=status,
+        )
+
+    def get_dashboard_stats(self):
+        """Lekéri a vezetői vezérlőpulthoz szükséges statisztikákat."""
+
+        return self.ticket_repository.get_dashboard_stats()
 
     def update_ticket_status(self, ticket_id, status, user_id):
         """Módosítja a bejelentés állapotát és rögzíti az eseményt."""

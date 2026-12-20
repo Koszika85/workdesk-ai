@@ -13,7 +13,7 @@
 
     <div class="card shadow-sm">
         <div class="card-body">
-            <h5 class="card-title">Felhasználói adatok</h5>
+            <h3 class="card-title"><strong>Felhasználói adatok</strong></h3>
 
             <p class="mb-1">
                 <strong>Felhasználónév:</strong> {{ user.username }}
@@ -28,5 +28,64 @@
             </p>
         </div>
     </div>
+    {% if stats %}
+    <div class="row mt-4 g-3">
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-primary">
+                <div class="card-body text-center">
+                    <h6>Összes bejelentés</h6>
+                    <h2>{{ stats["total"] }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-warning">
+                <div class="card-body text-center">
+                    <h6>Nyitott</h6>
+                    <h2>{{ stats["open"] or 0 }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-info">
+                <div class="card-body text-center">
+                    <h6>Folyamatban</h6>
+                    <h2>{{ stats["in_progress"] or 0 }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-success">
+                <div class="card-body text-center">
+                    <h6>Lezárt</h6>
+                    <h2>{{ stats["closed"] or 0 }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-danger">
+                <div class="card-body text-center">
+                    <h6>Sürgős</h6>
+                    <h2>{{ stats["urgent"] or 0 }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-warning">
+                <div class="card-body text-center">
+                    <h6>Magas prioritású</h6>
+                    <h2>{{ stats["high"] or 0 }}</h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    {% endif %}
 </div>
 {% endblock %}

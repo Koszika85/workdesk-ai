@@ -143,6 +143,8 @@ class TicketRepository:
         created_by,
         department_id=None,
         priority="normal",
+        category=None,
+        ai_reason=None,
         target_at=None,
     ):
         """Létrehoz egy új jegyet az adatbázisban."""
@@ -157,9 +159,11 @@ class TicketRepository:
                 created_by,
                 department_id,
                 priority,
+                category,
+                ai_reason,
                 target_at
             )
-            VALUES (?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 title,
@@ -167,6 +171,8 @@ class TicketRepository:
                 created_by,
                 department_id,
                 priority,
+                category,
+                ai_reason,
                 target_at,
             ),
         )
@@ -199,17 +205,43 @@ class TicketRepository:
             (user_id,),
         ).fetchall()
 
-    def get_all(self):
-        """Lekéri az összes bejelentést a legújabbakkal kezdve."""
+    def get_all(self, search="", status=""):
+        """Lekéri a szűrési feltételeknek megfelelő bejelentéseket."""
 
         db = get_db()
 
         return db.execute(
             """
             SELECT * FROM tickets
+            WHERE (? = '' OR title LIKE ?)
+            AND (? = '' OR status = ?)
             ORDER BY created_at DESC
-            """
+            """,
+            (
+                search,
+                f"%{search}%",
+                status,
+                status,
+            ),
         ).fetchall()
+
+    def get_dashboard_stats(self):
+        """Lekéri a vezetői vezérlőpulthoz szükséges statisztikákat."""
+
+        db = get_db()
+
+        return db.execute(
+            """
+            SELECT
+                COUNT(*) AS total,
+                SUM(CASE WHEN status = 'open' THEN 1 ELSE 0 END) AS open,
+                SUM(CASE WHEN status = 'in_progress' THEN 1 ELSE 0 END) AS in_progress,
+                SUM(CASE WHEN status = 'closed' THEN 1 ELSE 0 END) AS closed,
+                SUM(CASE WHEN priority = 'urgent' THEN 1 ELSE 0 END) AS urgent,
+                SUM(CASE WHEN priority = 'high' THEN 1 ELSE 0 END) AS high
+            FROM tickets
+            """
+        ).fetchone()
 
     def count_active_by_operator(self, operator_id):
         """Megszámolja az operátor aktív bejelentéseit."""

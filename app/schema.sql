@@ -32,6 +32,8 @@ CREATE TABLE IF NOT EXISTS tickets (
     description TEXT NOT NULL,
     status TEXT NOT NULL DEFAULT 'open',
     priority TEXT NOT NULL DEFAULT 'normal',
+    category TEXT,
+    ai_reason TEXT,
     created_by INTEGER NOT NULL,
     assigned_to INTEGER,
     department_id INTEGER,

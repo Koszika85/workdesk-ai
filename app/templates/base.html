@@ -14,24 +14,87 @@
 
 <body>
 
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <nav class="navbar navbar-expand-lg navbar-dark app-navbar">
         <div class="container">
-            <a class="navbar-brand" href="{{ url_for('main.index') }}">
+
+            <a class="navbar-brand fw-bold" href="{{ url_for('main.index') }}">
                 WorkDesk AI
             </a>
 
-            <div class="navbar-nav ms-auto">
-                {% if current_user.is_authenticated %}
-                <a class="nav-link" href="{{ url_for('main.dashboard') }}">
-                    Dashboard
-                </a>
+            {% if current_user.is_authenticated %}
 
-                <form method="POST" action="{{ url_for('auth.logout') }}" class="d-inline">
-                    <button type="submit" class="btn btn-link nav-link">
-                        Kijelentkezés
-                    </button>
-                </form>
-                {% else %}
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavigation"
+                aria-controls="mainNavigation" aria-expanded="false" aria-label="Navigáció megnyitása">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNavigation">
+
+                <ul class="navbar-nav me-auto">
+
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'main.dashboard' %}active{% endif %}"
+                            href="{{ url_for('main.dashboard') }}">
+                            Dashboard
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'tickets.create_ticket' %}active{% endif %}"
+                            href="{{ url_for('tickets.create_ticket') }}">
+                            Új bejelentés
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint in ['tickets.ticket_list', 'tickets.ticket_detail'] %}active{% endif %}"
+                            href="{{ url_for('tickets.ticket_list') }}">
+                            Saját bejelentések
+                        </a>
+                    </li>
+
+                    {% if current_user.role in ['operator', 'administrator', 'master_administrator'] %}
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint in ['tickets.manage_tickets', 'tickets.update_status'] %}active{% endif %}"
+                            href="{{ url_for('tickets.manage_tickets') }}">
+                            Bejelentések kezelése
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    {% if current_user.role in ['administrator', 'master_administrator'] %}
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint in ['admin.users', 'admin.update_user_role'] %}active{% endif %}"
+                            href="{{ url_for('admin.users') }}">
+                            Felhasználók
+                        </a>
+                    </li>
+                    {% endif %}
+
+                </ul>
+
+                <div class="navbar-nav align-items-lg-center">
+
+                    <span class="navbar-text me-lg-3">
+                        {{ current_user.username }}
+                        <span class="user-role">
+                            ({{ current_user.role }})
+                        </span>
+                    </span>
+
+                    <form method="POST" action="{{ url_for('auth.logout') }}">
+                        <button type="submit" class="btn btn-outline-light btn-sm">
+                            Kijelentkezés
+                        </button>
+                    </form>
+
+                </div>
+
+            </div>
+
+            {% else %}
+
+            <div class="navbar-nav ms-auto">
                 <a class="nav-link" href="{{ url_for('auth.login') }}">
                     Bejelentkezés
                 </a>
@@ -39,8 +102,10 @@
                 <a class="nav-link" href="{{ url_for('auth.register') }}">
                     Regisztráció
                 </a>
-                {% endif %}
             </div>
+
+            {% endif %}
+
         </div>
     </nav>
 
@@ -52,7 +117,7 @@
         <div class="alert alert-{{ category }} alert-dismissible fade show">
             {{ message }}
 
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Bezárás"></button>
         </div>
         {% endfor %}
         {% endif %}

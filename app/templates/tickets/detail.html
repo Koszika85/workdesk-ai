@@ -14,9 +14,56 @@
                 Azonosító: {{ ticket["id"] }}
             </p>
 
+
+
             <p>{{ ticket["description"] }}</p>
 
+            <div class="card mt-3 mb-3 border-primary">
+                <div class="card-body">
+                    <h5 class="card-title">AI-elemzés</h5>
+
+                    <p class="mb-2">
+                        <strong>Kategória:</strong>
+                        {% if ticket["category"] == "hardware" %}
+                        Hardver
+                        {% elif ticket["category"] == "software" %}
+                        Szoftver
+                        {% elif ticket["category"] == "network" %}
+                        Hálózat
+                        {% elif ticket["category"] == "maintenance" %}
+                        Karbantartás
+                        {% elif ticket["category"] == "administration" %}
+                        Adminisztráció
+                        {% else %}
+                        Egyéb
+                        {% endif %}
+                    </p>
+
+                    <p class="mb-0">
+                        <strong>Prioritás:</strong>
+
+                        {% if ticket["priority"] == "urgent" %}
+                        <span class="badge bg-danger">Sürgős</span>
+                        {% elif ticket["priority"] == "high" %}
+                        <span class="badge bg-warning text-dark">Magas</span>
+                        {% elif ticket["priority"] == "normal" %}
+                        <span class="badge bg-info text-dark">Normál</span>
+                        {% else %}
+                        <span class="badge bg-success">Alacsony</span>
+                        {% endif %}
+                    </p>
+                    {% if ticket["ai_reason"] %}
+                    <p class="mt-3 mb-0">
+                        <strong>AI indoklása:</strong>
+                        {{ ticket["ai_reason"] }}
+                    </p>
+                    {% endif %}
+                </div>
+            </div>
+
             <hr>
+
+
 
             <p><strong>Állapot:</strong> {{ ticket["status"] }}</p>
             {% if current_user.role in ["operator", "administrator", "master_administrator"] %}
@@ -32,6 +79,8 @@
                 <button type="submit">Állapot mentése</button>
             </form>
             {% endif %}
+            </p>
+
             <p><strong>Prioritás:</strong> {{ ticket["priority"] }}</p>
             <p><strong>Létrehozva:</strong> {{ ticket["created_at"] }}</p>
         </div>

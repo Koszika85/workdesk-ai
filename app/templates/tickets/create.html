@@ -6,7 +6,7 @@
 <div class="container mt-4">
     <h1>Új bejelentés</h1>
 
-    <form method="POST">
+    <form method="POST" id="ticket-form">
         <div class="mb-3">
             <label for="title" class="form-label">
                 Bejelentés címe
@@ -21,9 +21,24 @@
             <textarea class="form-control" id="description" name="description" rows="5" required></textarea>
         </div>
 
-        <button type="submit" class="btn btn-primary">
+        <button type="submit" class="btn btn-primary" id="submit-button">
             Bejelentés elküldése
         </button>
     </form>
 </div>
+
+<script>
+    const ticketForm = document.getElementById("ticket-form");
+    const submitButton = document.getElementById("submit-button");
+
+    ticketForm.addEventListener("submit", function () {
+        submitButton.disabled = true;
+
+        submitButton.innerHTML = `
+            <span class="spinner-border spinner-border-sm me-2"
+                  role="status" aria-hidden="true"></span>
+            Feldolgozás folyamatban...
+        `;
+    });
+</script>
 {% endblock %}

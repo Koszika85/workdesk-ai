@@ -6,6 +6,39 @@
 <div class="container mt-4">
     <h1>Bejelentések kezelése</h1>
 
+    <form method="GET" class="row g-3 mb-4">
+        <div class="col-md-6">
+            <label for="search" class="form-label">Keresés cím alapján</label>
+            <input type="text" class="form-control" id="search" name="search" value="{{ search }}"
+                placeholder="Bejelentés címe...">
+        </div>
+
+        <div class="col-md-3">
+            <label for="status" class="form-label">Állapot</label>
+            <select class="form-select" id="status" name="status">
+                <option value="">Összes állapot</option>
+                <option value="open" {% if selected_status=="open" %}selected{% endif %}>
+                    Nyitott
+                </option>
+                <option value="in_progress" {% if selected_status=="in_progress" %}selected{% endif %}>
+                    Folyamatban
+                </option>
+                <option value="closed" {% if selected_status=="closed" %}selected{% endif %}>
+                    Lezárt
+                </option>
+            </select>
+        </div>
+
+        <div class="col-md-3 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary me-2">
+                Keresés
+            </button>
+            <a href="{{ url_for('tickets.manage_tickets') }}" class="btn btn-secondary">
+                Törlés
+            </a>
+        </div>
+    </form>
+
     {% if tickets %}
     <table class="table table-striped">
         <thead>
@@ -34,7 +67,7 @@
         </tbody>
     </table>
     {% else %}
-    <p>Jelenleg nincs bejelentés.</p>
+    <p>Nem található a keresési feltételeknek megfelelő bejelentés.</p>
     {% endif %}
 </div>
 {% endblock %}

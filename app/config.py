@@ -1,4 +1,3 @@
-
 import os
 from pathlib import Path
 
@@ -7,6 +6,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 class Config:
     """A WorkDesk AI központi konfigurációs beállításai."""
+
     SECRET_KEY = os.getenv("SECRET_KEY", "dev-key-change-me")
 
     DATABASE = os.getenv(
@@ -24,5 +24,7 @@ class Config:
         "AI_MODEL",
         "gemma3:4b",
     )
+
+    AI_API_KEY = os.getenv("AI_API_KEY", "ollama")
 
     DEFAULT_TICKET_TARGET_HOURS = 8

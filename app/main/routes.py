@@ -18,9 +18,21 @@ def index():
 def dashboard():
     """Megjeleníti a bejelentkezett felhasználó vezérlőpultját."""
 
+    stats = None
+
+    if current_user.role in (
+        "operator",
+        "administrator",
+        "master_administrator",
+    ):
+        from app.services.ticket_service import TicketService
+
+        stats = TicketService().get_dashboard_stats()
+
     return render_template(
         "dashboard.html",
         user=current_user,
+        stats=stats,
     )
 
 

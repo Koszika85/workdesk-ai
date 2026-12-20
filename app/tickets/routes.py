@@ -71,13 +71,21 @@ def ticket_detail(ticket_id):
 @tickets_bp.route("/manage")
 @role_required("operator", "administrator", "master_administrator")
 def manage_tickets():
-    """Megjeleníti az összes bejelentést az ügyintézőknek."""
+    """Megjeleníti és szűri az összes bejelentést az ügyintézőknek."""
 
-    tickets = TicketService().get_all_tickets()
+    search = request.args.get("search", "").strip()
+    status = request.args.get("status", "").strip()
+
+    tickets = TicketService().get_all_tickets(
+        search=search,
+        status=status,
+    )
 
     return render_template(
         "tickets/manage.html",
         tickets=tickets,
+        search=search,
+        selected_status=status,
     )
 
 

@@ -30,10 +30,14 @@
                 <td>
                     {% if user["id"] != current_user.id and user["role"] != "master_administrator" %}
 
-                    {% if current_user.role == "administrator" and user["role"] == "member" %}
+                    {% if current_user.role == "administrator" and user["role"] in ["member", "operator"] %}
                     <form method="POST" action="{{ url_for('admin.update_user_role', user_id=user['id']) }}">
                         <select name="role" class="form-select form-select-sm mb-2">
+                            {% if user["role"] == "member" %}
                             <option value="operator">Operator</option>
+                            {% else %}
+                            <option value="member">Member</option>
+                            {% endif %}
                         </select>
 
                         <button type="submit" class="btn btn-primary btn-sm">
@@ -41,11 +45,21 @@
                         </button>
                     </form>
 
-                    {% elif current_user.role == "master_administrator" and user["role"] in ["member", "operator"] %}
+                    {% elif current_user.role == "master_administrator" and user["role"] in ["member", "operator",
+                    "administrator"] %}
                     <form method="POST" action="{{ url_for('admin.update_user_role', user_id=user['id']) }}">
                         <select name="role" class="form-select form-select-sm mb-2">
+                            {% if user["role"] != "member" %}
+                            <option value="member">Member</option>
+                            {% endif %}
+
+                            {% if user["role"] != "operator" %}
                             <option value="operator">Operator</option>
+                            {% endif %}
+
+                            {% if user["role"] != "administrator" %}
                             <option value="administrator">Administrator</option>
+                            {% endif %}
                         </select>
 
                         <button type="submit" class="btn btn-primary btn-sm">
