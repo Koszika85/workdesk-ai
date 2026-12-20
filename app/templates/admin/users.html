@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Felhasználók kezelése{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>Felhasználók kezelése</h1>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Azonosító</th>
+                <th>Felhasználónév</th>
+                <th>E-mail</th>
+                <th>Szerepkör</th>
+                <th>Aktív</th>
+                <th>Művelet</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for user in users %}
+            <tr>
+                <td>{{ user["id"] }}</td>
+                <td>{{ user["username"] }}</td>
+                <td>{{ user["email"] }}</td>
+                <td>{{ user["role"] }}</td>
+                <td>{{ "Igen" if user["is_active"] else "Nem" }}</td>
+
+                <td>
+                    {% if user["id"] != current_user.id and user["role"] != "master_administrator" %}
+
+                    {% if current_user.role == "administrator" and user["role"] == "member" %}
+                    <form method="POST" action="{{ url_for('admin.update_user_role', user_id=user['id']) }}">
+                        <select name="role" class="form-select form-select-sm mb-2">
+                            <option value="operator">Operator</option>
+                        </select>
+
+                        <button type="submit" class="btn btn-primary btn-sm">
+                            Módosítás
+                        </button>
+                    </form>
+
+                    {% elif current_user.role == "master_administrator" and user["role"] in ["member", "operator"] %}
+                    <form method="POST" action="{{ url_for('admin.update_user_role', user_id=user['id']) }}">
+                        <select name="role" class="form-select form-select-sm mb-2">
+                            <option value="operator">Operator</option>
+                            <option value="administrator">Administrator</option>
+                        </select>
+
+                        <button type="submit" class="btn btn-primary btn-sm">
+                            Módosítás
+                        </button>
+                    </form>
+                    {% endif %}
+
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6">Nincs regisztrált felhasználó.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Saját bejelentéseim{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>Saját bejelentéseim</h1>
+
+    <a href="{{ url_for('tickets.create_ticket') }}" class="btn btn-primary mb-3">
+        Új bejelentés
+    </a>
+
+    {% if tickets %}
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Azonosító</th>
+                <th>Cím</th>
+                <th>Állapot</th>
+                <th>Prioritás</th>
+                <th>Létrehozva</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ticket in tickets %}
+            <tr>
+                <td>{{ ticket["id"] }}</td>
+                <td>
+                    <a href="{{ url_for('tickets.ticket_detail', ticket_id=ticket['id']) }}">
+                        {{ ticket["title"] }}
+                    </a>
+                </td>
+                <td>{{ ticket["status"] }}</td>
+                <td>{{ ticket["priority"] }}</td>
+                <td>{{ ticket["created_at"] }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>Még nincs egyetlen bejelentésed sem.</p>
+    {% endif %}
+</div>
+{% endblock %}

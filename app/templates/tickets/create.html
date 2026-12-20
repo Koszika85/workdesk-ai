@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Új bejelentés{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>Új bejelentés</h1>
+
+    <form method="POST">
+        <div class="mb-3">
+            <label for="title" class="form-label">
+                Bejelentés címe
+            </label>
+            <input type="text" class="form-control" id="title" name="title" required maxlength="200">
+        </div>
+
+        <div class="mb-3">
+            <label for="description" class="form-label">
+                Részletes leírás
+            </label>
+            <textarea class="form-control" id="description" name="description" rows="5" required></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Bejelentés elküldése
+        </button>
+    </form>
+</div>
+{% endblock %}

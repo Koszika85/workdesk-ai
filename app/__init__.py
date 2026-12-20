@@ -1,0 +1,65 @@
+"""A Flask alkalmazás létrehozását és inicializálását végző modul."""
+
+from dotenv import load_dotenv
+from flask import Flask
+from flask_login import LoginManager
+
+from app.config import Config
+from app import database
+from app.auth import auth_bp
+from app.main import main_bp
+from app.tickets import tickets_bp
+from app.admin import admin_bp
+from app.models import User
+from app.repository import UserRepository
+from app.auth import routes as auth_routes
+from app.main import routes as main_routes
+from app.admin import routes as admin_routes
+from app.tickets import routes as tickets_routes
+
+
+load_dotenv()
+
+login_manager = LoginManager()
+
+
+@login_manager.user_loader
+def load_user(user_id):
+    """Azonosító alapján betölti a felhasználót az adatbázisból."""
+
+    user_data = UserRepository().get_by_id(user_id)
+
+    if user_data is None:
+        return None
+
+    return User(
+        id=user_data["id"],
+        username=user_data["username"],
+        email=user_data["email"],
+        password_hash=user_data["password_hash"],
+        role=user_data["role"],
+        department_id=user_data["department_id"],
+        is_active=bool(user_data["is_active"]),
+    )
+
+
+def create_app(config_class=Config):
+    """Létrehozza és konfigurálja a Flask alkalmazást."""
+
+    app = Flask(__name__)
+    app.config.from_object(config_class)
+
+    database.init_app(app)
+
+    with app.app_context():
+        database.init_db()
+
+    login_manager.init_app(app)
+    login_manager.login_view = "auth.login"
+
+    app.register_blueprint(auth_bp, url_prefix="/auth")
+    app.register_blueprint(main_bp)
+    app.register_blueprint(tickets_bp, url_prefix="/tickets")
+    app.register_blueprint(admin_bp, url_prefix="/admin")
+
+    return app
