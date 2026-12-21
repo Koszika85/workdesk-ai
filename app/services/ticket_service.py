@@ -101,6 +101,7 @@ class TicketService:
         self,
         search="",
         status="",
+        priority="",
         creator_id="",
         operator_id="",
         date_from="",
@@ -111,6 +112,7 @@ class TicketService:
         return self.ticket_repository.get_all(
             search=search,
             status=status,
+            priority=priority,
             creator_id=creator_id,
             operator_id=operator_id,
             date_from=date_from,
