@@ -385,6 +385,10 @@ class AuditLogRepository:
         db = get_db()
 
         return db.execute("""
-            SELECT * FROM audit_logs
-            ORDER BY created_at DESC
+            SELECT
+                audit_logs.*,
+                users.username AS actor_username
+            FROM audit_logs
+            LEFT JOIN users ON users.id = audit_logs.user_id
+            ORDER BY audit_logs.created_at DESC, audit_logs.id DESC
             """).fetchall()
