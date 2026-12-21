@@ -1,4 +1,4 @@
-"""A WorkDesk AI központi konfigurációs beállításait tartalmazó modul."""
+"""Modulo contenente le impostazioni di configurazione centrali di WorkDesk AI."""
 
 import os
 from pathlib import Path
@@ -7,7 +7,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 
 class Config:
-    """A WorkDesk AI központi konfigurációs beállításait kezeli."""
+    """Gestisce le impostazioni di configurazione centrali di WorkDesk AI."""
 
     SECRET_KEY = os.getenv("SECRET_KEY", "dev-key-change-me")
 
