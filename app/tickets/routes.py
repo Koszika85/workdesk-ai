@@ -83,7 +83,11 @@ def manage_tickets():
 
     user_repository = UserRepository()
     users = user_repository.get_all()
-    operators = [user for user in users if user["role"] == "operator"]
+    operators = [
+        user
+        for user in users
+        if user["role"] == "operator" and user["is_active"]
+    ]
 
     tickets = TicketService().get_all_tickets(
         search=search,
