@@ -1,4 +1,4 @@
-"""Az adminisztrációs útvonalakat tartalmazó modul."""
+"""Modulo contenente le route di amministrazione."""
 
 from flask import flash, redirect, render_template, request, url_for
 from flask_login import current_user
@@ -12,7 +12,7 @@ from app.services.admin_service import AdminService
 @admin_bp.route("/users")
 @role_required("administrator", "master_administrator")
 def users():
-    """Megjeleníti az összes regisztrált felhasználót."""
+    """Mostra tutti gli utenti registrati."""
 
     user_repository = UserRepository()
     users_list = user_repository.get_all()
@@ -26,7 +26,7 @@ def users():
 @admin_bp.route("/users/<int:user_id>/role", methods=["POST"])
 @role_required("administrator", "master_administrator")
 def update_user_role(user_id):
-    """Módosítja egy felhasználó szerepkörét."""
+    """Modifica il ruolo di un utente."""
 
     new_role = request.form.get("role", "").strip()
 
@@ -39,7 +39,10 @@ def update_user_role(user_id):
             user_id,
             new_role,
         )
-        flash("A felhasználó szerepköre sikeresen módosult.", "success")
+        flash(
+            "Il ruolo dell'utente è stato modificato con successo.",
+            "success",
+        )
 
     except ValueError as error:
         flash(str(error), "danger")

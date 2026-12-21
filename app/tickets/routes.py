@@ -1,4 +1,4 @@
-"""A jegykezelés Flask útvonalait tartalmazó modul."""
+"""Modulo contenente le route Flask per la gestione delle segnalazioni."""
 
 from flask import abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
@@ -11,7 +11,7 @@ from app.tickets import tickets_bp
 @tickets_bp.route("/create", methods=["GET", "POST"])
 @login_required
 def create_ticket():
-    """Kezeli az új jegy létrehozását."""
+    """Gestisce la creazione di una nuova segnalazione."""
 
     if request.method == "POST":
         title = request.form.get("title", "")
@@ -25,7 +25,7 @@ def create_ticket():
                 department_id=current_user.department_id,
             )
 
-            flash("A bejelentés sikeresen létrejött.", "success")
+            flash("La segnalazione è stata creata con successo.", "success")
             return redirect(url_for("tickets.create_ticket"))
 
         except ValueError as error:
@@ -37,7 +37,7 @@ def create_ticket():
 @tickets_bp.route("/")
 @login_required
 def ticket_list():
-    """Megjeleníti a bejelentkezett felhasználó saját jegyeit."""
+    """Mostra le segnalazioni dell'utente autenticato."""
 
     tickets = TicketService().get_user_tickets(current_user.id)
 
@@ -50,7 +50,7 @@ def ticket_list():
 @tickets_bp.route("/<int:ticket_id>")
 @login_required
 def ticket_detail(ticket_id):
-    """Megjeleníti a felhasználó saját bejelentésének részleteit."""
+    """Mostra i dettagli di una segnalazione dell'utente."""
 
     ticket, events = TicketService().get_ticket_details(
         ticket_id=ticket_id,
@@ -71,7 +71,7 @@ def ticket_detail(ticket_id):
 @tickets_bp.route("/manage")
 @role_required("operator", "administrator", "master_administrator")
 def manage_tickets():
-    """Megjeleníti és szűri az összes bejelentést az ügyintézőknek."""
+    """Mostra e filtra tutte le segnalazioni per gli operatori."""
 
     search = request.args.get("search", "").strip()
     status = request.args.get("status", "").strip()
@@ -92,7 +92,7 @@ def manage_tickets():
 @tickets_bp.route("/<int:ticket_id>/status", methods=["POST"])
 @role_required("operator", "administrator", "master_administrator")
 def update_status(ticket_id):
-    """Módosítja a bejelentés állapotát."""
+    """Modifica lo stato di una segnalazione."""
 
     status = request.form.get("status")
 
@@ -102,7 +102,10 @@ def update_status(ticket_id):
             status=status,
             user_id=current_user.id,
         )
-        flash("A bejelentés állapota sikeresen módosult.", "success")
+        flash(
+            "Lo stato della segnalazione è stato modificato con successo.",
+            "success",
+        )
 
     except ValueError as error:
         flash(str(error), "danger")

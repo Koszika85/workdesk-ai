@@ -1,40 +1,40 @@
 {% extends "base.html" %}
 
-{% block title %}Bejelentések kezelése{% endblock %}
+{% block title %}Gestione segnalazioni - WorkDesk AI{% endblock %}
 
 {% block content %}
 <div class="container mt-4">
-    <h1>Bejelentések kezelése</h1>
+    <h1>Gestione segnalazioni</h1>
 
     <form method="GET" class="row g-3 mb-4">
         <div class="col-md-6">
-            <label for="search" class="form-label">Keresés cím alapján</label>
+            <label for="search" class="form-label">Cerca per titolo</label>
             <input type="text" class="form-control" id="search" name="search" value="{{ search }}"
-                placeholder="Bejelentés címe...">
+                placeholder="Titolo della segnalazione...">
         </div>
 
         <div class="col-md-3">
-            <label for="status" class="form-label">Állapot</label>
+            <label for="status" class="form-label">Stato</label>
             <select class="form-select" id="status" name="status">
-                <option value="">Összes állapot</option>
+                <option value="">Tutti gli stati</option>
                 <option value="open" {% if selected_status=="open" %}selected{% endif %}>
-                    Nyitott
+                    Aperta
                 </option>
                 <option value="in_progress" {% if selected_status=="in_progress" %}selected{% endif %}>
-                    Folyamatban
+                    In lavorazione
                 </option>
                 <option value="closed" {% if selected_status=="closed" %}selected{% endif %}>
-                    Lezárt
+                    Chiusa
                 </option>
             </select>
         </div>
 
         <div class="col-md-3 d-flex align-items-end">
             <button type="submit" class="btn btn-primary me-2">
-                Keresés
+                Cerca
             </button>
             <a href="{{ url_for('tickets.manage_tickets') }}" class="btn btn-secondary">
-                Törlés
+                Azzera filtri
             </a>
         </div>
     </form>
@@ -43,11 +43,11 @@
     <table class="table table-striped">
         <thead>
             <tr>
-                <th>Azonosító</th>
-                <th>Cím</th>
-                <th>Állapot</th>
-                <th>Prioritás</th>
-                <th>Létrehozva</th>
+                <th>ID</th>
+                <th>Titolo</th>
+                <th>Stato</th>
+                <th>Priorità</th>
+                <th>Data di creazione</th>
             </tr>
         </thead>
         <tbody>
@@ -59,15 +59,33 @@
                         {{ ticket["title"] }}
                     </a>
                 </td>
-                <td>{{ ticket["status"] }}</td>
-                <td>{{ ticket["priority"] }}</td>
+                <td>
+                    {{
+                    {
+                    'open': 'Aperta',
+                    'in_progress': 'In lavorazione',
+                    'closed': 'Chiusa'
+                    }.get(ticket["status"], ticket["status"])
+                    }}
+                </td>
+                <td>
+                    {{
+                    {
+                    'low': 'Bassa',
+                    'medium': 'Media',
+                    'normal': 'Normale',
+                    'high': 'Alta',
+                    'urgent': 'Urgente'
+                    }.get(ticket["priority"], ticket["priority"])
+                    }}
+                </td>
                 <td>{{ ticket["created_at"] }}</td>
             </tr>
             {% endfor %}
         </tbody>
     </table>
     {% else %}
-    <p>Nem található a keresési feltételeknek megfelelő bejelentés.</p>
+    <p>Non sono state trovate segnalazioni corrispondenti ai criteri di ricerca.</p>
     {% endif %}
 </div>
 {% endblock %}

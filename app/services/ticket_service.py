@@ -1,4 +1,4 @@
-"""A jegyek üzleti logikáját kezelő modul."""
+"""Modulo per la gestione della logica delle segnalazioni."""
 
 import logging
 
@@ -12,23 +12,23 @@ logger = logging.getLogger(__name__)
 
 
 class TicketService:
-    """A jegyek létrehozását és kezelését végzi."""
+    """Gestisce la creazione e la gestione delle segnalazioni."""
 
     def __init__(self):
-        """Létrehozza a jegykezelés repository kapcsolatait."""
+        """Inizializza i repository per la gestione delle segnalazioni."""
 
         self.ticket_repository = TicketRepository()
         self.event_repository = TicketEventRepository()
         self.ai_service = AIService()
 
     def create_ticket(self, title, description, user_id, department_id=None):
-        """Létrehoz egy jegyet és rögzíti a létrehozás eseményét."""
+        """Crea una segnalazione e registra l'evento di creazione."""
 
         if not title or not title.strip():
-            raise ValueError("A bejelentés címe kötelező.")
+            raise ValueError("Il titolo della segnalazione è obbligatorio.")
 
         if not description or not description.strip():
-            raise ValueError("A bejelentés leírása kötelező.")
+            raise ValueError("La descrizione della segnalazione è obbligatoria.")
 
         category = None
         priority = "normal"
@@ -45,7 +45,7 @@ class TicketService:
             ai_reason = ai_result["reason"]
 
         except (OpenAIError, ValueError):
-            logger.exception("Az AI-alapú jegyelemzés sikertelen.")
+            logger.exception("Analisi della segnalazione tramite AI non riuscita.")
 
         ticket_id = self.ticket_repository.create(
             title=title.strip(),
@@ -61,19 +61,19 @@ class TicketService:
             ticket_id=ticket_id,
             user_id=user_id,
             event_type="created",
-            description="A bejelentés létrejött.",
+            description="La segnalazione è stata creata.",
         )
 
         AssignmentService().assign_ticket(ticket_id)
         return ticket_id
 
     def get_user_tickets(self, user_id):
-        """Lekéri a felhasználó saját bejelentéseit."""
+        """Recupera le segnalazioni dell'utente."""
 
         return self.ticket_repository.get_by_creator(user_id)
 
     def get_user_ticket(self, ticket_id, user_id):
-        """Lekéri a felhasználó saját bejelentését azonosító alapján."""
+        """Recupera una segnalazione dell'utente tramite il suo ID."""
 
         ticket = self.ticket_repository.get_by_id(ticket_id)
 
@@ -83,7 +83,7 @@ class TicketService:
         return ticket
 
     def get_ticket_details(self, ticket_id, user_id, user_role):
-        """Lekéri a bejelentés részleteit jogosultság alapján."""
+        """Recupera i dettagli di una segnalazione in base ai permessi."""
 
         ticket = self.ticket_repository.get_by_id(ticket_id)
 
@@ -98,7 +98,7 @@ class TicketService:
         return ticket, events
 
     def get_all_tickets(self, search="", status=""):
-        """Lekéri a keresési feltételeknek megfelelő bejelentéseket."""
+        """Recupera le segnalazioni in base ai criteri di ricerca."""
 
         return self.ticket_repository.get_all(
             search=search,
@@ -106,28 +106,36 @@ class TicketService:
         )
 
     def get_dashboard_stats(self):
-        """Lekéri a vezetői vezérlőpulthoz szükséges statisztikákat."""
+        """Recupera le statistiche necessarie per la dashboard."""
 
         return self.ticket_repository.get_dashboard_stats()
 
     def update_ticket_status(self, ticket_id, status, user_id):
-        """Módosítja a bejelentés állapotát és rögzíti az eseményt."""
+        """Modifica lo stato di una segnalazione e registra l'evento."""
 
         allowed_statuses = ("open", "in_progress", "closed")
 
         if status not in allowed_statuses:
-            raise ValueError("Érvénytelen bejelentési állapot.")
+            raise ValueError("Stato della segnalazione non valido.")
 
         ticket = self.ticket_repository.get_by_id(ticket_id)
 
         if ticket is None:
-            raise ValueError("A bejelentés nem található.")
+            raise ValueError("Segnalazione non trovata.")
 
         self.ticket_repository.update_status(ticket_id, status)
+
+        status_labels = {
+            "open": "Aperta",
+            "in_progress": "In lavorazione",
+            "closed": "Chiusa",
+        }
 
         self.event_repository.create(
             ticket_id=ticket_id,
             user_id=user_id,
             event_type="status_changed",
-            description=f"A bejelentés állapota erre változott: {status}.",
+            description=(
+                f"Lo stato della segnalazione è cambiato in: {status_labels[status]}."
+            ),
         )

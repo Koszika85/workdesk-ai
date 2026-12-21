@@ -1,27 +1,27 @@
 {% extends "base.html" %}
 
-{% block title %}Kezdőlap - WorkDesk AI{% endblock %}
+{% block title %}Pagina iniziale - WorkDesk AI{% endblock %}
 
 {% block content %}
 <div class="text-center py-5">
     <h1 class="display-4">WorkDesk AI</h1>
 
     <p class="lead mt-3">
-        Vállalati kommunikáció és intelligens feladatkezelés egy helyen.
+        Comunicazione aziendale e gestione intelligente delle attività in un'unica piattaforma.
     </p>
 
     <p class="text-muted">
-        Kezeld a bejelentéseket, kövesd a feladatokat és működj együtt
-        hatékonyabban a csapatoddal.
+        Gestisci le segnalazioni, monitora le attività e collabora
+        in modo più efficiente con il tuo team.
     </p>
 
     <div class="mt-4">
         <a href="{{ url_for('auth.register') }}" class="btn btn-primary me-2">
-            Regisztráció
+            Registrati
         </a>
 
         <a href="{{ url_for('auth.login') }}" class="btn btn-outline-secondary">
-            Bejelentkezés
+            Accedi
         </a>
     </div>
 </div>

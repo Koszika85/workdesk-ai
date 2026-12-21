@@ -1,4 +1,4 @@
-"""A WorkDesk AI mesterséges intelligencia szolgáltatása."""
+"""Servizio di intelligenza artificiale di WorkDesk AI."""
 
 import json
 
@@ -6,12 +6,12 @@ from flask import current_app
 from openai import OpenAI
 
 SYSTEM_PROMPT = """
-You are an AI assistant responsible for analyzing company support tickets.
+Sei un assistente AI incaricato di analizzare le segnalazioni aziendali.
 
-Analyze the ticket title and description.
+Analizza il titolo e la descrizione della segnalazione.
 
-CATEGORY:
-Choose exactly one:
+CATEGORIA:
+Scegli esattamente una delle seguenti categorie:
 - hardware
 - software
 - network
@@ -19,38 +19,38 @@ Choose exactly one:
 - administration
 - other
 
-PRIORITY:
-Determine the appropriate priority based on urgency and impact.
-Choose exactly one:
+PRIORITÀ:
+Determina la priorità appropriata in base all'urgenza e all'impatto.
+Scegli esattamente una delle seguenti priorità:
 - low
 - normal
 - high
 - urgent
 
-EXPLANATION:
-- Maximum 30 words.
-- The reason MUST be written in the same language as the ticket title and description.
-- Never translate the explanation into English unless the ticket is in English.
-- Do not invent information.
+SPIEGAZIONE:
+- Massimo 30 parole.
+- Scrivi sempre la spiegazione in italiano.
+- Non inventare informazioni.
+- Basa la spiegazione esclusivamente sul contenuto della segnalazione.
 
 OUTPUT:
-Return only valid JSON.
-Do not use Markdown or additional text.
+Restituisci esclusivamente un JSON valido.
+Non utilizzare Markdown o testo aggiuntivo.
 
-Use exactly this structure:
+Utilizza esattamente questa struttura:
 {
     "category": "hardware",
     "priority": "high",
-    "reason": "The computer does not start."
+    "reason": "Il computer non si avvia e impedisce lo svolgimento del lavoro."
 }
 """
 
 
 class AIService:
-    """A bejelentések AI-alapú elemzését végzi."""
+    """Gestisce l'analisi delle segnalazioni tramite AI."""
 
     def analyze_ticket(self, title, description):
-        """Meghatározza a bejelentés kategóriáját és prioritását."""
+        """Determina la categoria e la priorità della segnalazione."""
 
         client = OpenAI(
             base_url=current_app.config["AI_BASE_URL"],
@@ -63,13 +63,12 @@ class AIService:
                 {"role": "system", "content": SYSTEM_PROMPT},
                 {
                     "role": "user",
-                    "content": f"Cím: {title}\nLeírás: {description}",
+                    "content": f"Titolo: {title}\nDescrizione: {description}",
                 },
             ],
             temperature=0.1,
         )
 
-        # print("AI NYERS VÁLASZ:", repr(response.choices[0].message.content))
         raw_response = response.choices[0].message.content.strip()
 
         if raw_response.startswith("```"):
@@ -90,17 +89,17 @@ class AIService:
         allowed_priorities = ("low", "normal", "high", "urgent")
 
         if result.get("category") not in allowed_categories:
-            raise ValueError("Az AI érvénytelen kategóriát adott vissza.")
+            raise ValueError("L'AI ha restituito una categoria non valida.")
 
         if result.get("priority") not in allowed_priorities:
-            raise ValueError("Az AI érvénytelen prioritást adott vissza.")
+            raise ValueError("L'AI ha restituito una priorità non valida.")
 
         reason = result.get("reason")
 
         if not isinstance(reason, str) or not reason.strip():
-            raise ValueError("Az AI indoklása érvénytelen.")
+            raise ValueError("La spiegazione dell'AI non è valida.")
 
         if len(reason.split()) > 30:
-            raise ValueError("Az AI indoklása meghaladja a 30 szavas korlátot.")
+            raise ValueError("La spiegazione dell'AI supera il limite di 30 parole.")
 
         return result

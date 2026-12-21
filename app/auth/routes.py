@@ -1,4 +1,4 @@
-"""A regisztrációs és bejelentkezési útvonalakat tartalmazó modul."""
+"""Modulo contenente le route per la registrazione e l'accesso."""
 
 from flask import flash, redirect, render_template, request, url_for
 from flask_login import login_required, login_user, logout_user
@@ -9,7 +9,7 @@ from app.services.auth_service import AuthService
 
 @auth_bp.route("/register", methods=["GET", "POST"])
 def register():
-    """Kezeli az új felhasználók regisztrációját."""
+    """Gestisce la registrazione di nuovi utenti."""
 
     if request.method == "POST":
         username = request.form.get("username", "").strip()
@@ -18,10 +18,10 @@ def register():
         password_confirm = request.form.get("password_confirm", "")
 
         if not username or not email or not password:
-            flash("Minden mező kitöltése kötelező.", "danger")
+            flash("Tutti i campi sono obbligatori.", "danger")
 
         elif password != password_confirm:
-            flash("A két jelszó nem egyezik.", "danger")
+            flash("Le due password non corrispondono.", "danger")
 
         else:
             _, error = AuthService().register(
@@ -33,7 +33,10 @@ def register():
             if error:
                 flash(error, "danger")
             else:
-                flash("Sikeres regisztráció. Most már bejelentkezhetsz.", "success")
+                flash(
+                    "Registrazione completata. Ora puoi accedere.",
+                    "success",
+                )
                 return redirect(url_for("auth.login"))
 
     return render_template("auth/register.html")
@@ -41,7 +44,7 @@ def register():
 
 @auth_bp.route("/login", methods=["GET", "POST"])
 def login():
-    """Kezeli a felhasználók bejelentkezését."""
+    """Gestisce l'accesso degli utenti."""
 
     if request.method == "POST":
         email = request.form.get("email", "").strip().lower()
@@ -50,10 +53,13 @@ def login():
         user = AuthService().login(email, password)
 
         if user is None:
-            flash("Hibás belépési adatok vagy inaktív fiók.", "danger")
+            flash(
+                "Credenziali non valide oppure account non attivo.",
+                "danger",
+            )
         else:
             login_user(user)
-            flash("Sikeres bejelentkezés.", "success")
+            flash("Accesso effettuato con successo.", "success")
             return redirect(url_for("main.dashboard"))
 
     return render_template("auth/login.html")
@@ -62,9 +68,9 @@ def login():
 @auth_bp.route("/logout", methods=["POST"])
 @login_required
 def logout():
-    """Kijelentkezteti az aktuális felhasználót."""
+    """Esegue la disconnessione dell'utente corrente."""
 
     logout_user()
-    flash("Sikeresen kijelentkeztél.", "success")
+    flash("Disconnessione effettuata con successo.", "success")
 
     return redirect(url_for("auth.login"))

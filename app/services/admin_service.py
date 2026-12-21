@@ -1,48 +1,50 @@
-"""Az adminisztrációs üzleti műveleteket kezelő modul."""
+"""Modulo per la gestione delle operazioni amministrative."""
 
 from app.repository import UserRepository
 
 
 class AdminService:
-    """A felhasználói szerepkörök módosítását kezeli."""
+    """Gestisce le modifiche dei ruoli degli utenti."""
 
     def __init__(self):
-        """Létrehozza az adminisztrációs szolgáltatást."""
+        """Inizializza il servizio di amministrazione."""
 
         self.user_repository = UserRepository()
 
     def update_user_role(self, actor_id, actor_role, target_user_id, new_role):
-        """Ellenőrzi és végrehajtja a szerepkör módosítását."""
+        """Verifica ed esegue la modifica del ruolo di un utente."""
 
         target_user = self.user_repository.get_by_id(target_user_id)
 
         if target_user is None:
-            raise ValueError("A felhasználó nem található.")
+            raise ValueError("Utente non trovato.")
 
         if actor_id == target_user_id:
-            raise ValueError("Saját szerepkör nem módosítható.")
+            raise ValueError("Non è possibile modificare il proprio ruolo.")
 
         if target_user["role"] == "master_administrator":
-            raise ValueError("A master administrator szerepköre nem módosítható.")
+            raise ValueError(
+                "Il ruolo del master administrator non può essere modificato."
+            )
 
         if new_role not in ("member", "operator", "administrator"):
-            raise ValueError("Érvénytelen cél szerepkör.")
+            raise ValueError("Ruolo di destinazione non valido.")
 
         if actor_role == "administrator":
             if target_user["role"] not in ("member", "operator"):
-                raise ValueError("Nincs jogosultság ehhez a szerepkör-módosításhoz.")
+                raise ValueError("Non sei autorizzato a modificare questo ruolo.")
 
             if new_role not in ("member", "operator"):
                 raise ValueError(
-                    "Az administrator csak member és operator szerepkört módosíthat."
+                    "L'administrator può modificare solo i ruoli member e operator."
                 )
 
         elif actor_role == "master_administrator":
             if target_user["role"] not in ("member", "operator", "administrator"):
-                raise ValueError("Ez a felhasználó nem módosítható.")
+                raise ValueError("Questo utente non può essere modificato.")
 
         else:
-            raise ValueError("Nincs jogosultság a művelethez.")
+            raise ValueError("Non sei autorizzato a eseguire questa operazione.")
 
         self.user_repository.update_role(target_user_id, new_role)
 

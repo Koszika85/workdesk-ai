@@ -1,28 +1,28 @@
 {% extends "base.html" %}
 
-{% block title %}Új bejelentés{% endblock %}
+{% block title %}Nuova segnalazione - WorkDesk AI{% endblock %}
 
 {% block content %}
 <div class="container mt-4">
-    <h1>Új bejelentés</h1>
+    <h1>Nuova segnalazione</h1>
 
     <form method="POST" id="ticket-form">
         <div class="mb-3">
             <label for="title" class="form-label">
-                Bejelentés címe
+                Titolo della segnalazione
             </label>
             <input type="text" class="form-control" id="title" name="title" required maxlength="200">
         </div>
 
         <div class="mb-3">
             <label for="description" class="form-label">
-                Részletes leírás
+                Descrizione dettagliata
             </label>
             <textarea class="form-control" id="description" name="description" rows="5" required></textarea>
         </div>
 
         <button type="submit" class="btn btn-primary" id="submit-button">
-            Bejelentés elküldése
+            Invia segnalazione
         </button>
     </form>
 </div>
@@ -37,7 +37,7 @@
         submitButton.innerHTML = `
             <span class="spinner-border spinner-border-sm me-2"
                   role="status" aria-hidden="true"></span>
-            Feldolgozás folyamatban...
+            Elaborazione in corso...
         `;
     });
 </script>

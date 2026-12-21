@@ -1,4 +1,4 @@
-"""A regisztráció és bejelentkezés üzleti logikáját kezelő modul."""
+"""Modulo per la gestione della logica di registrazione e accesso."""
 
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -7,21 +7,21 @@ from app.repository import UserRepository
 
 
 class AuthService:
-    """A felhasználói regisztrációt és bejelentkezést kezeli."""
+    """Gestisce la registrazione e l'accesso degli utenti."""
 
     def __init__(self):
-        """Létrehozza a felhasználói repository kapcsolatát."""
+        """Inizializza il repository degli utenti."""
 
         self.user_repository = UserRepository()
 
     def register(self, username, email, password):
-        """Regisztrál egy új felhasználót member szerepkörrel."""
+        """Registra un nuovo utente con il ruolo member."""
 
         if self.user_repository.get_by_username(username):
-            return None, "Ez a felhasználónév már foglalt."
+            return None, "Questo nome utente è già in uso."
 
         if self.user_repository.get_by_email(email):
-            return None, "Ez az e-mail-cím már regisztrálva van."
+            return None, "Questo indirizzo e-mail è già registrato."
 
         password_hash = generate_password_hash(password)
 
@@ -35,7 +35,7 @@ class AuthService:
         return user_id, None
 
     def login(self, email, password):
-        """Ellenőrzi a belépési adatokat és visszaadja a felhasználót."""
+        """Verifica le credenziali e restituisce l'utente."""
 
         user_data = self.user_repository.get_by_email(email)
 

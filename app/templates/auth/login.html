@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Bejelentkezés - WorkDesk AI{% endblock %}
+{% block title %}Accesso - WorkDesk AI{% endblock %}
 
 {% block content %}
 <div class="container mt-5">
@@ -9,33 +9,33 @@
             <div class="card shadow-sm">
                 <div class="card-body">
                     <h2 class="card-title text-center mb-4">
-                        Bejelentkezés
+                        Accedi
                     </h2>
 
                     <form method="POST" action="{{ url_for('auth.login') }}">
                         <div class="mb-3">
                             <label for="email" class="form-label">
-                                E-mail-cím
+                                Indirizzo e-mail
                             </label>
                             <input type="email" class="form-control" id="email" name="email" required>
                         </div>
 
                         <div class="mb-3">
                             <label for="password" class="form-label">
-                                Jelszó
+                                Password
                             </label>
                             <input type="password" class="form-control" id="password" name="password" required>
                         </div>
 
                         <button type="submit" class="btn btn-primary w-100">
-                            Bejelentkezés
+                            Accedi
                         </button>
                     </form>
 
                     <p class="text-center mt-3 mb-0">
-                        Még nincs fiókod?
+                        Non hai ancora un account?
                         <a href="{{ url_for('auth.register') }}">
-                            Regisztráció
+                            Registrati
                         </a>
                     </p>
                 </div>

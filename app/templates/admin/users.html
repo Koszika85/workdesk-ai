@@ -1,20 +1,20 @@
 {% extends "base.html" %}
 
-{% block title %}Felhasználók kezelése{% endblock %}
+{% block title %}Gestione utenti - WorkDesk AI{% endblock %}
 
 {% block content %}
 <div class="container mt-4">
-    <h1>Felhasználók kezelése</h1>
+    <h1>Gestione utenti</h1>
 
     <table class="table table-striped">
         <thead>
             <tr>
-                <th>Azonosító</th>
-                <th>Felhasználónév</th>
+                <th>ID</th>
+                <th>Nome utente</th>
                 <th>E-mail</th>
-                <th>Szerepkör</th>
-                <th>Aktív</th>
-                <th>Művelet</th>
+                <th>Ruolo</th>
+                <th>Attivo</th>
+                <th>Azioni</th>
             </tr>
         </thead>
 
@@ -24,8 +24,17 @@
                 <td>{{ user["id"] }}</td>
                 <td>{{ user["username"] }}</td>
                 <td>{{ user["email"] }}</td>
-                <td>{{ user["role"] }}</td>
-                <td>{{ "Igen" if user["is_active"] else "Nem" }}</td>
+                <td>
+                    {{
+                    {
+                    'member': 'Utente',
+                    'operator': 'Operatore',
+                    'administrator': 'Amministratore',
+                    'master_administrator': 'Amministratore principale'
+                    }.get(user["role"], user["role"])
+                    }}
+                </td>
+                <td>{{ "Sì" if user["is_active"] else "No" }}</td>
 
                 <td>
                     {% if user["id"] != current_user.id and user["role"] != "master_administrator" %}
@@ -34,14 +43,14 @@
                     <form method="POST" action="{{ url_for('admin.update_user_role', user_id=user['id']) }}">
                         <select name="role" class="form-select form-select-sm mb-2">
                             {% if user["role"] == "member" %}
-                            <option value="operator">Operator</option>
+                            <option value="operator">Operatore</option>
                             {% else %}
-                            <option value="member">Member</option>
+                            <option value="member">Utente</option>
                             {% endif %}
                         </select>
 
                         <button type="submit" class="btn btn-primary btn-sm">
-                            Módosítás
+                            Modifica
                         </button>
                     </form>
 
@@ -50,20 +59,20 @@
                     <form method="POST" action="{{ url_for('admin.update_user_role', user_id=user['id']) }}">
                         <select name="role" class="form-select form-select-sm mb-2">
                             {% if user["role"] != "member" %}
-                            <option value="member">Member</option>
+                            <option value="member">Utente</option>
                             {% endif %}
 
                             {% if user["role"] != "operator" %}
-                            <option value="operator">Operator</option>
+                            <option value="operator">Operatore</option>
                             {% endif %}
 
                             {% if user["role"] != "administrator" %}
-                            <option value="administrator">Administrator</option>
+                            <option value="administrator">Amministratore</option>
                             {% endif %}
                         </select>
 
                         <button type="submit" class="btn btn-primary btn-sm">
-                            Módosítás
+                            Modifica
                         </button>
                     </form>
                     {% endif %}
@@ -73,7 +82,7 @@
             </tr>
             {% else %}
             <tr>
-                <td colspan="6">Nincs regisztrált felhasználó.</td>
+                <td colspan="6">Nessun utente registrato.</td>
             </tr>
             {% endfor %}
         </tbody>

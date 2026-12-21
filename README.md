@@ -1,60 +1,68 @@
 # WorkDesk AI
 
-**AI-támogatott belső vállalati bejelentés- és feladatkezelő MVP**
+**MVP per la gestione delle segnalazioni e delle attività aziendali con supporto dell'intelligenza artificiale**
 
-A WorkDesk AI egy Flask és SQLite alapú webalkalmazás, amelyben a vállalati felhasználók belső problémákat és igényeket jelenthetnek be. A rendszer AI-támogatással kategorizálja a bejelentéseket, prioritást javasol, majd segíti a feladatok nyomon követését és operátorhoz rendelését.
+WorkDesk AI è un'applicazione web sviluppata con Flask e SQLite che consente agli utenti aziendali di segnalare problemi e richieste interne.
 
-> **Fejlesztési állapot:** az MVP fő funkciói már működnek és manuálisan ellenőrzöttek. A projekt még fejlesztés és tesztelés alatt áll; a teljes automatizált tesztcsomag és a vezetői Markdown-jelentés még hátravan.
+Il sistema utilizza l'intelligenza artificiale per classificare le segnalazioni, suggerire una priorità e facilitare l'assegnazione agli operatori e il monitoraggio delle attività.
 
-## Fő funkciók
+> **Stato del progetto:** le principali funzionalità dell'MVP sono implementate e verificate manualmente. Il progetto è ancora in fase di sviluppo e verifica.
 
-- **Felhasználókezelés:** regisztráció, bejelentkezés és kijelentkezés.
-- **Szerepkörök:** `member`, `operator`, `administrator`, `master_administrator`.
-- **Bejelentéskezelés:** ticket létrehozása, listázása és részleteinek megtekintése.
-- **AI-feldolgozás:** kategória-, prioritás- és indoklásjavaslat Ollama OpenAI-kompatibilis API-n keresztül.
-- **Automatikus kiosztás:** operátor kiválasztása az aktív feladatok száma alapján.
-- **Állapotkezelés:** `open`, `in_progress`, `closed`.
-- **Eseménynapló:** létrehozási, kiosztási és státuszváltozási események rögzítése.
-- **Operátori felület:** bejelentések keresése cím alapján és szűrése státusz szerint.
-- **Vezetői Dashboard:** összesített és státusz/prioritás szerinti statisztikák, jogosultsághoz kötött megjelenítéssel.
-- **Beküldésvédelem:** a beküldőgomb ismételt megnyomásának kliensoldali megakadályozása.
+## Funzionalità principali
 
-## Technológiák
+- **Gestione degli utenti:** registrazione, accesso e disconnessione.
+- **Ruoli e autorizzazioni:** `member`, `operator`, `administrator`, `master_administrator`.
+- **Gestione delle segnalazioni:** creazione, elenco e visualizzazione dei dettagli.
+- **Analisi AI:** suggerimento di categoria, priorità e motivazione tramite API compatibili con OpenAI.
+- **Assegnazione automatica:** selezione dell'operatore in base al numero di attività attive e alla data dell'ultima assegnazione.
+- **Gestione degli stati:** `open`, `in_progress`, `closed`.
+- **Registro degli eventi:** registrazione degli eventi di creazione, assegnazione e modifica dello stato.
+- **Interfaccia operativa:** ricerca delle segnalazioni per titolo e filtro per stato.
+- **Dashboard gestionale:** statistiche aggregate per stato e priorità, accessibili in base al ruolo.
+- **Esportazione dei report:** generazione e download di un report gestionale in formato Markdown.
+- **Protezione dell'invio:** disabilitazione del pulsante dopo il primo invio tramite JavaScript.
+
+## Tecnologie utilizzate
 
 - Python 3.12
 - Flask 3
 - Flask-Login
 - SQLite
-- OpenAI Python SDK – Ollama OpenAI-kompatibilis API eléréséhez
-- HTML, CSS és JavaScript
-- pytest, Ruff és Black a teszteléshez és kódminőség-ellenőrzéshez
+- OpenAI Python SDK
+- Ollama tramite API compatibile con OpenAI
+- HTML, CSS e JavaScript
+- pytest
+- Ruff
+- Black
 
-## Telepítés és indítás
+## Installazione e avvio
 
-### 1. Repository klónozása
+### 1. Clonare il repository
 
 ```powershell
 git clone https://github.com/Koszika85/workdesk-ai.git
 cd workdesk-ai
 ```
 
-### 2. Virtuális környezet létrehozása és aktiválása
+### 2. Creare e attivare l'ambiente virtuale
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
-### 3. Függőségek telepítése
+### 3. Installare le dipendenze
 
 ```powershell
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
-### 4. Környezeti változók
+### 4. Configurare le variabili d'ambiente
 
-A projekt gyökérkönyvtárában hozz létre egy `.env` fájlt. Helyi Ollama használatához például:
+Creare un file `.env` nella directory principale del progetto.
+
+Esempio di configurazione per Ollama:
 
 ```env
 SECRET_KEY=replace-with-a-long-random-secret
@@ -64,55 +72,42 @@ AI_MODEL=gemma3:4b
 AI_API_KEY=ollama
 ```
 
-Az Ollamának futnia kell, és a konfigurációban megadott modellnek elérhetőnek kell lennie. A modellnév és az API-végpont környezeti változókkal módosítható.
+Ollama deve essere in esecuzione e il modello indicato nella configurazione deve essere disponibile.
 
-**Biztonság:** a valódi titkos kulcsokat és a `.env` fájlt ne töltsd fel GitHubra. A helyi adatbázis és a biztonsági mentések szintén nem részei a repositorynak.
+L'endpoint API e il modello possono essere modificati tramite le variabili d'ambiente.
 
-### 5. Alkalmazás indítása
+**Sicurezza:** non pubblicare mai le chiavi segrete o il file `.env` su GitHub. Anche il database locale e le relative copie di sicurezza sono esclusi dal repository.
+
+### 5. Avviare l'applicazione
 
 ```powershell
 python run.py
 ```
 
-Ezután nyisd meg a terminálban jelzett helyi címet a böngészőben.
+Aprire nel browser l'indirizzo locale indicato nel terminale.
 
-## Tesztek és kódellenőrzés
+## Test e controllo della qualità del codice
 
-A tesztek futtatása:
+Eseguire i test automatici:
 
 ```powershell
 python -m pytest -v
 ```
 
-Ruff:
+Controllare il codice con Ruff:
 
 ```powershell
 ruff check .
 ```
 
-Black:
+Verificare la formattazione con Black:
 
 ```powershell
 black --check .
 ```
 
-**Megjegyzés:** a teljes automatizált tesztcsomag még fejlesztés alatt áll. A tesztparancs lefuttatása önmagában nem jelenti azt, hogy minden funkció automatizáltan ellenőrzött.
+**Nota:** il progetto dispone attualmente di 5 test automatizzati. Questi test non coprono tutte le funzionalità dell'applicazione. Le altre funzionalità sono state verificate anche manualmente.
 
-## Dokumentáció
+## Documentazione
 
-A részletes projekt- és fejlesztési dokumentumok a `docs/` mappában találhatók:
-
-- [Projektleírás](docs/01_PROJEKTLEIRAS.md)
-- [Fejlesztési terv](docs/02_FEJLESZTESI_TERV.md)
-- [User Story-k](docs/03_USER_STORIES.md)
-- [Funkcionális követelmények](docs/04_FUNKCIONALIS_KOVETELMENYEK.md)
-- [Nem funkcionális követelmények](docs/05_NEM_FUNKCIONALIS_KOVETELMENYEK.md)
-- [Adatbázisterv](docs/06_ADATBAZIS_TERV.md)
-- [Projektarchitektúra](docs/07_PROJEKT_ARCHITEKTURA.md)
-- [Tesztelési stratégia](docs/08_TESTELE%CC%81SI_STRATEGIA.md)
-- [Biztonsági terv](docs/09_BIZTONSAGI_TERV.md)
-- [Telepítés és futtatás](docs/10_TELEPITES_ES_FUTTATAS.md)
-- [Fejlesztési napló](docs/FEJLESZTESI_NAPLO.md)
-- [Állapotátadás – 2026-12-20](docs/ALLAPOTATADAS_2026-12-20.md)
-
-A dokumentáció elsődleges nyelve magyar. A tanári bemutatóhoz szükséges olasz változat később készül el.
+La documentazione del progetto e il registro delle attività di sviluppo sono disponibili nella cartella `docs/`.

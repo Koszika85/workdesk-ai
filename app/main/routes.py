@@ -1,4 +1,4 @@
-"""A főoldal és a felhasználói dashboard útvonalait tartalmazó modul."""
+"""Modulo contenente le route della pagina principale e della dashboard."""
 
 from flask import Response, render_template
 from flask_login import current_user, login_required
@@ -10,7 +10,7 @@ from app.services.ticket_service import TicketService
 
 @main_bp.route("/")
 def index():
-    """Megjeleníti a nyilvános kezdőoldalt."""
+    """Mostra la pagina iniziale pubblica."""
 
     return render_template("index.html")
 
@@ -18,7 +18,7 @@ def index():
 @main_bp.route("/dashboard")
 @login_required
 def dashboard():
-    """Megjeleníti a bejelentkezett felhasználó vezérlőpultját."""
+    """Mostra la dashboard dell'utente autenticato."""
 
     stats = None
 
@@ -27,8 +27,6 @@ def dashboard():
         "administrator",
         "master_administrator",
     ):
-        from app.services.ticket_service import TicketService
-
         stats = TicketService().get_dashboard_stats()
 
     return render_template(
@@ -41,35 +39,35 @@ def dashboard():
 @main_bp.route("/dashboard/report")
 @role_required("operator", "administrator", "master_administrator")
 def dashboard_report():
-    """Markdown formátumú vezetői jelentést készít és tölt le."""
+    """Genera e scarica un report gestionale in formato Markdown."""
 
     stats = TicketService().get_dashboard_stats()
 
-    report = f"""# WorkDesk AI – Vezetői jelentés
+    report = f"""# WorkDesk AI – Report gestionale
 
-## Bejelentések összesítése
+## Riepilogo delle segnalazioni
 
-- Összes bejelentés: {stats["total"] or 0}
-- Nyitott: {stats["open"] or 0}
-- Folyamatban: {stats["in_progress"] or 0}
-- Lezárt: {stats["closed"] or 0}
+- Segnalazioni totali: {stats["total"] or 0}
+- Aperte: {stats["open"] or 0}
+- In lavorazione: {stats["in_progress"] or 0}
+- Chiuse: {stats["closed"] or 0}
 
-## Prioritások
+## Priorità
 
-- Sürgős: {stats["urgent"] or 0}
-- Magas prioritású: {stats["high"] or 0}
+- Urgenti: {stats["urgent"] or 0}
+- Alta priorità: {stats["high"] or 0}
 """
 
     return Response(
         report,
         mimetype="text/markdown",
-        headers={"Content-Disposition": "attachment; filename=workdesk_jelentes.md"},
+        headers={"Content-Disposition": "attachment; filename=workdesk_report.md"},
     )
 
 
 @main_bp.route("/admin-test")
 @role_required("administrator", "master_administrator")
 def admin_test():
-    """Ellenőrzi az adminisztrátori hozzáférést."""
+    """Verifica l'accesso amministrativo."""
 
-    return "Adminisztrátori hozzáférés engedélyezve."
+    return "Accesso amministrativo consentito."

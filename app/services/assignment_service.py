@@ -1,4 +1,4 @@
-"""A bejelentések automatikus kiosztását kezelő modul."""
+"""Modulo per la gestione dell'assegnazione automatica delle segnalazioni."""
 
 from app.repository import (
     TicketEventRepository,
@@ -8,17 +8,17 @@ from app.repository import (
 
 
 class AssignmentService:
-    """A bejelentéseket a legkevésbé terhelt operátorhoz rendeli."""
+    """Assegna le segnalazioni all'operatore meno impegnato."""
 
     def __init__(self):
-        """Létrehozza a kiosztáshoz szükséges repository-kat."""
+        """Inizializza i repository necessari per l'assegnazione."""
 
         self.user_repository = UserRepository()
         self.ticket_repository = TicketRepository()
         self.event_repository = TicketEventRepository()
 
     def assign_operator(self):
-        """Kiválasztja a legkevésbé terhelt operátort."""
+        """Seleziona l'operatore meno impegnato."""
 
         operators = self.user_repository.get_operators()
 
@@ -36,7 +36,7 @@ class AssignmentService:
         return selected_operator["id"]
 
     def assign_ticket(self, ticket_id):
-        """Kiválasztja és hozzárendeli az operátort a bejelentéshez."""
+        """Seleziona e assegna un operatore alla segnalazione."""
 
         operator_id = self.assign_operator()
 
@@ -52,7 +52,7 @@ class AssignmentService:
             ticket_id=ticket_id,
             user_id=operator_id,
             event_type="assigned",
-            description="A bejelentés operátorhoz lett rendelve.",
+            description="La segnalazione è stata assegnata a un operatore.",
         )
 
         return operator_id

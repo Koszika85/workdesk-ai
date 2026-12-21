@@ -1,24 +1,24 @@
 {% extends "base.html" %}
 
-{% block title %}Saját bejelentéseim{% endblock %}
+{% block title %}Le mie segnalazioni - WorkDesk AI{% endblock %}
 
 {% block content %}
 <div class="container mt-4">
-    <h1>Saját bejelentéseim</h1>
+    <h1>Le mie segnalazioni</h1>
 
     <a href="{{ url_for('tickets.create_ticket') }}" class="btn btn-primary mb-3">
-        Új bejelentés
+        Nuova segnalazione
     </a>
 
     {% if tickets %}
     <table class="table table-striped">
         <thead>
             <tr>
-                <th>Azonosító</th>
-                <th>Cím</th>
-                <th>Állapot</th>
-                <th>Prioritás</th>
-                <th>Létrehozva</th>
+                <th>ID</th>
+                <th>Titolo</th>
+                <th>Stato</th>
+                <th>Priorità</th>
+                <th>Data di creazione</th>
             </tr>
         </thead>
         <tbody>
@@ -30,15 +30,32 @@
                         {{ ticket["title"] }}
                     </a>
                 </td>
-                <td>{{ ticket["status"] }}</td>
-                <td>{{ ticket["priority"] }}</td>
+                <td>
+                    {{
+                    {
+                    'open': 'Aperta',
+                    'in_progress': 'In lavorazione',
+                    'closed': 'Chiusa'
+                    }.get(ticket["status"], ticket["status"])
+                    }}
+                </td>
+                <td>
+                    {{
+                    {
+                    'low': 'Bassa',
+                    'medium': 'Media',
+                    'high': 'Alta',
+                    'urgent': 'Urgente'
+                    }.get(ticket["priority"], ticket["priority"])
+                    }}
+                </td>
                 <td>{{ ticket["created_at"] }}</td>
             </tr>
             {% endfor %}
         </tbody>
     </table>
     {% else %}
-    <p>Még nincs egyetlen bejelentésed sem.</p>
+    <p>Non hai ancora creato nessuna segnalazione.</p>
     {% endif %}
 </div>
 {% endblock %}
