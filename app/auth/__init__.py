@@ -1,4 +1,4 @@
-"""Az autentikációs Blueprint inicializálását végző modul."""
+"""Modulo per l'inizializzazione del Blueprint di autenticazione."""
 
 from flask import Blueprint
 
