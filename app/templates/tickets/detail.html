@@ -13,7 +13,10 @@
             <p class="text-muted">
                 ID: {{ ticket["id"] }}
             </p>
-
+            <p>
+                <strong>Creato da:</strong>
+                {{ ticket["creator_username"] }}
+            </p>
             <p>{{ ticket["description"] }}</p>
 
             <div class="card mt-3 mb-3 border-primary">

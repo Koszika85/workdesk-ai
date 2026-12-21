@@ -47,6 +47,7 @@
                 <th>Titolo</th>
                 <th>Stato</th>
                 <th>Priorità</th>
+                <th>Creato da</th>
                 <th>Data di creazione</th>
             </tr>
         </thead>
@@ -79,6 +80,7 @@
                     }.get(ticket["priority"], ticket["priority"])
                     }}
                 </td>
+                <td>{{ ticket["creator_username"] }}</td>
                 <td>{{ ticket["created_at"] }}</td>
             </tr>
             {% endfor %}

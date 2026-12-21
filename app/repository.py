@@ -183,7 +183,14 @@ class TicketRepository:
         db = get_db()
 
         return db.execute(
-            "SELECT * FROM tickets WHERE id = ?",
+            """
+            SELECT
+                tickets.*,
+                users.username AS creator_username
+            FROM tickets
+            JOIN users ON users.id = tickets.created_by
+            WHERE tickets.id = ?
+            """,
             (ticket_id,),
         ).fetchone()
 
@@ -208,10 +215,14 @@ class TicketRepository:
 
         return db.execute(
             """
-            SELECT * FROM tickets
-            WHERE (? = '' OR title LIKE ?)
-            AND (? = '' OR status = ?)
-            ORDER BY created_at DESC
+            SELECT
+                tickets.*,
+                users.username AS creator_username
+            FROM tickets
+            JOIN users ON users.id = tickets.created_by
+            WHERE (? = '' OR tickets.title LIKE ?)
+            AND (? = '' OR tickets.status = ?)
+            ORDER BY tickets.created_at DESC
             """,
             (
                 search,
