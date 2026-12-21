@@ -5,7 +5,7 @@ from flask_login import current_user
 
 from app.admin import admin_bp
 from app.decorators import role_required
-from app.repository import UserRepository
+from app.repository import AuditLogRepository, UserRepository
 from app.services.admin_service import AdminService
 
 
@@ -20,6 +20,20 @@ def users():
     return render_template(
         "admin/users.html",
         users=users_list,
+    )
+
+
+@admin_bp.route("/audit-logs")
+@role_required("administrator", "master_administrator")
+def audit_logs():
+    """Mostra il registro delle operazioni amministrative."""
+
+    audit_repository = AuditLogRepository()
+    logs = audit_repository.get_all()
+
+    return render_template(
+        "admin/audit_logs.html",
+        logs=logs,
     )
 
 
