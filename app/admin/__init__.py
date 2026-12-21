@@ -1,4 +1,4 @@
-"""Az adminisztrációs Blueprint inicializálását végző modul."""
+"""Modulo per l'inizializzazione del Blueprint di amministrazione."""
 
 from flask import Blueprint
 
