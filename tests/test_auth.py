@@ -78,4 +78,4 @@ def test_login_with_wrong_password(client):
     )
 
     assert response.status_code == 200
-    assert "Hibás belépési adatok".encode() in response.data
+    assert b"Credenziali non valide oppure account non attivo." in response.data
