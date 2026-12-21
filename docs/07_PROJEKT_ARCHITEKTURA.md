@@ -1,509 +1,292 @@
-# WorkDesk AI – Projektarchitektúra
+# WorkDesk AI – Architettura del progetto
 
-**Verzió:** 1.1  
-**Állapot:** Javított tervezési dokumentum  
-**Projekt:** WorkDesk AI  
-**Technológia:** Python, Flask, SQLite, Bootstrap 5, OpenRouter API
+**Versione:** 2.0  
+**Stato:** Descrizione dell'architettura implementata nell'MVP  
+**Tecnologie principali:** Python, Flask, SQLite, Ollama tramite API compatibile OpenAI
 
-## 1. A dokumentum célja
+## 1. Scopo
 
-Ez a dokumentum meghatározza a WorkDesk AI alkalmazás technikai architektúráját és a projekt forráskódjának felépítését.
+Questo documento descrive l'organizzazione tecnica del progetto WorkDesk AI e la responsabilità dei suoi principali moduli.
 
-A cél egy moduláris, átlátható és tesztelhető Flask-alkalmazás létrehozása.
+L'applicazione è organizzata in modo modulare per separare le richieste HTTP, la logica applicativa e l'accesso ai dati.
 
-Az alkalmazásnak támogatnia kell:
-- felhasználói regisztrációt és hitelesítést;
-- szerepköralapú jogosultságkezelést;
-- ticketek létrehozását és kezelését;
-- automatikus operátorkiosztást;
-- AI-alapú elemzést;
-- ticketesemények naplózását;
-- adminisztratív műveletek naplózását.
+## 2. Tecnologie
 
-## 2. Alkalmazott technológiák
-
-| Technológia | Feladat |
+| Tecnologia | Utilizzo |
 |---|---|
-| Python | Backend programozási nyelv |
-| Flask | Webalkalmazás-keretrendszer |
-| SQLite | Relációs adatbázis |
-| Jinja2 | HTML sablonok kezelése |
-| Bootstrap 5 | Felhasználói felület |
-| Werkzeug | Jelszóhash és biztonsági funkciók |
-| python-dotenv | Környezeti változók betöltése |
-| OpenRouter API | AI-integráció |
-| pytest | Automatizált tesztelés |
-| Ruff | Kódminőség ellenőrzése |
-| Black | Kódformázás |
-| GitHub Actions | Folyamatos integráció |
+| Python 3.12 | Linguaggio backend |
+| Flask | Framework web |
+| Flask-Login | Autenticazione e sessioni |
+| SQLite | Database relazionale |
+| Jinja2 | Template HTML |
+| Bootstrap e CSS | Presentazione dell'interfaccia |
+| JavaScript | Interazioni lato client |
+| Werkzeug | Hash delle password |
+| python-dotenv | Caricamento delle variabili d'ambiente |
+| OpenAI Python SDK | Comunicazione con endpoint compatibili con le API OpenAI |
+| Ollama | Provider AI locale nella configurazione attuale |
+| pytest | Test automatizzati |
+| Ruff | Controllo statico del codice |
+| Black | Formattazione del codice |
+| Git e GitHub | Controllo versione |
 
-## 3. Architektúra alapelvei
+## 3. Struttura a livelli
 
-Az alkalmazás réteges felépítést használ.
+L'applicazione separa le seguenti responsabilità:
 
-A fő rétegek:
+1. **Interfaccia:** template Jinja2, CSS e JavaScript.
+2. **Route e Blueprint:** ricezione delle richieste HTTP e restituzione delle risposte.
+3. **Service:** coordinamento della logica applicativa.
+4. **Repository:** esecuzione delle query e accesso ai dati.
+5. **Database:** connessione SQLite e inizializzazione dello schema.
 
-1. Presentation Layer – felhasználói felület és HTTP-kérések kezelése.
-2. Route Layer – végpontok és kérések feldolgozása.
-3. Service Layer – üzleti logika és AI-integráció.
-4. Repository Layer – adatbázis-műveletek.
-5. Database Layer – SQLite kapcsolat és inicializálás.
+Schema semplificato:
 
-### Rétegek közötti kapcsolat
-
-```text id="a3b8c2"
+```text
 Browser
    |
    v
-Flask Application
-   |
-   v
-Blueprints / Routes
+Flask / Blueprints / Routes
    |
    v
 Services
    |
-   +--------------------------+
-   |                          |
-   v                          v
-Repositories                AIService
-   |                          |
-   v                          v
-Database Layer             OpenRouter API
-   |
-   v
-SQLite Database
+   +--------------------+
+   |                    |
+   v                    v
+Repository          AIService
+   |                    |
+   v                    v
+SQLite             API compatibile OpenAI
 ```
-
-A route-ok kezelik a HTTP-kéréseket, a service réteg végzi az üzleti logikát, a repository réteg pedig az adatbázis-műveleteket.
 
 ## 4. Application Factory
 
-Az alkalmazás létrehozása Flask Application Factory mintával történik.
+La funzione `create_app()`, definita in `app/__init__.py`, crea e configura l'applicazione Flask.
 
-A központi függvény:
+Le sue responsabilità principali sono:
 
-`create_app()`
+- creare l'istanza Flask;
+- caricare la configurazione;
+- inizializzare il database;
+- inizializzare Flask-Login;
+- registrare i Blueprint dell'applicazione.
 
-Feladatai:
-- Flask alkalmazás példányosítása;
-- konfiguráció betöltése;
-- adatbázis inicializálásához szükséges beállítások;
-- Blueprints regisztrálása;
-- biztonsági beállítások alkalmazása;
-- hibakezelők regisztrálása.
+L'utilizzo dell'Application Factory consente di separare la creazione dell'applicazione dalla sua configurazione e facilita l'utilizzo di configurazioni differenti nei test.
 
-A megoldás lehetővé teszi, hogy külön konfigurációt használjunk fejlesztési és tesztelési környezetben.
+## 5. Blueprint e route
 
-## 5. Blueprints felépítése
+Il progetto contiene quattro Blueprint.
 
-Az alkalmazás funkcionális részeit Flask Blueprints segítségével kell elkülöníteni.
+### 5.1. Auth Blueprint
 
-### 5.1 Auth Blueprint
+Directory: `app/auth/`
 
-Feladata a hitelesítés kezelése.
+Gestisce:
+- registrazione;
+- accesso;
+- disconnessione.
 
-Főbb útvonalak:
-- `/auth/register`
-- `/auth/login`
-- `/auth/logout`
+Prefisso URL: `/auth`.
 
-### 5.2 Main Blueprint
+### 5.2. Main Blueprint
 
-Feladata az alapvető alkalmazásoldalak és dashboard kezelése.
+Directory: `app/main/`
 
-Főbb útvonalak:
-- `/`
-- `/dashboard`
+Gestisce:
+- pagina iniziale;
+- dashboard;
+- report gestionale Markdown.
 
-### 5.3 Tickets Blueprint
+La dashboard è disponibile su `/dashboard`; il report è disponibile su `/dashboard/report`.
 
-Feladata a ticketek kezelése.
+### 5.3. Tickets Blueprint
 
-Főbb útvonalak:
-- `/tickets`
-- `/tickets/create`
-- `/tickets/<int:ticket_id>`
-- `/tickets/<int:ticket_id>/status`
-- `/tickets/<int:ticket_id>/close`
+Directory: `app/tickets/`
 
-### 5.4 Admin Blueprint
+Gestisce:
+- creazione delle segnalazioni;
+- elenco delle proprie segnalazioni;
+- pagina di dettaglio;
+- interfaccia operativa;
+- modifica dello stato.
 
-Feladata az adminisztratív funkciók kezelése.
+Prefisso URL: `/tickets`.
 
-Főbb útvonalak:
-- `/admin/users`
-- `/admin/users/<int:user_id>/role`
-- `/admin/tickets`
-- `/admin/events`
+### 5.4. Admin Blueprint
 
-Az útvonalak pontosítása a megvalósítás során történhet, de a jogosultsági szabályokat meg kell tartani.
+Directory: `app/admin/`
 
-## 6. Database Layer
+Gestisce le funzioni amministrative, tra cui la consultazione degli utenti e la modifica dei ruoli consentita all'utente autenticato.
 
-Az adatbázis-kapcsolat és az inicializálás külön modulban található:
+Prefisso URL: `/admin`.
 
-`app/database.py`
+Le autorizzazioni vengono verificate lato server; la presenza di un collegamento nell'interfaccia non sostituisce il controllo delle autorizzazioni nelle route.
 
-Feladata:
-- SQLite kapcsolat létrehozása;
-- idegen kulcsok engedélyezése;
-- adatbázis-kapcsolat kezelése;
-- tranzakciók támogatása;
-- adatbázis-táblák inicializálása;
-- kapcsolat megfelelő lezárása.
+## 6. Database
 
-Az adatbázis inicializálásakor az `app/schema.sql` fájlban meghatározott táblákat kell létrehozni.
+Il modulo `app/database.py` gestisce la connessione SQLite e l'inizializzazione dello schema.
 
-## 7. Repository réteg
+La definizione delle tabelle è in `app/schema.sql`.
 
-A repository réteg felel az adatbázissal történő kommunikációért.
+Le cinque tabelle sono:
+- `users`;
+- `departments`;
+- `tickets`;
+- `ticket_events`;
+- `audit_logs`.
 
-Feladata:
-- SQL-lekérdezések végrehajtása;
-- rekordok létrehozása;
-- rekordok lekérdezése;
-- rekordok módosítása;
-- kapcsolódó adatok kezelése.
+Il percorso del database è configurabile tramite `DATABASE_PATH`; il valore predefinito è `data/workdesk.db`.
 
-Minden repository paraméterezett SQL-lekérdezéseket használ.
+## 7. Repository
 
-Tervezett repository osztályok:
+Il modulo `app/repository.py` contiene la classe `UserRepository` e le operazioni di accesso ai dati utilizzate dai servizi applicativi.
 
-### UserRepository
+Le query devono essere parametrizzate. Il livello Repository mantiene separata la comunicazione con SQLite dalla gestione delle richieste HTTP.
 
-Feladata:
-- felhasználó regisztrálása;
-- felhasználó keresése e-mail-cím alapján;
-- felhasználó lekérdezése azonosító alapján;
-- szerepkör módosítása;
-- felhasználók listázása.
+## 8. Servizi applicativi
 
-### TicketRepository
+I servizi si trovano nella directory `app/services/`.
 
-Feladata:
-- ticket létrehozása;
-- ticketek listázása;
-- ticket részleteinek lekérdezése;
-- státusz és prioritás módosítása;
-- operátor hozzárendelése;
-- ticket lezárása.
+### 8.1. AuthService
 
-### DepartmentRepository
+File: `auth_service.py`
 
-Feladata:
-- részlegek lekérdezése;
-- részlegek létrehozása;
-- részlegek kezelése.
-
-### TicketEventRepository
-
-Feladata:
-- ticketesemények rögzítése;
-- tickethez tartozó események lekérdezése.
-
-### AuditLogRepository
-
-Feladata:
-- adminisztratív műveletek naplózása;
-- naplóbejegyzések lekérdezése;
-- műveletet végrehajtó felhasználó szerinti szűrés;
-- érintett felhasználó szerinti szűrés.
-
-A `ticket_events` és az `audit_logs` külön táblában és külön felelősségi körben működik.
-
-## 8. Service réteg
-
-A service réteg tartalmazza az alkalmazás üzleti logikáját.
-
-A route-ok nem tartalmazhatnak összetett üzleti logikát vagy közvetlen SQL-műveleteket.
-
-### 8.1 AuthService
-
-Feladata:
-- regisztrációs adatok ellenőrzése;
-- jelszó hash-elése;
-- bejelentkezési adatok ellenőrzése;
-- felhasználói hitelesítés támogatása.
-
-### 8.2 TicketService
-
-Feladata:
-- ticket létrehozásának koordinálása;
-- kategória és prioritás kezelése;
-- operátor automatikus kiválasztása;
-- státuszváltozások kezelése;
-- ticket lezárása;
-- ticketesemények naplózása.
-
-### 8.3 AIService
-
-Az AI-integráció külön szolgáltatási rétegben működik.
-
-Feladata:
-- OpenRouter API meghívása;
-- ticket leírásának elemzése;
-- kategóriajavaslat készítése;
-- prioritásjavaslat készítése;
-- routingjavaslat készítése;
-- lezárási összefoglaló készítése;
-- AI-válaszok ellenőrzése és feldolgozása;
-- API-hibák kezelése.
-
-Az AIService nem kezelhet közvetlenül jogosultságokat, és nem kerülheti meg az alkalmazás üzleti szabályait.
-
-### 8.4 AssignmentService
-
-Feladata:
-- aktív ticketek számának meghatározása operátoronként;
-- a legkevésbé terhelt operátor kiválasztása;
-- döntetlen esetén a régebbi kiosztás figyelembevétele;
-- a kiválasztás eredményének visszaadása a TicketService számára.
-
-### 8.5 AuditService
-
-Feladata:
-- adminisztratív műveletek naplózásának koordinálása;
-- szerepkörváltozások rögzítése;
-- jogosultságkiosztások naplózása;
-- AuditLogRepository használata.
-
-## 9. Modellek
-
-A modellek az adatbázisban tárolt főbb entitásokat reprezentálják.
-
-Tervezett modellek:
-
-### User
-- id
-- name
-- email
-- password_hash
-- role
-- department_id
-- created_at
-- is_active
-
-### Ticket
-- id
-- user_id
-- operator_id
-- department_id
-- title
-- description
-- category
-- priority
-- status
-- created_at
-- updated_at
-- target_at
-- closed_at
-- closing_summary
-
-### TicketEvent
-- id
-- ticket_id
-- user_id
-- event_type
-- description
-- created_at
-
-### AuditLog
-- id
-- actor_id
-- target_user_id
-- action
-- details
-- created_at
-
-### Department
-- id
-- name
-- description
-- created_at
-
-A modelleknek összhangban kell lenniük a `06_ADATBAZIS_TERV.md` dokumentumban meghatározott adatbázis-struktúrával.
-
-## 10. Projekt mappastruktúrája
-
-Tervezett struktúra:
-
-```text id="e6q1h3"
+Gestisce la logica applicativa relativa alla registrazione e all'autenticazione, inclusa la verifica delle credenziali e la gestione sicura delle password.
+
+### 8.2. AdminService
+
+File: `admin_service.py`
+
+Gestisce le operazioni amministrative sugli utenti e le regole per la modifica dei ruoli.
+
+### 8.3. TicketService
+
+File: `ticket_service.py`
+
+Coordina la creazione delle segnalazioni, la gestione dei dati del ticket, le verifiche di accesso e la registrazione degli eventi relativi alle segnalazioni.
+
+### 8.4. AssignmentService
+
+File: `assignment_service.py`
+
+Seleziona automaticamente un operatore considerando il numero di segnalazioni attive assegnate. In caso di parità, considera la data dell'ultima assegnazione.
+
+### 8.5. AIService
+
+File: `ai_service.py`
+
+Invia titolo e descrizione al modello AI configurato e gestisce il risultato dell'analisi.
+
+L'MVP utilizza l'AI per proporre:
+- categoria;
+- priorità;
+- breve motivazione in italiano.
+
+La risposta viene controllata prima di essere utilizzata. L'AI non decide le autorizzazioni e non sostituisce le regole applicative.
+
+Il provider, l'endpoint e il modello sono configurabili tramite variabili d'ambiente. La configurazione di riferimento usa Ollama in locale attraverso un endpoint compatibile con le API OpenAI.
+
+## 9. Modello utente e autenticazione
+
+Il modulo `app/models.py` contiene il modello utente utilizzato da Flask-Login.
+
+Flask-Login gestisce lo stato di autenticazione e il caricamento dell'utente. Il callback di caricamento recupera i dati tramite `UserRepository`.
+
+Le password vengono memorizzate sotto forma di hash generato con Werkzeug.
+
+## 10. Autorizzazioni
+
+I controlli di ruolo sono supportati da `app/decorators.py` e dalle verifiche eseguite nelle route e nei servizi.
+
+Ruoli previsti:
+- `member`;
+- `operator`;
+- `administrator`;
+- `master_administrator`.
+
+Le regole principali sono:
+- il member può consultare le proprie segnalazioni;
+- le funzioni operative richiedono un ruolo autorizzato;
+- l'administrator può gestire i ruoli entro i limiti previsti;
+- solo il master administrator può assegnare il ruolo administrator;
+- un utente non può modificare autonomamente il proprio ruolo.
+
+I controlli devono essere eseguiti sul server, indipendentemente dai dati inviati dal browser.
+
+## 11. Configurazione
+
+Il modulo `app/config.py` legge le impostazioni dalle variabili d'ambiente.
+
+Le principali variabili sono:
+- `SECRET_KEY`;
+- `DATABASE_PATH`;
+- `AI_BASE_URL`;
+- `AI_MODEL`;
+- `AI_API_KEY`.
+
+Il file locale `.env` non deve essere caricato nel repository.
+
+## 12. Struttura effettiva del progetto
+
+La struttura principale del codice è:
+
+```text
 workdesk-ai/
-│
 ├── app/
 │   ├── __init__.py
 │   ├── config.py
 │   ├── database.py
-│   ├── schema.sql
+│   ├── decorators.py
 │   ├── models.py
 │   ├── repository.py
-│   │
-│   ├── auth/
-│   │   ├── __init__.py
-│   │   └── routes.py
-│   │
-│   ├── main/
-│   │   ├── __init__.py
-│   │   └── routes.py
-│   │
-│   ├── tickets/
-│   │   ├── __init__.py
-│   │   └── routes.py
-│   │
+│   ├── schema.sql
 │   ├── admin/
-│   │   ├── __init__.py
-│   │   └── routes.py
-│   │
+│   ├── auth/
+│   ├── main/
+│   ├── tickets/
 │   ├── services/
-│   │   ├── __init__.py
-│   │   ├── auth_service.py
-│   │   ├── ticket_service.py
-│   │   ├── ai_service.py
-│   │   ├── assignment_service.py
-│   │   └── audit_service.py
-│   │
 │   ├── templates/
-│   │   ├── base.html
-│   │   ├── auth/
-│   │   ├── tickets/
-│   │   └── admin/
-│   │
 │   └── static/
-│       ├── css/
-│       └── js/
-│
 ├── data/
-│   └── .gitkeep
-│
 ├── docs/
 ├── tests/
-│   ├── conftest.py
-│   ├── test_auth.py
-│   ├── test_tickets.py
-│   ├── test_permissions.py
-│   ├── test_repository.py
-│   └── test_ai_service.py
-│
-├── .env.example
-├── .gitignore
 ├── requirements.txt
 ├── run.py
 └── README.md
 ```
 
-A `repository.py` kezdetben tartalmazhatja a repository osztályokat, de a megvalósítás során külön fájlokra bontható, ha ez az átláthatóságot javítja.
+I dettagli dei file e delle tabelle devono essere verificati nel repository: questo schema mostra solo l'organizzazione principale.
 
-## 11. Adatbázistáblák és kapcsolatok
+## 13. Gestione degli errori
 
-Az alkalmazás öt fő SQLite táblát használ:
+Le route e i servizi gestiscono gli errori applicativi e quelli derivanti dall'integrazione AI.
 
-1. `users`
-2. `departments`
-3. `tickets`
-4. `ticket_events`
-5. `audit_logs`
+I messaggi mostrati all'utente devono essere comprensibili e non devono esporre password, hash, chiavi API o dettagli interni non necessari.
 
-A kapcsolatok:
-- egy részleghez több felhasználó tartozhat;
-- egy részleghez több ticket tartozhat;
-- egy felhasználó több ticketet hozhat létre;
-- egy operátor több ticketet kezelhet;
-- egy tickethez több esemény tartozhat;
-- egy felhasználó több adminisztratív műveletet hajthat végre;
-- egy felhasználó több adminisztratív művelet célpontja lehet.
+Se l'analisi AI non è disponibile o la risposta non è valida, la creazione della segnalazione può proseguire utilizzando i valori predefiniti previsti dall'applicazione.
 
-A tickethez kapcsolódó eseményeket a `TicketEventRepository`, az adminisztratív műveleteket az `AuditLogRepository` kezeli.
+## 14. Test
 
-## 12. Jogosultságkezelés
+I test si trovano nella directory `tests/` e utilizzano pytest.
 
-A jogosultságokat központilag és szerveroldalon kell ellenőrizni.
+L'ambiente di test utilizza un database temporaneo, distinto dal database locale di sviluppo.
 
-A hitelesített felhasználó azonosítóját a Flask munkamenetből kell meghatározni.
+La suite attuale contiene 5 test automatizzati. Non copre ancora tutte le route, i servizi e i casi di autorizzazione: per questo motivo è necessaria anche una verifica manuale dei flussi principali.
 
-A védett route-oknál szükség szerint alkalmazni kell:
-- `@login_required`;
-- saját jogosultságellenőrző dekorátorokat vagy segédfüggvényeket.
+## 15. Limiti dell'MVP
 
-A fő szabályok:
-- member csak saját ticketjeit láthatja;
-- operator csak a számára kiosztott ticketeket kezelheti;
-- administrator kezelheti a rá ruházott adminisztratív funkciókat;
-- master_administrator kezelheti az administrator jogosultságokat.
+L'architettura attuale è volutamente contenuta e adatta a un MVP didattico.
 
-A kliensoldali adatok nem tekinthetők hiteles jogosultsági forrásnak.
+Non sono presenti, come funzionalità complete:
+- integrazioni con sistemi aziendali esterni;
+- notifiche e-mail;
+- un motore visuale di workflow;
+- generazione AI di un riepilogo di chiusura;
+- una suite di test con copertura completa.
 
-## 13. Konfigurációkezelés
-
-A konfigurációs értékek környezeti változókból töltődnek be.
-
-Fontos változók:
-- `SECRET_KEY`
-- `DATABASE_PATH`
-- `OPENROUTER_API_KEY`
-- `OPENROUTER_MODEL`
-
-A valódi titkos értékek nem kerülhetnek a GitHub repositoryba.
-
-## 14. Hibakezelés
-
-Az alkalmazásnak központilag kell kezelnie a gyakori hibákat.
-
-Példák:
-- 404 – nem található erőforrás;
-- 403 – hozzáférés megtagadva;
-- 500 – belső szerverhiba;
-- adatbázis-kapcsolati hiba;
-- AI API-hiba.
-
-A felhasználó számára érthető hibaüzenetet kell megjeleníteni, a technikai részleteket pedig a fejlesztői naplóban kell kezelni.
-
-## 15. Tesztelési architektúra
-
-A tesztelés pytest segítségével történik.
-
-A tesztek külön adatbázist használnak.
-
-Külön ellenőrizendő:
-- hitelesítés;
-- jogosultságok;
-- ticketkezelés;
-- adatelkülönítés;
-- ticketesemények naplózása;
-- adminisztratív műveletek naplózása;
-- AIService működése mockolt API-val.
-
-## 16. Architektúra megvalósításának sorrendje
-
-1. Projektmappák létrehozása.
-2. Virtuális környezet létrehozása.
-3. Függőségek telepítése.
-4. `create_app()` megvalósítása.
-5. Konfiguráció betöltése.
-6. Blueprints regisztrálása.
-7. Adatbázis-kapcsolat és inicializálás létrehozása.
-8. Öt adatbázistábla létrehozása.
-9. Modellek és repository réteg elkészítése.
-10. Hitelesítési funkciók megvalósítása.
-11. Ticketkezelés és jogosultságok elkészítése.
-12. AIService, AssignmentService és AuditService elkészítése.
-13. Tesztek létrehozása.
-
-## 17. Architektúra elfogadási feltételei
-
-Az architektúra akkor tekinthető megfelelőnek, ha:
-- az alkalmazás `create_app()` függvénnyel hozható létre;
-- a funkcionális részek Blueprints segítségével vannak elkülönítve;
-- a route-ok nem tartalmaznak összetett adatbázis- és üzleti logikát;
-- a repository réteg kezeli az adatbázis-műveleteket;
-- az adatbázis-kapcsolat kezelése külön modulban történik;
-- az öt adatbázistábla megfelelően kapcsolódik;
-- a ticketesemények és adminisztratív műveletek külön naplózódnak;
-- az AI-integráció külön AIService modulban működik;
-- a jogosultságokat a szerver ellenőrzi;
-- a projekt külön tesztadatbázissal tesztelhető;
-- a szerkezet megfelel a tanfolyam kötelező követelményeinek.
+Eventuali estensioni dovranno mantenere la separazione tra route, servizi, repository e controlli di autorizzazione.
 
 ---
 
-**Dokumentum vége**
+**Fine del documento**
