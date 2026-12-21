@@ -1,4 +1,4 @@
-"""A jogosultságok ellenőrzésére szolgáló dekorátorokat tartalmazó modul."""
+"""Modulo contenente i decoratori per il controllo delle autorizzazioni."""
 
 from functools import wraps
 
@@ -7,15 +7,15 @@ from flask_login import current_user, login_required
 
 
 def role_required(*allowed_roles):
-    """Ellenőrzi, hogy a felhasználó rendelkezik-e a szükséges szerepkörrel."""
+    """Verifica che l'utente disponga del ruolo richiesto."""
 
     def decorator(function):
-        """A jogosultság-ellenőrzést hozzákapcsolja az útvonalhoz."""
+        """Applica il controllo delle autorizzazioni alla route."""
 
         @wraps(function)
         @login_required
         def wrapper(*args, **kwargs):
-            """Ellenőrzi a szerepkört az útvonal végrehajtása előtt."""
+            """Verifica il ruolo prima di eseguire la route."""
 
             if current_user.role not in allowed_roles:
                 abort(403)
