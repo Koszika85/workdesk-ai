@@ -7,10 +7,10 @@ from app import create_app
 
 @pytest.fixture
 def app(tmp_path):
-    """Létrehoz egy külön tesztadatbázist használó Flask alkalmazást."""
+    """Crea un'applicazione Flask che utilizza un database di test separato."""
 
     class TestConfig:
-        """A tesztekhez használt elkülönített alkalmazáskonfiguráció."""
+        """Configurazione dell'applicazione isolata utilizzata nei test."""
 
         TESTING = True
         SECRET_KEY = "test-secret-key"
@@ -27,6 +27,6 @@ def app(tmp_path):
 
 @pytest.fixture
 def client(app):
-    """Létrehozza a Flask tesztklienst."""
+    """Crea il client di test Flask."""
 
     return app.test_client()
