@@ -186,9 +186,12 @@ class TicketRepository:
             """
             SELECT
                 tickets.*,
-                users.username AS creator_username
+                creator.username AS creator_username,
+                assigned_operator.username AS assigned_operator_username
             FROM tickets
-            JOIN users ON users.id = tickets.created_by
+            JOIN users AS creator ON creator.id = tickets.created_by
+            LEFT JOIN users AS assigned_operator
+                ON assigned_operator.id = tickets.assigned_to
             WHERE tickets.id = ?
             """,
             (ticket_id,),
@@ -217,9 +220,12 @@ class TicketRepository:
             """
             SELECT
                 tickets.*,
-                users.username AS creator_username
+                creator.username AS creator_username,
+                assigned_operator.username AS assigned_operator_username
             FROM tickets
-            JOIN users ON users.id = tickets.created_by
+            JOIN users AS creator ON creator.id = tickets.created_by
+            LEFT JOIN users AS assigned_operator
+                ON assigned_operator.id = tickets.assigned_to
             WHERE (? = '' OR tickets.title LIKE ?)
             AND (? = '' OR tickets.status = ?)
             ORDER BY tickets.created_at DESC
