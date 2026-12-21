@@ -4,6 +4,7 @@ from flask import abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from app.decorators import role_required
+from app.repository import UserRepository
 from app.services.ticket_service import TicketService
 from app.tickets import tickets_bp
 
@@ -75,10 +76,22 @@ def manage_tickets():
 
     search = request.args.get("search", "").strip()
     status = request.args.get("status", "").strip()
+    creator_id = request.args.get("creator_id", "").strip()
+    operator_id = request.args.get("operator_id", "").strip()
+    date_from = request.args.get("date_from", "").strip()
+    date_to = request.args.get("date_to", "").strip()
+
+    user_repository = UserRepository()
+    users = user_repository.get_all()
+    operators = [user for user in users if user["role"] == "operator"]
 
     tickets = TicketService().get_all_tickets(
         search=search,
         status=status,
+        creator_id=creator_id,
+        operator_id=operator_id,
+        date_from=date_from,
+        date_to=date_to,
     )
 
     return render_template(
@@ -86,6 +99,12 @@ def manage_tickets():
         tickets=tickets,
         search=search,
         selected_status=status,
+        selected_creator=creator_id,
+        selected_operator=operator_id,
+        date_from=date_from,
+        date_to=date_to,
+        users=users,
+        operators=operators,
     )
 
 
