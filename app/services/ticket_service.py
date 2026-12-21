@@ -97,12 +97,24 @@ class TicketService:
 
         return ticket, events
 
-    def get_all_tickets(self, search="", status=""):
+    def get_all_tickets(
+        self,
+        search="",
+        status="",
+        creator_id="",
+        operator_id="",
+        date_from="",
+        date_to="",
+    ):
         """Recupera le segnalazioni in base ai criteri di ricerca."""
 
         return self.ticket_repository.get_all(
             search=search,
             status=status,
+            creator_id=creator_id,
+            operator_id=operator_id,
+            date_from=date_from,
+            date_to=date_to,
         )
 
     def get_dashboard_stats(self):
