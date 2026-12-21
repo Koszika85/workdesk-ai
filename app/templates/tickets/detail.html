@@ -17,6 +17,10 @@
                 <strong>Creato da:</strong>
                 {{ ticket["creator_username"] }}
             </p>
+            <p>
+                <strong>Assegnata a:</strong>
+                {{ ticket["assigned_operator_username"] or "Non ancora assegnata" }}
+            </p>
             <p>{{ ticket["description"] }}</p>
 
             <div class="card mt-3 mb-3 border-primary">
