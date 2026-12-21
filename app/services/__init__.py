@@ -1,1 +1,1 @@
-"""Servizi applicativi per la logica di WorkDesk AI."""
+"""Az alkalmazás üzleti logikáját megvalósító szolgáltatáscsomag."""
