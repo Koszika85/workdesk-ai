@@ -1,4 +1,4 @@
-"""A főoldal Blueprint inicializálását végző modul."""
+"""Modulo per l'inizializzazione del Blueprint della pagina principale."""
 
 from flask import Blueprint
 
