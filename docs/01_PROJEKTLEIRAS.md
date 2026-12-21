@@ -24,6 +24,7 @@ La versione attuale comprende:
 - Dashboard con statistiche sulle segnalazioni.
 - Esportazione di un report gestionale in formato Markdown.
 - Gestione amministrativa degli utenti e dei ruoli.
+- Registro delle operazioni amministrative: le modifiche ai ruoli vengono registrate e consultabili dagli amministratori autorizzati.
 
 L'MVP non include l'invio di e-mail, l'integrazione con sistemi aziendali esterni o un editor visuale di workflow.
 
@@ -48,12 +49,14 @@ L'applicazione prevede quattro ruoli.
 - Può accedere alle funzioni amministrative.
 - Può consultare l'elenco degli utenti.
 - Può promuovere un utente con ruolo `member` al ruolo `operator`.
+- Può consultare il registro delle attività amministrative.
 - Non può assegnare i ruoli `administrator` o `master_administrator`.
 
 ### 3.4. Master Administrator
 
 - Dispone delle autorizzazioni amministrative di livello più elevato.
 - Può assegnare il ruolo `administrator` agli utenti autorizzati.
+- Può consultare il registro delle attività amministrative.
 - Non può modificare il proprio ruolo attraverso la normale gestione degli utenti.
 
 ### 3.5. Regole di registrazione e sicurezza dei ruoli
@@ -63,6 +66,7 @@ L'applicazione prevede quattro ruoli.
 - Il modulo di registrazione non consente di scegliere un ruolo.
 - Un utente non può modificare autonomamente le proprie autorizzazioni.
 - Le verifiche dei ruoli vengono eseguite lato server.
+- L'accesso al registro delle attività è limitato ai ruoli `administrator` e `master_administrator`.
 
 ## 4. Gestione delle segnalazioni
 
@@ -154,7 +158,7 @@ Le relazioni tra le tabelle sono definite nello schema SQL. Gli eventi relativi 
 
 ## 10. Test e qualità del codice
 
-Il progetto include test automatici eseguiti con pytest. Al momento sono presenti 5 test automatizzati: non rappresentano una copertura completa di tutte le funzionalità.
+Il progetto include test automatici eseguiti con pytest. Attualmente la suite comprende 26 test, tutti superati nell'ultima esecuzione verificata. I test coprono i principali flussi applicativi, ma non rappresentano una copertura completa di tutte le funzionalità.
 
 I controlli di qualità previsti durante lo sviluppo sono:
 
@@ -168,7 +172,7 @@ Le funzionalità non coperte dai test automatici devono essere verificate anche 
 
 ## 11. Stato attuale e sviluppi futuri
 
-L'MVP implementa il flusso principale: registrazione e accesso, creazione delle segnalazioni, analisi AI, assegnazione automatica, gestione degli stati, consultazione delle statistiche e report Markdown.
+L'MVP implementa il flusso principale: registrazione e accesso, creazione delle segnalazioni, analisi AI, assegnazione automatica, gestione degli stati, consultazione delle statistiche e report Markdown. Include inoltre la registrazione delle modifiche ai ruoli nel registro amministrativo, consultabile dagli amministratori tramite l'interfaccia dedicata.
 
 Possibili sviluppi successivi, non inclusi nella versione attuale, sono:
 
