@@ -1,3 +1,5 @@
+"""Configurazione centrale dell'applicazione WorkDesk AI."""
+
 import os
 from pathlib import Path
 
