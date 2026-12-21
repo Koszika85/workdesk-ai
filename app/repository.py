@@ -211,7 +211,15 @@ class TicketRepository:
             (user_id,),
         ).fetchall()
 
-    def get_all(self, search="", status=""):
+    def get_all(
+        self,
+        search="",
+        status="",
+        creator_id="",
+        operator_id="",
+        date_from="",
+        date_to="",
+    ):
         """Recupera le segnalazioni che soddisfano i criteri di filtro."""
 
         db = get_db()
@@ -228,6 +236,10 @@ class TicketRepository:
                 ON assigned_operator.id = tickets.assigned_to
             WHERE (? = '' OR tickets.title LIKE ?)
             AND (? = '' OR tickets.status = ?)
+            AND (? = '' OR tickets.created_by = ?)
+            AND (? = '' OR tickets.assigned_to = ?)
+            AND (? = '' OR date(tickets.created_at) >= date(?))
+            AND (? = '' OR date(tickets.created_at) <= date(?))
             ORDER BY tickets.created_at DESC
             """,
             (
@@ -235,6 +247,14 @@ class TicketRepository:
                 f"%{search}%",
                 status,
                 status,
+                creator_id,
+                creator_id,
+                operator_id,
+                operator_id,
+                date_from,
+                date_from,
+                date_to,
+                date_to,
             ),
         ).fetchall()
 
