@@ -1,277 +1,238 @@
-# WorkDesk AI – User Stories
+# WorkDesk AI – Storie utente
 
-**Verzió:** 1.0  
-**Állapot:** Tervezési dokumentum  
-**Projekt:** WorkDesk AI
+**Versione:** 2.0  
+**Stato:** Documento di requisiti aggiornato all'MVP  
+**Progetto:** WorkDesk AI
 
-## 1. A dokumentum célja
+## 1. Scopo
 
-Ez a dokumentum a WorkDesk AI felhasználói igényeit írja le az egyes szerepkörök szemszögéből.
+Questo documento descrive le principali esigenze degli utenti di WorkDesk AI dal punto di vista dei ruoli applicativi.
 
-A User Story-k azt határozzák meg, hogy az egyes felhasználók mit szeretnének elvégezni az alkalmazásban, és miért van szükségük az adott funkcióra.
+Le storie sono accompagnate da una nota sullo stato: **Implementata nell'MVP** indica una funzionalità presente nel progetto; **Parziale / da verificare** indica che non è corretto considerare completato l'intero requisito.
 
-A rendszer négy szerepkört támogat:
+I ruoli applicativi sono `member`, `operator`, `administrator` e `master_administrator`.
 
-- Member
-- Operator
-- Administrator
-- Master Administrator
+## 2. Registrazione e autenticazione
 
-## 2. Regisztráció és hitelesítés
+### US-01 – Registrazione pubblica
 
-### US-01 – Nyilvános regisztráció
+**Come visitatore**, voglio registrarmi autonomamente per poter utilizzare l'applicazione.
 
-**Felhasználóként** szeretnék önállóan regisztrálni az alkalmazásba, hogy más felhasználó segítsége nélkül is hozzáférhessek a rendszerhez.
+Criteri:
+- La registrazione è pubblica.
+- Sono richiesti nome utente, indirizzo e-mail e password.
+- Nome utente ed e-mail devono essere univoci.
+- La password viene memorizzata come hash.
+- Il nuovo account riceve automaticamente il ruolo `member`.
+- Il modulo non permette di scegliere un ruolo privilegiato.
 
-Elfogadási feltételek:
-- A regisztráció nyilvánosan elérhető.
-- A regisztrációhoz név, e-mail-cím és jelszó szükséges.
-- Az e-mail-címnek egyedinek kell lennie.
-- A jelszó biztonságos hash formában kerül tárolásra.
-- Az új felhasználó alapértelmezett szerepköre `member`.
-- A regisztrációs űrlapon nem lehet szerepkört választani.
-- A felhasználó nem adhat magának adminisztrátori jogosultságot.
+**Stato:** Implementata nell'MVP.
 
-### US-02 – Bejelentkezés
+### US-02 – Accesso
 
-**Regisztrált felhasználóként** szeretnék bejelentkezni az alkalmazásba, hogy elérhessem a szerepkörömnek megfelelő funkciókat.
+**Come utente registrato**, voglio accedere con le mie credenziali per utilizzare le funzioni consentite dal mio ruolo.
 
-Elfogadási feltételek:
-- A bejelentkezés e-mail-cím és jelszó segítségével történik.
-- A rendszer ellenőrzi a megadott adatokat.
-- Hibás adatok esetén a rendszer nem engedélyezi a belépést.
-- Sikeres bejelentkezés után a felhasználó hitelesített munkamenetet kap.
+Criteri:
+- L'accesso avviene tramite e-mail e password.
+- Le credenziali vengono verificate lato server.
+- Le credenziali errate non consentono l'accesso.
+- La sessione autenticata è gestita tramite Flask-Login.
 
-### US-03 – Kijelentkezés
+**Stato:** Implementata nell'MVP.
 
-**Bejelentkezett felhasználóként** szeretnék biztonságosan kijelentkezni, hogy más ne férhessen hozzá a fiókomhoz az eszközömön.
+### US-03 – Disconnessione
 
-Elfogadási feltételek:
-- A kijelentkezés megszünteti az aktív felhasználói munkamenetet.
-- Kijelentkezés után a védett oldalak nem érhetők el újabb bejelentkezés nélkül.
+**Come utente autenticato**, voglio disconnettermi per terminare la mia sessione.
 
-## 3. Member – Alapfelhasználó
+Criteri:
+- La disconnessione termina la sessione autenticata.
+- Le pagine protette richiedono nuovamente l'accesso.
 
-### US-04 – Saját ticket létrehozása
+**Stato:** Implementata nell'MVP.
 
-**Memberként** szeretnék új ticketet létrehozni, hogy jelezhessem a problémámat vagy a segítségre vonatkozó igényemet.
+## 3. Member – Utente standard
 
-Elfogadási feltételek:
-- A ticket tartalmazza a tárgyat és a leírást.
-- A ticket automatikusan kapcsolódik a létrehozó felhasználóhoz.
-- A rendszer elmenti a létrehozás időpontját.
-- A rendszer rögzíti a ticket kezdeti státuszát.
-- A rendszer AI-alapú kategória- és prioritásjavaslatot készíthet.
-- AI-hiba esetén a ticket manuálisan is létrehozható.
+### US-04 – Creazione di una segnalazione
 
-### US-05 – Saját ticketek megtekintése
+**Come member**, voglio inviare una nuova segnalazione per comunicare un problema o una richiesta.
 
-**Memberként** szeretném megtekinteni a saját ticketjeimet, hogy ellenőrizhessem a kéréseim állapotát.
+Criteri:
+- La segnalazione contiene un titolo e una descrizione.
+- La segnalazione viene collegata all'utente autenticato.
+- Il sistema registra la data e lo stato iniziale.
+- Il servizio AI può suggerire categoria, priorità e motivazione.
+- Se l'analisi AI non è disponibile, la creazione può proseguire con i valori predefiniti.
 
-Elfogadási feltételek:
-- A member csak a saját ticketjeit láthatja.
-- A listában megjelenik a ticket tárgya, státusza, prioritása és létrehozási ideje.
-- A felhasználó megnyithatja a saját ticketje részleteit.
-- Más felhasználók ticketjei nem érhetők el számára.
+**Stato:** Implementata nell'MVP.
 
-### US-06 – Ticket állapotának követése
+### US-05 – Consultazione delle proprie segnalazioni
 
-**Memberként** szeretném látni a ticketem aktuális állapotát, hogy tudjam, hol tart az ügyintézés.
+**Come member**, voglio visualizzare le mie segnalazioni per controllarne lo stato.
 
-Elfogadási feltételek:
-- A ticket részleteinél megjelenik az aktuális státusz.
-- A felhasználó láthatja a tickethez kapcsolódó, számára megjeleníthető eseményeket.
-- A lezárt tickethez tartozó összefoglaló jelentés megtekinthető.
+Criteri:
+- Il member può consultare solo le proprie segnalazioni.
+- L'elenco mostra titolo, stato, priorità e data di creazione.
+- È possibile aprire la pagina di dettaglio.
+- L'accesso a segnalazioni di altri utenti viene impedito lato server.
 
-## 4. Operator – Ügyintéző
+**Stato:** Implementata nell'MVP.
 
-### US-07 – Kiosztott ticketek megtekintése
+### US-06 – Consultazione dello stato
 
-**Operátorként** szeretném megtekinteni a hozzám rendelt ticketeket, hogy elvégezhessem a szükséges ügyintézést.
+**Come member**, voglio conoscere lo stato della mia segnalazione.
 
-Elfogadási feltételek:
-- Az operator megtekintheti a hozzá rendelt ticketeket.
-- A ticketeknél látható a tárgy, leírás, prioritás és státusz.
-- Az operator nem férhet hozzá más operátor kizárólagosan hozzá rendelt ticketjeihez, kivéve ha külön felügyeleti jogosultsága van.
+Criteri:
+- La pagina di dettaglio mostra lo stato corrente.
+- Gli eventi disponibili della segnalazione sono visualizzati nella pagina di dettaglio.
 
-### US-08 – Ticket kezelése
+**Stato:** Implementata nell'MVP per lo stato e gli eventi disponibili. Un riepilogo AI di chiusura non è previsto nella versione attuale.
 
-**Operátorként** szeretném módosítani a rám kiosztott ticket státuszát, hogy jelezhessem az ügyintézés előrehaladását.
+## 4. Operator – Operatore
 
-Elfogadási feltételek:
-- Az operator módosíthatja a jogosultságának megfelelő ticket státuszát.
-- A módosítás időpontja rögzítésre kerül.
-- A státuszváltozás bekerül a ticket eseménynaplójába.
-- A rendszer ellenőrzi, hogy az operator jogosult-e az adott ticket módosítására.
+### US-07 – Gestione operativa delle segnalazioni
 
-### US-09 – Ticket lezárása
+**Come operator**, voglio consultare l'interfaccia operativa per seguire le segnalazioni e intervenire su quelle autorizzate.
 
-**Operátorként** szeretném lezárni a megoldott ticketet, hogy az ügyintézés befejezettnek minősüljön.
+Criteri:
+- L'interfaccia operativa consente di consultare le segnalazioni secondo le regole applicative.
+- Sono disponibili ricerca per titolo e filtro per stato.
+- Sono visibili le informazioni principali della segnalazione.
 
-Elfogadási feltételek:
-- A lezárás csak megfelelő jogosultsággal végezhető el.
-- A lezárás időpontja rögzítésre kerül.
-- A rendszer eseményt rögzít a lezárásról.
-- A rendszer AIService segítségével összefoglaló jelentést készíthet.
-- AI-hiba esetén a lezárás nem akadályozható meg; szükség esetén manuális összefoglaló használható.
+**Stato:** Implementata nell'MVP. La verifica di tutti i possibili scenari di accesso resta parte del controllo manuale finale.
 
-## 5. Administrator – Adminisztrátor
+### US-08 – Modifica dello stato
 
-### US-10 – Felhasználók kezelése
+**Come operatore autorizzato**, voglio modificare lo stato di una segnalazione per indicare l'avanzamento del lavoro.
 
-**Adminisztrátorként** szeretném megtekinteni a felhasználókat és módosítani a member szerepkörét operator szerepkörre, hogy biztosíthassam a megfelelő ügyintézői jogosultságokat.
+Criteri:
+- Le modifiche sono consentite solo ai ruoli autorizzati.
+- Gli stati applicativi sono `open`, `in_progress` e `closed`.
+- Ogni modifica genera un evento `status_changed`.
+- La data di chiusura viene aggiornata quando la segnalazione viene chiusa e azzerata quando viene riaperta.
 
-Elfogadási feltételek:
-- Az administrator megtekintheti a felhasználók megfelelő adminisztratív adatait.
-- Member felhasználót operator szerepkörre emelhet.
-- Administrator vagy master administrator jogosultságot nem adhat.
-- Nem módosíthatja saját jogosultságát administrator vagy master administrator szintre.
-- Minden jogosultságmódosítás bekerül az adminisztratív `audit_logs` naplóba.
+**Stato:** Implementata nell'MVP.
 
-### US-11 – Ticketek felügyelete
+## 5. Administrator – Amministratore
 
-**Adminisztrátorként** szeretném áttekinteni a ticketek állapotát és kiosztását, hogy felügyelhessem az ügyintézési folyamatokat.
+### US-09 – Consultazione e gestione dei ruoli utente
 
-Elfogadási feltételek:
-- Az administrator a jogosultsági körének megfelelő ticketeket tekintheti meg.
-- Ellenőrizheti a ticketek státuszát és prioritását.
-- Megtekintheti a hozzárendelt operátort.
-- A jogosultsági ellenőrzés szerveroldalon történik.
+**Come administrator**, voglio consultare gli utenti e assegnare il ruolo operator agli utenti member.
 
-### US-12 – Eseménynapló megtekintése
+Criteri:
+- L'elenco utenti non espone gli hash delle password.
+- L'administrator può promuovere un `member` a `operator`.
+- Non può assegnare i ruoli `administrator` o `master_administrator`.
+- Non può modificare il proprio ruolo.
+- Le operazioni amministrative previste vengono registrate secondo la logica applicativa.
 
-**Adminisztrátorként** szeretném megtekinteni a jogosultságomnak megfelelő ticketeseményeket és adminisztratív naplóbejegyzéseket, hogy ellenőrizhessem a műveletek előzményeit.
+**Stato:** Implementata nell'MVP per le regole di modifica dei ruoli verificate.
 
-Elfogadási feltételek:
-- A rendszer rögzíti a fontos ticketműveleteket.
-- A ticketekhez kapcsolódó eseményeket a rendszer a `ticket_events` táblában rögzíti.
-- Az adminisztratív és jogosultságkezelési műveleteket a rendszer külön `audit_logs` táblában rögzíti.
-- Az adminisztratív naplóbejegyzés tartalmazza a végrehajtó felhasználót, a művelet típusát és az időpontot.
-- A normál administrator nem törölheti az adminisztratív naplóbejegyzéseket.
+### US-10 – Consultazione gestionale
 
-## 6. Master Administrator – Főadminisztrátor
+**Come utente con ruolo gestionale autorizzato**, voglio consultare le statistiche e scaricare un report per avere una panoramica delle segnalazioni.
 
-### US-13 – Administrator jogosultság kiosztása
+Criteri:
+- La dashboard mostra statistiche sulle segnalazioni.
+- È disponibile un report in formato Markdown.
+- Il download del report è limitato ai ruoli autorizzati.
 
-**Master Administratorként** szeretném administrator szerepkört adni egy felhasználónak, hogy új adminisztrátorokat jelölhessek ki a rendszerben.
+**Stato:** Implementata nell'MVP.
 
-Elfogadási feltételek:
-- Administrator jogosultságot kizárólag master administrator adhat.
-- A master administrator előre létrehozott vagy seedelt fiókkal rendelkezik.
-- A normál regisztráció nem hozhat létre master administrator vagy administrator fiókot.
-- A jogosultságmódosítás bekerül az `audit_logs` adminisztratív naplóba.
+## 6. Master Administrator – Amministratore principale
 
-### US-14 – Rendszerfelügyelet
+### US-11 – Assegnazione del ruolo administrator
 
-**Master Administratorként** szeretném áttekinteni a rendszer felhasználóit, ticketjeit és adminisztratív eseményeit, hogy ellenőrizhessem a rendszer működését.
+**Come master_administrator**, voglio poter assegnare il ruolo administrator a un utente autorizzato.
 
-Elfogadási feltételek:
-- A master administrator rendelkezik a rendszer felügyeletéhez szükséges jogosultságokkal.
-- Megtekintheti a felhasználói és adminisztratív adatokat a rendszer szabályainak megfelelően.
-- A fontos adminisztratív műveletek az `audit_logs` táblába kerülnek.
-- A rendszer ellenőrzi a master administrator jogosultságát minden védett műveletnél.
+Criteri:
+- Solo il master administrator può assegnare il ruolo `administrator`.
+- La registrazione pubblica non consente di creare account amministrativi.
+- Un utente non può modificare autonomamente il proprio ruolo.
 
-## 7. AI-funkciók
+**Stato:** Implementata nell'MVP per la modifica del ruolo tramite l'interfaccia amministrativa. La creazione iniziale dell'account master è predisposta nell'ambiente dimostrativo e non avviene tramite registrazione pubblica.
 
-### US-15 – Ticket automatikus elemzése
+## 7. Funzionalità AI
 
-**Felhasználóként** szeretném, hogy a rendszer AI segítségével elemezze a ticket leírását, hogy gyorsabban megtörténhessen a megfelelő kategorizálás és prioritás meghatározása.
+### US-12 – Analisi automatica della segnalazione
 
-Elfogadási feltételek:
-- Az AIService elküldi a szükséges ticketadatokat az OpenRouter API-n keresztül.
-- Az AI kategória- és prioritásjavaslatot készít.
-- Az AI routingjavaslatot is adhat a megfelelő ügyintézés támogatására.
-- Az AI válaszát a rendszer ellenőrzi és validálja.
-- Az AI nem adhat felhasználói jogosultságokat.
-- Az AI javaslatai nem írhatják felül a szerveroldali jogosultsági szabályokat.
-- AI-hiba esetén a rendszer lehetőséget biztosít a manuális ügyintézésre.
+**Come utente**, voglio che il contenuto della segnalazione venga analizzato dall'AI per ricevere suggerimenti utili alla classificazione.
 
-### US-16 – Lezárási összefoglaló készítése
+Criteri:
+- L'AI analizza titolo e descrizione.
+- Propone una categoria.
+- Propone una priorità.
+- Restituisce una breve motivazione in italiano.
+- La risposta viene verificata prima di essere utilizzata.
+- L'AI non assegna ruoli e non può sostituire i controlli di autorizzazione del server.
+- In caso di errore AI, la segnalazione può essere creata con i valori predefiniti.
 
-**Operátorként** szeretném, hogy a rendszer AI segítségével összefoglalja a lezárt ticketet, hogy könnyen áttekinthető jelentés készüljön az elvégzett munkáról.
+**Stato:** Implementata nell'MVP. Il provider di riferimento è Ollama tramite endpoint compatibile con le API OpenAI.
 
-Elfogadási feltételek:
-- Az összefoglaló a ticket releváns adatai alapján készül.
-- Az összefoglaló a lezárt tickethez kapcsolódik.
-- Az AI nem módosíthatja önállóan a ticket jogosultságait vagy státuszát.
-- AI-hiba esetén a ticket lezárása továbbra is lehetséges.
+## 8. Assegnazione automatica
 
-## 8. Automatikus ticketkiosztás
+### US-13 – Selezione dell'operatore
 
-### US-17 – Operátor automatikus kiválasztása
+**Come sistema**, voglio assegnare una nuova segnalazione a un operatore disponibile con carico di lavoro ridotto.
 
-**Rendszerként** szeretnék olyan operátort kiválasztani az új tickethez, akinek a legkevesebb aktív ticketje van, hogy kiegyensúlyozott legyen a munkaterhelés.
+Criteri:
+- Vengono considerati gli operatori attivi.
+- Viene preferito l'operatore con il minor numero di segnalazioni attive.
+- In caso di parità viene considerata la data dell'ultima assegnazione.
+- L'operatore selezionato viene memorizzato nella segnalazione.
+- L'assegnazione viene registrata come evento.
 
-Elfogadási feltételek:
-- A rendszer figyelembe veszi az operátorok aktív ticketjeinek számát.
-- A legkevesebb aktív ticketet kezelő operator kapja az új ticketet.
-- Döntetlen esetén az a megfelelő operator kapja a ticketet, akinek a legutóbbi kiosztása régebben történt.
-- A kiosztás eredménye elmentésre kerül.
-- A kiosztási esemény bekerül a ticket eseménynaplójába.
+**Stato:** Implementata nell'MVP.
 
-## 9. Határidő és eseménynapló
+## 9. Obiettivo temporale ed eventi
 
-### US-18 – Alapértelmezett célidő
+### US-14 – Obiettivo di gestione
 
-**Felhasználóként** szeretném, hogy minden új tickethez alapértelmezett, 8 órás célidő tartozzon, hogy követhető legyen az ügyintézés elvárt időkerete.
+**Come utente**, voglio che una nuova segnalazione abbia un obiettivo temporale predefinito.
 
-Elfogadási feltételek:
-- Az új ticket alapértelmezett célideje 8 óra.
-- A célidő a ticket létrehozásához kapcsolódik.
-- A célidő megjeleníthető a ticket részleteinél.
-- A célidő ügyintézési célérték, nem garantált valós idejű teljesítési határidő.
+Criteri:
+- L'obiettivo predefinito è di 8 ore.
+- Il valore viene utilizzato per calcolare il campo `target_at`.
 
-### US-19 – Ticket eseményeinek követése
+**Stato:** Implementata nell'MVP.
 
-**Adminisztratív jogosultsággal rendelkező felhasználóként** szeretném megtekinteni a ticket fontos eseményeit, hogy visszakövethető legyen az ügyintézés története.
+### US-15 – Tracciamento degli eventi
 
-Elfogadási feltételek:
-- A rendszer rögzíti a ticket létrehozását.
-- Rögzíti a státuszváltozásokat.
-- Rögzíti a ticketkiosztást.
-- Rögzíti a lezárást.
-- Az események tartalmazzák a végrehajtó felhasználót és az időpontot.
-- A naplóbejegyzések normál administrator által nem törölhetők.
+**Come utente autorizzato**, voglio consultare gli eventi della segnalazione per ricostruirne la storia.
 
-## 10. Közös biztonsági elvárások
+Criteri:
+- La creazione della segnalazione viene registrata.
+- L'assegnazione dell'operatore viene registrata.
+- Le modifiche dello stato vengono registrate.
+- Gli eventi sono collegati alla segnalazione e, quando disponibile, all'utente che ha eseguito l'operazione.
 
-Az összes User Story megvalósítására érvényesek az alábbi szabályok:
+**Stato:** Implementata nell'MVP per gli eventi attualmente generati dall'applicazione.
 
-- A védett funkciók csak bejelentkezés után érhetők el.
-- A jogosultságokat minden esetben a szerver ellenőrzi.
-- A felhasználók csak a jogosultságuknak megfelelő adatokat érhetik el.
-- A member csak a saját ticketjeit láthatja.
-- Az operator csak a számára kiosztott ticketeket kezelheti, a külön adminisztratív jogosultságok kivételével.
-- Az SQL-lekérdezések paraméterezettek.
-- A jelszavak hash formában tárolódnak.
-- Az API-kulcsok és titkos adatok környezeti változókban szerepelnek, és nem kerülhetnek a GitHub repositoryba.
+## 10. Requisiti di sicurezza comuni
 
-## 11. MVP prioritás
+Tutte le funzionalità devono rispettare i seguenti principi:
 
-A négy napos fejlesztési idő miatt a User Story-k megvalósítási sorrendje:
+- Le pagine protette richiedono autenticazione.
+- Le autorizzazioni vengono verificate lato server.
+- Il member può consultare solo le proprie segnalazioni.
+- I dati inviati dal browser non sono una fonte attendibile per determinare i permessi.
+- Le query SQL utilizzano parametri.
+- Le password sono memorizzate come hash.
+- Le chiavi e le configurazioni riservate sono mantenute fuori dal repository.
 
-**Kötelező MVP-funkciók:**
-1. US-01 – Nyilvános regisztráció
-2. US-02 – Bejelentkezés
-3. US-03 – Kijelentkezés
-4. US-04 – Ticket létrehozása
-5. US-05 – Saját ticketek megtekintése
-6. US-07 – Kiosztott ticketek megtekintése
-7. US-08 – Ticket kezelése
-8. US-10 – Felhasználók kezelése és szerepkörök
-9. US-13 – Administrator jogosultság kiosztása
-10. US-15 – AI-alapú ticketelemzés
-11. US-17 – Automatikus operátorkiosztás
-12. US-19 – Eseménynapló
+## 11. Funzionalità non incluse nell'MVP
 
-**A teljes MVP részeként megvalósítandó, egyszerűsített funkciók:**
-- Ticket lezárása és összefoglaló jelentés.
-- 8 órás alapértelmezett célidő.
-- Adminisztratív felügyelet.
-- Ticketek státusz- és prioritáskezelése.
+Le seguenti idee erano presenti nelle bozze iniziali, ma non fanno parte delle funzionalità attuali documentate:
 
-A megvalósítás során a biztonsági és jogosultsági követelmények nem egyszerűsíthetők el.
+- generazione AI di un riepilogo alla chiusura;
+- commenti e conversazioni tra utenti;
+- notifiche e-mail;
+- routing AI verso reparti o responsabili;
+- gestione completa dei reparti tramite interfaccia;
+- pannello completo per la consultazione dei log amministrativi;
+- integrazioni con sistemi aziendali esterni.
+
+Queste funzionalità possono essere considerate per sviluppi futuri, ma non devono essere presentate come già implementate.
 
 ---
 
-**Dokumentum vége**
+**Fine del documento**
