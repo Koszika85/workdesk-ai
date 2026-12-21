@@ -1,1 +1,1 @@
-"""Test per il registro amministrativo; casi da ampliare."""
+"""Az adminisztratív naplózás tesztjeit tartalmazó modul."""
