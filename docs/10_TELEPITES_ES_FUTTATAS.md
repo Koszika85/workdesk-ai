@@ -1,282 +1,231 @@
-# WorkDesk AI – Telepítés és futtatás
+# WorkDesk AI – Installazione ed esecuzione
 
-**Verzió:** 1.1  
-**Állapot:** Javított tervezési dokumentum  
-**Projekt:** WorkDesk AI  
-**Környezet:** Windows 11, Python, Flask, SQLite
+**Versione:** 2.0  
+**Stato:** Guida aggiornata all'MVP  
+**Progetto:** WorkDesk AI  
+**Ambiente di riferimento:** Windows, Python 3.12, Flask e SQLite
 
-## 1. A dokumentum célja
+## 1. Scopo del documento
 
-Ez a dokumentum meghatározza a WorkDesk AI alkalmazás fejlesztői környezetének előkészítését, telepítését és futtatását.
+Questa guida descrive come scaricare, configurare, installare e avviare WorkDesk AI in un ambiente di sviluppo.
 
-A cél, hogy az alkalmazás egy másik fejlesztői gépen is reprodukálható módon elindítható legyen.
+## 2. Prerequisiti
 
-## 2. Előfeltételek
+Sono necessari:
 
-A fejlesztéshez szükséges:
-
-- Windows 10 vagy Windows 11;
-- Python 3.11 vagy újabb, a használt csomagokkal kompatibilis verzió;
+- Windows 10 o Windows 11;
+- Python 3.12;
 - Git;
-- RSCode vagy Visual Studio Code;
-- internetkapcsolat az első telepítéshez és az AI API használatához.
+- Visual Studio Code o un editor equivalente;
+- connessione Internet per scaricare il repository e le dipendenze;
+- Ollama installato e avviato, se si desidera utilizzare il provider AI locale configurato attualmente.
 
-## 3. Repository letöltése
+## 3. Clonare il repository
 
-A projekt GitHub repositoryból tölthető le.
+Aprire PowerShell nella cartella in cui si desidera salvare il progetto ed eseguire:
 
 ```powershell
-git clone <GITHUB_REPOSITORY_URL>
+git clone https://github.com/Koszika85/workdesk-ai.git
 cd workdesk-ai
 ```
 
-A `<GITHUB_REPOSITORY_URL>` helyére a projekt tényleges GitHub-címe kerül.
+## 4. Creare e attivare l'ambiente virtuale
 
-## 4. Virtuális környezet létrehozása
+Ogni progetto utilizza il proprio ambiente virtuale Python.
 
-A projekt saját Python virtuális környezetet használ.
-
-Létrehozás:
+Creazione:
 
 ```powershell
 python -m venv .venv
 ```
 
-Aktiválás PowerShellben:
+Attivazione in PowerShell:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
 ```
 
-Ha a PowerShell nem engedélyezi a szkriptek futtatását, az aktuális felhasználó számára szükség lehet a megfelelő Execution Policy beállítására.
+Dopo l'attivazione, il prompt del terminale mostra il prefisso `(.venv)`.
 
-A virtuális környezet aktiválása után a terminál elején megjelenik:
+Se PowerShell impedisce l'esecuzione dello script di attivazione, verificare la Execution Policy applicata al proprio account Windows. Non è necessario modificare le impostazioni globali del sistema.
 
-```text
-(.venv)
-```
+## 5. Installare le dipendenze
 
-## 5. Függőségek telepítése
-
-A projekt külső Python-csomagjait a `requirements.txt` fájl tartalmazza.
-
-Telepítés:
+Con l'ambiente virtuale attivo, eseguire:
 
 ```powershell
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
-A projekt várható fő függőségei:
+Le dipendenze effettive e le relative versioni sono elencate in `requirements.txt`. Tra i componenti principali sono inclusi Flask, Flask-Login, python-dotenv, OpenAI Python SDK, pytest, Ruff e Black.
 
-- Flask
-- python-dotenv
-- Flask-WTF
-- pytest
-- requests
+## 6. Configurare le variabili d'ambiente
 
-A tényleges függőségeket a megvalósítás során kell véglegesíteni.
+Creare un file denominato `.env` nella directory principale del progetto.
 
-## 6. Környezeti változók beállítása
-
-A projekt gyökérkönyvtárában létre kell hozni a `.env` fájlt.
-
-Példa:
+Configurazione di esempio per Ollama:
 
 ```env
-SECRET_KEY=replace_with_a_secure_random_value
+SECRET_KEY=replace-with-a-long-random-secret
 DATABASE_PATH=data/workdesk.db
-OPENROUTER_API_KEY=replace_with_your_api_key
-OPENROUTER_MODEL=your_selected_model
+AI_BASE_URL=http://localhost:11434/v1
+AI_MODEL=gemma3:4b
+AI_API_KEY=ollama
 ```
 
-Fontos:
-- A `SECRET_KEY` értékének egyedinek és biztonságosnak kell lennie.
-- Az OpenRouter API-kulcsot a szolgáltató által biztosított kulccsal kell kitölteni.
-- A `.env` fájlt nem szabad feltölteni GitHubra.
-- A `.env.example` fájl csak mintaértékeket tartalmazhat.
+Note:
 
-## 7. Adatbázis inicializálása
+- Sostituire `SECRET_KEY` con un valore casuale lungo e non prevedibile.
+- Ollama deve essere in esecuzione e il modello indicato in `AI_MODEL` deve essere già disponibile.
+- `AI_BASE_URL`, `AI_MODEL` e `AI_API_KEY` permettono di configurare un endpoint compatibile con le API OpenAI.
+- Il file `.env` contiene configurazioni locali e non deve essere caricato su GitHub.
 
-Az alkalmazás SQLite adatbázist használ.
+## 7. Inizializzazione del database
 
-A fejlesztés során az adatbázis inicializálását külön függvény végzi.
-
-Feladata:
-- adatbázis-kapcsolat létrehozása az `app/database.py` modulon keresztül;
-- az `app/schema.sql` fájlban meghatározott táblák létrehozása;
-- az SQLite idegen kulcsok engedélyezése;
-- szükséges alapadatok előkészítése.
-
-Az adatbázis öt táblát tartalmaz: `users`, `departments`, `tickets`, `ticket_events` és `audit_logs`. A ticketesemények és az adminisztratív műveletek külön táblában tárolódnak.
-
-Az adatbázis tervezett helye:
+L'applicazione utilizza SQLite. Il percorso predefinito del database è:
 
 ```text
 data/workdesk.db
 ```
 
-Az adatbázisfájl nem kerülhet a GitHub repositoryba.
+Il database viene inizializzato automaticamente durante la creazione dell'applicazione, tramite la funzione `create_app()` e il modulo `app/database.py`. Lo schema SQL si trova in `app/schema.sql`.
 
-A tényleges inicializálási parancsot a fejlesztés során kell meghatározni, és ebben a dokumentumban a megvalósítás után pontosítani kell. Az inicializálást az Application Factory architektúrával összhangban kell kialakítani.
+Lo schema definisce cinque tabelle:
 
-## 8. Master Administrator létrehozása
+- `users`: account, credenziali hash e ruoli;
+- `departments`: reparti aziendali;
+- `tickets`: segnalazioni;
+- `ticket_events`: eventi associati alle segnalazioni;
+- `audit_logs`: registrazioni delle operazioni amministrative.
 
-A rendszer indulásakor szükség van egy előre létrehozott `master_administrator` fiókra.
+Non è necessario eseguire un comando di inizializzazione separato. Non eliminare o sostituire il database locale durante la normale installazione o l'aggiornamento del progetto.
 
-Biztonsági követelmények:
-- A master administrator nem nyilvános regisztrációval jön létre.
-- A jelszó hash-elve kerül az adatbázisba.
-- A fiók létrehozását csak ellenőrzött inicializálási folyamat végezheti.
-- A kezdeti jelszót az első használat után meg kell változtatni.
-- A master administrator jogosultságát normál administrator nem módosíthatja.
+## 8. Account e ruoli
 
-A konkrét létrehozási eljárást a fejlesztés során kell megvalósítani.
+La registrazione pubblica crea automaticamente account con ruolo `member`. Il modulo di registrazione non permette di selezionare ruoli amministrativi.
 
-## 9. Az alkalmazás indítása
+Per la dimostrazione sono disponibili account di test già predisposti nell'ambiente di sviluppo. Le credenziali devono essere fornite separatamente e non devono essere inserite nel repository o in questa guida.
 
-Az alkalmazás belépési pontja a projekt gyökérkönyvtárában található `run.py` fájl.
+Non è previsto in questa versione un comando pubblico di creazione del primo account `master_administrator`.
 
-Indítás:
+## 9. Avviare l'applicazione
+
+Dalla directory principale del progetto, con l'ambiente virtuale attivo, eseguire:
 
 ```powershell
 python run.py
 ```
 
-Fejlesztési környezetben a Flask debug mód használható.
+Il file `run.py` avvia il server di sviluppo Flask. Aprire nel browser l'indirizzo locale mostrato nel terminale.
 
-Éles környezetben a debug módot ki kell kapcsolni.
+**Nota:** il server integrato e la modalità debug sono destinati allo sviluppo e alla dimostrazione locale. Non utilizzare questa configurazione direttamente in produzione.
 
-A böngészőben az alkalmazás a helyi fejlesztői szerver által megadott címen érhető el.
+## 10. Eseguire i test
 
-## 10. Tesztek futtatása
-
-A tesztek futtatása a projekt gyökérkönyvtárából történik.
-
-Összes teszt:
-
-```powershell
-python -m pytest
-```
-
-Részletesebb kimenet:
+Dalla directory principale del progetto:
 
 ```powershell
 python -m pytest -v
 ```
 
-Egy konkrét tesztfájl futtatása:
+I test utilizzano un database temporaneo separato da quello di sviluppo.
 
-```powershell
-python -m pytest tests/test_auth.py -v
-```
+La suite attuale contiene 5 test automatizzati e non copre ancora tutte le funzionalità. È quindi necessario affiancare ai test le verifiche manuali dei principali flussi applicativi.
 
-A tesztek külön tesztadatbázist használnak.
+## 11. Controllare la qualità del codice
 
-## 11. Kódminőség ellenőrzése
-
-Ruff ellenőrzés:
+Controllo con Ruff:
 
 ```powershell
 ruff check .
 ```
 
-Black formázás ellenőrzése:
+Verifica della formattazione con Black:
 
 ```powershell
 black --check .
 ```
 
-A formázás javítása:
+Per applicare la formattazione Black, se necessario:
 
 ```powershell
 black .
 ```
 
-A kódot a GitHubra történő feltöltés előtt ellenőrizni kell.
+## 12. Utilizzo di Git
 
-## 12. Git használata
-
-A módosítások ellenőrzése:
+Per controllare le modifiche locali:
 
 ```powershell
 git status
 ```
 
-A módosított fájlok hozzáadása:
+Per aggiungere le modifiche, creare un commit e inviarlo al repository remoto:
 
 ```powershell
-git add .
+git add -A
+git commit -m "Describe the changes"
+git push origin main
 ```
 
-Commit létrehozása:
+Prima del commit verificare che i file locali e sensibili siano esclusi dal controllo versione. In particolare non devono essere caricati:
+
+- `.env`;
+- il database locale e le sue copie;
+- la directory `.venv`.
+
+## 13. Risoluzione dei problemi comuni
+
+### Il comando Python non viene riconosciuto
+
+Verificare che Python 3.12 sia installato e disponibile nel PATH. In Windows è possibile controllare le versioni installate con:
 
 ```powershell
-git commit -m "Initial WorkDesk AI implementation"
+py --list
 ```
 
-Feltöltés:
+### L'ambiente virtuale non si attiva
+
+Verificare che la directory `.venv` esista e che il comando venga eseguito dalla cartella principale del progetto. In caso di blocco da parte di PowerShell, controllare la Execution Policy dell'utente.
+
+### Manca un modulo Python
+
+Verificare che `.venv` sia attivo e reinstallare le dipendenze:
 
 ```powershell
-git push
+python -m pip install -r requirements.txt
 ```
 
-A valódi API-kulcsokat, `.env` fájlt, virtuális környezetet és adatbázisfájlokat nem szabad feltölteni.
+### Il database non viene aperto
 
-## 13. Hibakeresés
+Verificare il valore di `DATABASE_PATH` nel file `.env` e che la directory di destinazione sia accessibile in scrittura. L'applicazione inizializza lo schema all'avvio.
 
-Gyakori problémák:
+### L'analisi AI non funziona
 
-### Flask modul nem található
+Verificare che:
 
-Ellenőrizni kell:
-- aktív-e a virtuális környezet;
-- telepítve van-e a Flask;
-- a megfelelő Python-interpreter van-e kiválasztva.
+- Ollama sia avviato;
+- il modello configurato sia disponibile;
+- `AI_BASE_URL` punti all'endpoint corretto;
+- `AI_MODEL` corrisponda al nome del modello installato;
+- la configurazione di `AI_API_KEY` sia corretta per il provider utilizzato.
 
-### dotenv modul nem található
+Se il servizio AI non riesce a completare l'analisi, l'applicazione può comunque creare la segnalazione utilizzando i valori predefiniti previsti.
 
-Telepítés:
+## 14. Criteri di verifica dell'installazione
 
-```powershell
-python -m pip install python-dotenv
-```
+L'installazione può considerarsi completata quando:
 
-### Hiányzó környezeti változó
-
-Ellenőrizni kell:
-- létezik-e a `.env` fájl;
-- megfelelő-e a változó neve;
-- a konfiguráció betölti-e a környezeti változókat.
-
-### Adatbázis-hiba
-
-Ellenőrizni kell:
-- létezik-e a `data` könyvtár;
-- lefutott-e az adatbázis inicializálása;
-- megfelelő-e az adatbázis elérési útja.
-
-### AI API-hiba
-
-Ellenőrizni kell:
-- az API-kulcs érvényességét;
-- a kiválasztott modell nevét;
-- az internetkapcsolatot;
-- az API szolgáltatás elérhetőségét.
-
-## 14. Telepítési elfogadási feltételek
-
-A telepítés akkor tekinthető sikeresnek, ha:
-
-- a virtuális környezet létrehozható és aktiválható;
-- a függőségek telepíthetők;
-- a konfiguráció betölthető;
-- az adatbázis inicializálható;
-- a master administrator fiók létrehozható;
-- az alkalmazás elindul;
-- a felhasználó be tud jelentkezni;
-- a pytest tesztek lefutnak.
+- l'ambiente virtuale è stato creato e attivato;
+- le dipendenze sono state installate;
+- il file `.env` è configurato;
+- l'applicazione si avvia senza errori;
+- il database SQLite viene inizializzato automaticamente;
+- è possibile registrare un nuovo utente e accedere;
+- i test automatici vengono eseguiti;
+- i controlli Ruff e Black terminano senza errori.
 
 ---
 
-**Dokumentum vége**
+**Fine del documento**
