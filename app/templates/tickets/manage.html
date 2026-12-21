@@ -48,6 +48,7 @@
                 <th>Stato</th>
                 <th>Priorità</th>
                 <th>Creato da</th>
+                <th>Operatore assegnato</th>
                 <th>Data di creazione</th>
             </tr>
         </thead>
@@ -81,6 +82,7 @@
                     }}
                 </td>
                 <td>{{ ticket["creator_username"] }}</td>
+                <td>{{ ticket["assigned_operator_username"] or "Non assegnato" }}</td>
                 <td>{{ ticket["created_at"] }}</td>
             </tr>
             {% endfor %}
