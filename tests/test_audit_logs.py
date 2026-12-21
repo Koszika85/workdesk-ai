@@ -114,7 +114,6 @@ def test_failed_role_update_is_not_logged(app):
         assert audit_repository.get_all() == []
 
 
-
 def test_audit_log_view_is_available_to_administrators(client, app):
     """Verifica che un amministratore possa visualizzare il registro."""
 
