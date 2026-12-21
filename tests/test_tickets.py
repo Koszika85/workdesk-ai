@@ -1,1 +1,1 @@
-"""A jegykezelés tesztjeit tartalmazó modul."""
+"""Modulo contenente i test della gestione delle segnalazioni."""
