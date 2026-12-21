@@ -5,15 +5,66 @@
 {% block content %}
 <div class="container-fluid mt-4 px-3">
     <style>
-        .manage-tickets-table { width: 100%; table-layout: fixed; font-size: 0.875rem; }
-        .manage-tickets-table th, .manage-tickets-table td { overflow-wrap: anywhere; vertical-align: middle; }
-        .manage-tickets-table .filter-heading { display: flex; align-items: flex-end; min-height: 2.5rem; margin-bottom: 0.5rem; }
-        .manage-tickets-table .filter-control { display: block; width: 100%; min-width: 0; height: 31px; box-sizing: border-box; margin-top: 0 !important; padding: 0.25rem 1.5rem 0.25rem 0.4rem; font-size: 0.75rem; line-height: 1.2; }
-        .manage-tickets-table .date-filters { position: relative; top: -18px; display: flex; gap: 0.25rem; min-width: 0; }
-        .manage-tickets-table select.filter-control { padding-right: 1.35rem; text-overflow: ellipsis; }
-        .manage-tickets-table .date-filters > div { flex: 1 1 0; min-width: 0; }
-        .manage-tickets-table input[type="date"] { min-width: 0; font-size: 0.68rem; padding: 0.2rem; }
-        @media (max-width: 900px) { .manage-tickets-table { font-size: 0.78rem; } }
+        .manage-tickets-table {
+            width: 100%;
+            table-layout: fixed;
+            font-size: 0.875rem;
+        }
+
+        .manage-tickets-table th,
+        .manage-tickets-table td {
+            overflow-wrap: anywhere;
+            vertical-align: middle;
+        }
+
+        .manage-tickets-table .filter-heading {
+            display: flex;
+            align-items: flex-end;
+            min-height: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .manage-tickets-table .filter-control {
+            display: block;
+            width: 100%;
+            min-width: 0;
+            height: 31px;
+            box-sizing: border-box;
+            margin-top: 0 !important;
+            padding: 0.25rem 1.5rem 0.25rem 0.4rem;
+            font-size: 0.75rem;
+            line-height: 1.2;
+        }
+
+        .manage-tickets-table .date-filters {
+            position: relative;
+            top: -11px;
+            display: flex;
+            gap: 0.25rem;
+            min-width: 0;
+        }
+
+        .manage-tickets-table select.filter-control {
+            padding-right: 1.35rem;
+            text-overflow: ellipsis;
+        }
+
+        .manage-tickets-table .date-filters>div {
+            flex: 1 1 0;
+            min-width: 0;
+        }
+
+        .manage-tickets-table input[type="date"] {
+            min-width: 0;
+            font-size: 0.68rem;
+            padding: 0.2rem;
+        }
+
+        @media (max-width: 900px) {
+            .manage-tickets-table {
+                font-size: 0.78rem;
+            }
+        }
     </style>
     <h1>Gestione segnalazioni</h1>
 
@@ -39,43 +90,56 @@
                         <th scope="col">ID</th>
                         <th scope="col">
                             <div class="filter-heading">Titolo</div>
-                            <input type="text" class="form-control form-control-sm filter-control mt-2" name="search" value="{{ search }}" placeholder="Cerca titolo..." aria-label="Cerca per titolo">
+                            <input type="text" class="form-control form-control-sm filter-control mt-2" name="search"
+                                value="{{ search }}" placeholder="Cerca titolo..." aria-label="Cerca per titolo">
                         </th>
                         <th scope="col">
                             <div class="filter-heading">Stato</div>
-                            <select class="form-select form-select-sm filter-control mt-2" name="status" aria-label="Filtra per stato">
+                            <select class="form-select form-select-sm filter-control mt-2" name="status"
+                                aria-label="Filtra per stato">
                                 <option value="">Tutti</option>
-                                <option value="open" {% if selected_status == "open" %}selected{% endif %}>Aperta</option>
-                                <option value="in_progress" {% if selected_status == "in_progress" %}selected{% endif %}>In lavorazione</option>
-                                <option value="closed" {% if selected_status == "closed" %}selected{% endif %}>Chiusa</option>
+                                <option value="open" {% if selected_status=="open" %}selected{% endif %}>Aperta</option>
+                                <option value="in_progress" {% if selected_status=="in_progress" %}selected{% endif %}>
+                                    In lavorazione</option>
+                                <option value="closed" {% if selected_status=="closed" %}selected{% endif %}>Chiusa
+                                </option>
                             </select>
                         </th>
                         <th scope="col">
                             <div class="filter-heading">Priorità</div>
-                            <select class="form-select form-select-sm filter-control mt-2" name="priority" aria-label="Filtra per priorità">
+                            <select class="form-select form-select-sm filter-control mt-2" name="priority"
+                                aria-label="Filtra per priorità">
                                 <option value="">Tutte</option>
-                                <option value="low" {% if selected_priority == "low" %}selected{% endif %}>Bassa</option>
-                                <option value="medium" {% if selected_priority == "medium" %}selected{% endif %}>Media</option>
-                                <option value="normal" {% if selected_priority == "normal" %}selected{% endif %}>Normale</option>
-                                <option value="high" {% if selected_priority == "high" %}selected{% endif %}>Alta</option>
-                                <option value="urgent" {% if selected_priority == "urgent" %}selected{% endif %}>Urgente</option>
+                                <option value="low" {% if selected_priority=="low" %}selected{% endif %}>Bassa</option>
+                                <option value="medium" {% if selected_priority=="medium" %}selected{% endif %}>Media
+                                </option>
+                                <option value="normal" {% if selected_priority=="normal" %}selected{% endif %}>Normale
+                                </option>
+                                <option value="high" {% if selected_priority=="high" %}selected{% endif %}>Alta</option>
+                                <option value="urgent" {% if selected_priority=="urgent" %}selected{% endif %}>Urgente
+                                </option>
                             </select>
                         </th>
                         <th scope="col">
                             <div class="filter-heading">Creato da</div>
-                            <select class="form-select form-select-sm filter-control mt-2" name="creator_id" aria-label="Filtra per creatore">
+                            <select class="form-select form-select-sm filter-control mt-2" name="creator_id"
+                                aria-label="Filtra per creatore">
                                 <option value="">Tutti</option>
                                 {% for user in users %}
-                                <option value="{{ user['id'] }}" {% if selected_creator|string == user['id']|string %}selected{% endif %}>{{ user["username"] }}</option>
+                                <option value="{{ user['id'] }}" {% if selected_creator|string==user['id']|string
+                                    %}selected{% endif %}>{{ user["username"] }}</option>
                                 {% endfor %}
                             </select>
                         </th>
                         <th scope="col">
                             <div class="filter-heading">Operatore assegnato</div>
-                            <select class="form-select form-select-sm filter-control mt-2" name="operator_id" aria-label="Filtra per operatore assegnato">
+                            <select class="form-select form-select-sm filter-control mt-2" name="operator_id"
+                                aria-label="Filtra per operatore assegnato">
                                 <option value="">Tutti</option>
                                 {% for operator in operators %}
-                                <option value="{{ operator['id'] }}" {% if selected_operator|string == operator['id']|string %}selected{% endif %}>{{ operator["username"] }}</option>
+                                <option value="{{ operator['id'] }}" {% if
+                                    selected_operator|string==operator['id']|string %}selected{% endif %}>{{
+                                    operator["username"] }}</option>
                                 {% endfor %}
                             </select>
                         </th>
@@ -84,11 +148,14 @@
                             <div class="date-filters mt-2">
                                 <div class="flex-fill">
                                     <label for="date_from" class="form-label small mb-1">Da</label>
-                                    <input type="date" class="form-control form-control-sm filter-control" id="date_from" name="date_from" value="{{ date_from }}" aria-label="Data di creazione da">
+                                    <input type="date" class="form-control form-control-sm filter-control"
+                                        id="date_from" name="date_from" value="{{ date_from }}"
+                                        aria-label="Data di creazione da">
                                 </div>
                                 <div class="flex-fill">
                                     <label for="date_to" class="form-label small mb-1">A</label>
-                                    <input type="date" class="form-control form-control-sm filter-control" id="date_to" name="date_to" value="{{ date_to }}" aria-label="Data di creazione a">
+                                    <input type="date" class="form-control form-control-sm filter-control" id="date_to"
+                                        name="date_to" value="{{ date_to }}" aria-label="Data di creazione a">
                                 </div>
                             </div>
                         </th>
@@ -98,16 +165,20 @@
                     {% for ticket in tickets %}
                     <tr>
                         <td>{{ ticket["id"] }}</td>
-                        <td><a href="{{ url_for('tickets.ticket_detail', ticket_id=ticket['id']) }}">{{ ticket["title"] }}</a></td>
-                        <td>{{ {'open': 'Aperta', 'in_progress': 'In lavorazione', 'closed': 'Chiusa'}.get(ticket["status"], ticket["status"]) }}</td>
-                        <td>{{ {'low': 'Bassa', 'medium': 'Media', 'normal': 'Normale', 'high': 'Alta', 'urgent': 'Urgente'}.get(ticket["priority"], ticket["priority"]) }}</td>
+                        <td><a href="{{ url_for('tickets.ticket_detail', ticket_id=ticket['id']) }}">{{ ticket["title"]
+                                }}</a></td>
+                        <td>{{ {'open': 'Aperta', 'in_progress': 'In lavorazione', 'closed':
+                            'Chiusa'}.get(ticket["status"], ticket["status"]) }}</td>
+                        <td>{{ {'low': 'Bassa', 'medium': 'Media', 'normal': 'Normale', 'high': 'Alta', 'urgent':
+                            'Urgente'}.get(ticket["priority"], ticket["priority"]) }}</td>
                         <td>{{ ticket["creator_username"] }}</td>
                         <td>{{ ticket["assigned_operator_username"] or "Non assegnato" }}</td>
                         <td>{{ ticket["created_at"] }}</td>
                     </tr>
                     {% else %}
                     <tr>
-                        <td colspan="7" class="text-center text-muted py-4">Non sono state trovate segnalazioni corrispondenti ai criteri di ricerca.</td>
+                        <td colspan="7" class="text-center text-muted py-4">Non sono state trovate segnalazioni
+                            corrispondenti ai criteri di ricerca.</td>
                     </tr>
                     {% endfor %}
                 </tbody>
