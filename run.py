@@ -1,4 +1,4 @@
-"""A WorkDesk AI alkalmazás indítási pontja."""
+"""Punto di avvio dell'applicazione WorkDesk AI."""
 
 from app import create_app
 
