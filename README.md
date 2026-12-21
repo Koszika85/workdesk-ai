@@ -109,6 +109,10 @@ black --check .
 
 **Nota:** il progetto dispone attualmente di 26 test automatizzati superati. I test verificano i principali flussi applicativi, ma non coprono tutte le funzionalità. Le altre funzionalità sono state verificate anche manualmente.
 
+## Prossimo sviluppo
+
+La prossima attività di sviluppo prevista è l'integrazione completa della gestione dei reparti. La tabella `departments`, il modello `Department` e `DepartmentRepository` sono già presenti, ma la funzionalità non dispone ancora di un'interfaccia amministrativa né di un flusso completo per associare gli utenti e gestire i reparti. L'integrazione comprenderà la gestione dei reparti e l'utilizzo coerente di `department_id` nella gestione delle segnalazioni.
+
 ## Documentazione
 
 La documentazione del progetto e il registro delle attività di sviluppo sono disponibili nella cartella `docs/`.
