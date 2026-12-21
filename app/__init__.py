@@ -1,4 +1,4 @@
-"""A Flask alkalmazás létrehozását és inicializálását végző modul."""
+"""Modulo per la creazione e l'inizializzazione dell'applicazione Flask."""
 
 from dotenv import load_dotenv
 from flask import Flask
@@ -24,7 +24,7 @@ login_manager = LoginManager()
 
 @login_manager.user_loader
 def load_user(user_id):
-    """Azonosító alapján betölti a felhasználót az adatbázisból."""
+    """Carica dal database l'utente identificato dall'ID."""
 
     user_data = UserRepository().get_by_id(user_id)
 
@@ -43,7 +43,7 @@ def load_user(user_id):
 
 
 def create_app(config_class=Config):
-    """Létrehozza és konfigurálja a Flask alkalmazást."""
+    """Crea e configura l'applicazione Flask."""
 
     app = Flask(__name__)
     app.config.from_object(config_class)
