@@ -1,1 +1,1 @@
-"""Az AI-szolgáltatás tesztjeit tartalmazó modul."""
+"""Modulo contenente i test del servizio AI."""
