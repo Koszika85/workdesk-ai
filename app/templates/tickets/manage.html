@@ -7,35 +7,59 @@
     <h1>Gestione segnalazioni</h1>
 
     <form method="GET" class="row g-3 mb-4">
-        <div class="col-md-6">
+        <div class="col-md-4">
             <label for="search" class="form-label">Cerca per titolo</label>
             <input type="text" class="form-control" id="search" name="search" value="{{ search }}"
                 placeholder="Titolo della segnalazione...">
         </div>
 
-        <div class="col-md-3">
+        <div class="col-md-2">
             <label for="status" class="form-label">Stato</label>
             <select class="form-select" id="status" name="status">
                 <option value="">Tutti gli stati</option>
-                <option value="open" {% if selected_status=="open" %}selected{% endif %}>
-                    Aperta
-                </option>
-                <option value="in_progress" {% if selected_status=="in_progress" %}selected{% endif %}>
-                    In lavorazione
-                </option>
-                <option value="closed" {% if selected_status=="closed" %}selected{% endif %}>
-                    Chiusa
-                </option>
+                <option value="open" {% if selected_status=="open" %}selected{% endif %}>Aperta</option>
+                <option value="in_progress" {% if selected_status=="in_progress" %}selected{% endif %}>In lavorazione</option>
+                <option value="closed" {% if selected_status=="closed" %}selected{% endif %}>Chiusa</option>
             </select>
         </div>
 
-        <div class="col-md-3 d-flex align-items-end">
-            <button type="submit" class="btn btn-primary me-2">
-                Cerca
-            </button>
-            <a href="{{ url_for('tickets.manage_tickets') }}" class="btn btn-secondary">
-                Azzera filtri
-            </a>
+        <div class="col-md-3">
+            <label for="creator_id" class="form-label">Creato da</label>
+            <select class="form-select" id="creator_id" name="creator_id">
+                <option value="">Tutti i creatori</option>
+                {% for user in users %}
+                <option value="{{ user['id'] }}" {% if selected_creator|string == user['id']|string %}selected{% endif %}>
+                    {{ user["username"] }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <label for="operator_id" class="form-label">Operatore assegnato</label>
+            <select class="form-select" id="operator_id" name="operator_id">
+                <option value="">Tutti gli operatori</option>
+                {% for operator in operators %}
+                <option value="{{ operator['id'] }}" {% if selected_operator|string == operator['id']|string %}selected{% endif %}>
+                    {{ operator["username"] }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <label for="date_from" class="form-label">Data creazione da</label>
+            <input type="date" class="form-control" id="date_from" name="date_from" value="{{ date_from }}">
+        </div>
+
+        <div class="col-md-3">
+            <label for="date_to" class="form-label">Data creazione a</label>
+            <input type="date" class="form-control" id="date_to" name="date_to" value="{{ date_to }}">
+        </div>
+
+        <div class="col-md-6 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary me-2">Cerca</button>
+            <a href="{{ url_for('tickets.manage_tickets') }}" class="btn btn-secondary">Azzera filtri</a>
         </div>
     </form>
 
