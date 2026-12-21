@@ -1,7 +1,7 @@
 """A regisztrációs és bejelentkezési útvonalakat tartalmazó modul."""
 
-from flask import render_template, request, redirect, url_for, flash
-from flask_login import login_user, logout_user, login_required
+from flask import flash, redirect, render_template, request, url_for
+from flask_login import login_required, login_user, logout_user
 
 from app.auth import auth_bp
 from app.services.auth_service import AuthService
@@ -24,7 +24,7 @@ def register():
             flash("A két jelszó nem egyezik.", "danger")
 
         else:
-            user_id, error = AuthService().register(
+            _, error = AuthService().register(
                 username,
                 email,
                 password,

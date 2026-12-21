@@ -1,9 +1,9 @@
 """A WorkDesk AI mesterséges intelligencia szolgáltatása."""
 
 import json
+
 from flask import current_app
 from openai import OpenAI
-
 
 SYSTEM_PROMPT = """
 You are an AI assistant responsible for analyzing company support tickets.

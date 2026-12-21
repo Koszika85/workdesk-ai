@@ -10,3 +10,5 @@ htmlcov/
 
 data/*.db
 backups/
+data/workdesk_before_ai_reason.bak
+data/workdesk_before_category.bak

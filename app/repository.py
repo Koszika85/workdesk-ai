@@ -41,29 +41,25 @@ class UserRepository:
 
         db = get_db()
 
-        return db.execute(
-            """
+        return db.execute("""
             SELECT id, username, email, role, department_id,
                    is_active, created_at
             FROM users
             ORDER BY id
-            """
-        ).fetchall()
+            """).fetchall()
 
     def get_operators(self):
         """Lekéri az aktív operátorokat."""
 
         db = get_db()
 
-        return db.execute(
-            """
+        return db.execute("""
             SELECT id, username, department_id
             FROM users
             WHERE role = 'operator'
             AND is_active = 1
             ORDER BY id
-            """
-        ).fetchall()
+            """).fetchall()
 
     def update_role(self, user_id, role):
         """Módosítja egy felhasználó szerepkörét."""
@@ -230,8 +226,7 @@ class TicketRepository:
 
         db = get_db()
 
-        return db.execute(
-            """
+        return db.execute("""
             SELECT
                 COUNT(*) AS total,
                 SUM(CASE WHEN status = 'open' THEN 1 ELSE 0 END) AS open,
@@ -240,8 +235,7 @@ class TicketRepository:
                 SUM(CASE WHEN priority = 'urgent' THEN 1 ELSE 0 END) AS urgent,
                 SUM(CASE WHEN priority = 'high' THEN 1 ELSE 0 END) AS high
             FROM tickets
-            """
-        ).fetchone()
+            """).fetchone()
 
     def count_active_by_operator(self, operator_id):
         """Megszámolja az operátor aktív bejelentéseit."""
@@ -390,9 +384,7 @@ class AuditLogRepository:
 
         db = get_db()
 
-        return db.execute(
-            """
+        return db.execute("""
             SELECT * FROM audit_logs
             ORDER BY created_at DESC
-            """
-        ).fetchall()
+            """).fetchall()

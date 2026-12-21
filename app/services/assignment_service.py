@@ -1,9 +1,9 @@
 """A bejelentések automatikus kiosztását kezelő modul."""
 
 from app.repository import (
-    UserRepository,
-    TicketRepository,
     TicketEventRepository,
+    TicketRepository,
+    UserRepository,
 )
 
 

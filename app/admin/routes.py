@@ -1,7 +1,8 @@
 """Az adminisztrációs útvonalakat tartalmazó modul."""
 
-from flask import abort, flash, redirect, render_template, request, url_for
+from flask import flash, redirect, render_template, request, url_for
 from flask_login import current_user
+
 from app.admin import admin_bp
 from app.decorators import role_required
 from app.repository import UserRepository

@@ -1,11 +1,11 @@
 """A jegykezelés Flask útvonalait tartalmazó modul."""
 
-from flask import render_template, request, redirect, url_for, flash, abort
-from flask_login import login_required, current_user
+from flask import abort, flash, redirect, render_template, request, url_for
+from flask_login import current_user, login_required
 
-from app.tickets import tickets_bp
-from app.services.ticket_service import TicketService
 from app.decorators import role_required
+from app.services.ticket_service import TicketService
+from app.tickets import tickets_bp
 
 
 @tickets_bp.route("/create", methods=["GET", "POST"])
@@ -18,7 +18,7 @@ def create_ticket():
         description = request.form.get("description", "")
 
         try:
-            ticket_id = TicketService().create_ticket(
+            TicketService().create_ticket(
                 title=title,
                 description=description,
                 user_id=current_user.id,

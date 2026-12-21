@@ -1,8 +1,14 @@
 """A jegyek üzleti logikáját kezelő modul."""
 
-from app.repository import TicketRepository, TicketEventRepository
-from app.services.assignment_service import AssignmentService
+import logging
+
+from openai import OpenAIError
+
+from app.repository import TicketEventRepository, TicketRepository
 from app.services.ai_service import AIService
+from app.services.assignment_service import AssignmentService
+
+logger = logging.getLogger(__name__)
 
 
 class TicketService:
@@ -38,8 +44,8 @@ class TicketService:
             priority = ai_result["priority"]
             ai_reason = ai_result["reason"]
 
-        except Exception:
-            pass
+        except (OpenAIError, ValueError):
+            logger.exception("Az AI-alapú jegyelemzés sikertelen.")
 
         ticket_id = self.ticket_repository.create(
             title=title.strip(),

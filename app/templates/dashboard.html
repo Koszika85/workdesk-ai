@@ -28,7 +28,11 @@
             </p>
         </div>
     </div>
+
     {% if stats %}
+    <a href="{{ url_for('main.dashboard_report') }}" class="btn btn-primary mt-3">
+        Vezetői jelentés letöltése
+    </a>
     <div class="row mt-4 g-3">
 
         <div class="col-md-4">

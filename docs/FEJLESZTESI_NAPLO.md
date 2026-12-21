@@ -95,50 +95,92 @@ Jelszavakat nem rögzítünk a verziókezelt dokumentációban.
 
 ---
 
-## Jelenlegi állapot – 2026-12-20 végén
+## 2026-12-21 – MVP stabilizálás, jelentéskészítés és minőségellenőrzés
 
-### Kész
-- [x] Flask Application Factory és Blueprint-alapok.
-- [x] Regisztráció, bejelentkezés, kijelentkezés és szerepkörkezelés.
+### Elkészült és ellenőrzött
+
+- AI-alapú ticketelemzés Ollama-integrációval.
+- Automatikus operátorkiosztás.
+- Ticketek eseménynaplózása és státuszkövetése.
+- Vezetői Dashboard-statisztikák.
+- Vezetői Markdown-jelentés letöltése a `/dashboard/report` útvonalon.
+- A jelentésletöltés jogosultságkorlátozása: operator, administrator és master_administrator.
+- A ticketbeküldő gomb ismételt megnyomásának kliensoldali megakadályozása.
+- README frissítése a GitHub main ágán.
+- A `.gitignore` kiegészítése két helyi adatbázismentés kizárásával.
+
+### Automatizált tesztek
+
+A `python -m pytest -v` futtatás eredménye:
+
+- 5 teszt sikeres.
+- Regisztráció és member szerepkör ellenőrzése.
+- Jelszóhash ellenőrzése.
+- Sikeres bejelentkezés.
+- Hibás jelszóval történő bejelentkezés elutasítása.
+- Bejelentkezés nélküli Dashboard-hozzáférés átirányítása.
+- Member adminisztrációs hozzáférésének tiltása (403).
+
+A tesztek külön, ideiglenes SQLite-adatbázist használnak. A fejlesztői adatbázis nem módosul.
+
+### Kódminőség-ellenőrzés
+
+- `ruff check .` – sikeres, minden ellenőrzés megfelelt.
+- `black --check .` – sikeres, 28 fájl változatlan formázású.
+- `python -m pytest -v` – 5 teszt sikeres.
+
+### Git és mentések
+
+- A két helyi `.bak` adatbázismentés kizárva a Gitből.
+- A fejlesztői mentések helyben maradnak.
+- A commit és push még nem történt meg.
+
+---
+
+## Jelenlegi állapot – 2026-12-21
+
+### Kész és ellenőrzött
+
+- [x] Flask Application Factory és Blueprint-struktúra.
+- [x] Regisztráció, bejelentkezés és kijelentkezés.
+- [x] Szerepkörök és jogosultságkezelés.
 - [x] Ticket létrehozása, listázása és részletezése.
-- [x] Automatikus operátorkiosztás és `created`/`assigned` esemény.
-- [x] Státuszváltás és `status_changed` esemény.
-- [x] Lezárás és újranyitás `closed_at` mező kezeléssel.
-- [x] Forráskód és dokumentáció feltöltése GitHubra.
+- [x] AI-alapú ticketelemzés.
+- [x] Automatikus operátorkiosztás.
+- [x] Ticketesemények és státuszkezelés.
+- [x] Operátori kezelőfelület.
+- [x] Vezetői Dashboard.
+- [x] Markdown-jelentés letöltése jogosultságvédelemmel.
+- [x] Beküldőgomb kliensoldali ismétlésvédelme.
+- [x] Legalább 5 sikeres pytest-teszt.
+- [x] Ruff ellenőrzés.
+- [x] Black formázásellenőrzés.
+- [x] README frissítése.
 
-### Még nincs kész vagy nincs igazolva
-- [ ] Member közvetlen POST-kéréses jogosultságtiltásának automatizált tesztje (várt eredmény: 403).
-- [ ] Operátor sikeres státuszmódosításának automatizált tesztje.
-- [ ] Ticket-adatelkülönítés és részleg szerinti hozzáférés teljes ellenőrzése.
-- [ ] CSRF-védelem ellenőrzése.
-- [ ] Státuszválasztó aktuális státuszhoz igazítása.
-- [ ] Nem létező ticket státuszmódosításának szabályos hibakezelése.
-- [ ] Tranzakciós atomosság javítása a ticketmódosítás és eseménynaplózás között.
-- [ ] AIService és Ollama-integráció; kategória- és prioritásjavaslat.
-- [ ] Keresés és szűrés.
-- [ ] Vezetői áttekintő és adat-alapú Markdown-jelentés.
-- [ ] Legalább 5 valódi pytest teszt.
-- [ ] Ruff és Black ellenőrzés.
-- [ ] README és CI ellenőrzése.
-- [ ] Ideiglenes `/admin-test` útvonal eltávolítása.
+### Még ellenőrizendő
 
-**Fontos fájlállapot:** az `app/services/ai_service.py` üres. A tesztmappában a `conftest.py` és a `test_*.py` fájlok üresek, ezért a pytest 0 tesztet gyűjtött össze. Ezt a dokumentáció nem jelöli késznek.
+- [ ] A teljes alkalmazás végső manuális bemutatótesztje.
+- [ ] A fontos jogosultsági és adat-hozzáférési esetek további ellenőrzése.
+- [ ] A dokumentáció és az állapotátadó dokumentum összehangolása.
+- [ ] Git diff végső átvizsgálása.
+- [ ] Commit és push a GitHub main ágára.
 
-## Következő munkamenet – javasolt induló feladat
+## Következő munkamenet
 
-Elsőként a státuszkezelés két kis javítását végezzük el:
-1. a státuszválasztóban az aktuális ticket-státusz legyen előre kiválasztva;
-2. a nem létező ticket kezelése legyen szabályos.
-
-Ezután készítsünk célzott pytest jogosultsági teszteket. A módosítás előtt mindig olvassuk el az érintett meglévő fájl teljes releváns részét.
+1. A dokumentáció véglegesítése.
+2. Az állapotátadó dokumentum frissítése.
+3. Végső projektellenőrzés.
+4. Git commit.
+5. GitHub push.
+6. A GitHub repository végső ellenőrzése.
 
 ## Állandó fejlesztési szabályok
 
 - Magyar magyarázat, rövid célmagyarázat a kód előtt.
-- Egyszerre egy kicsi, ellenőrizhető lépés; minden lépés után várjuk meg a felhasználó „kész” jelzését.
+- Egyszerre egy kicsi, ellenőrizhető lépés.
 - Módosítás előtt ellenőrizzük a meglévő kódot.
 - Minden Python modulhoz, osztályhoz, függvényhez és metódushoz rövid magyar docstring szükséges.
 - A változó- és függvénynevek angolul maradjanak.
 - Ne vezessünk be fölösleges absztrakciókat.
 - A határidő miatt az MVP-hez szükséges megoldásokat részesítsük előnyben.
-- Minden munkamenet végén frissítsük ezt a naplót a tényleges eredményekkel.
+- Minden munkamenet végén frissítsük a naplót a tényleges eredményekkel.

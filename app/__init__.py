@@ -4,19 +4,18 @@ from dotenv import load_dotenv
 from flask import Flask
 from flask_login import LoginManager
 
-from app.config import Config
 from app import database
-from app.auth import auth_bp
-from app.main import main_bp
-from app.tickets import tickets_bp
 from app.admin import admin_bp
+from app.admin import routes as admin_routes  # noqa: F401
+from app.auth import auth_bp
+from app.auth import routes as auth_routes  # noqa: F401
+from app.config import Config
+from app.main import main_bp
+from app.main import routes as main_routes  # noqa: F401
 from app.models import User
 from app.repository import UserRepository
-from app.auth import routes as auth_routes
-from app.main import routes as main_routes
-from app.admin import routes as admin_routes
-from app.tickets import routes as tickets_routes
-
+from app.tickets import routes as tickets_routes  # noqa: F401
+from app.tickets import tickets_bp
 
 load_dotenv()
 

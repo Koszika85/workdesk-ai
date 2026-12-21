@@ -1,52 +1,76 @@
 # WorkDesk AI – állapotátadás
 
-**Dátum:** 2026-12-20  
-**Helyi projekt:** `C:\\src\\Progetti_python\\workdesk-ai`  
+**Dátum:** 2026-12-21  
+**Helyi projekt:** `C:\src\Progetti_python\workdesk-ai`  
 **GitHub:** [Koszika85/workdesk-ai](https://github.com/Koszika85/workdesk-ai)  
 **Branch:** `main`  
 **Fejlesztési napló:** `docs/FEJLESZTESI_NAPLO.md`
 
-Ez a dokumentum a 2026-12-20-i munkamenet végén ellenőrzött állapotot rögzíti. Csak a ténylegesen ellenőrzött funkciókat jelöli késznek.
+Ez a dokumentum a 2026-12-21-i munkamenet során ellenőrzött állapotot rögzíti. Csak a ténylegesen megvalósított vagy ellenőrzött funkciókat jelöli késznek.
 
 ## 1. Projekt célja és architektúra
 
-A WorkDesk AI belső vállalati bejelentés-/ticketkezelő MVP. Tervezett fő funkciói: felhasználókezelés és szerepkörök, ticketkezelés, AI-alapú kategória- és prioritásjavaslat, automatikus kiosztás, állapot- és eseménykövetés, keresés/szűrés, vezetői áttekintő és adat-alapú Markdown-jelentés.
+A WorkDesk AI egy belső vállalati ticketkezelő MVP AI-támogatással.
 
-A projekt Python 3.12, Flask és SQLite alapú. A kialakított szerkezet Application Factory-t, Blueprint-eket, Repository és Service rétegeket használ.
+Fő funkciók:
+- Felhasználókezelés és szerepkörök.
+- Ticketkezelés.
+- AI-alapú kategória- és prioritásjavaslat.
+- Automatikus operátorkiosztás.
+- Állapot- és eseménykövetés.
+- Vezetői Dashboard.
+- Adat-alapú Markdown-jelentés.
 
-## 2. Elkészült és manuálisan ellenőrzött funkciók
+Technológia: Python 3.12, Flask, SQLite, Ollama.
+
+Architektúra: Application Factory, Blueprint-ek, Repository és Service rétegek.
+
+## 2. Elkészült funkciók
 
 ### Autentikáció és felhasználókezelés
 - Regisztráció, bejelentkezés és kijelentkezés.
 - Flask-Login integráció és Werkzeug jelszóhash.
 - Szerepkörök: `member`, `operator`, `administrator`, `master_administrator`.
-- Az új regisztrált felhasználó alapértelmezett szerepköre `member`; regisztrációkor nem választhat magasabb jogosultságot.
-- Admin felhasználólista, jelszóhash-ek megjelenítése nélkül.
-- Admin szerepkörmódosítási jogosultságai korlátozottak; master administrator magasabb szerepkört is adhat. Saját szerepkör módosítása tiltott.
+- Új regisztrált felhasználó alapértelmezett szerepköre `member`.
+- Admin felhasználólista jelszóhash-ek megjelenítése nélkül.
+- Korlátozott szerepkörmódosítás.
+- Saját szerepkör módosítása tiltott.
 
 ### Ticketkezelés
 - Ticket létrehozása cím és részletes leírás mezővel.
 - Ticketlista és részletező oldal.
-- A member saját bejelentéseit látja; a Service-ellenőrzés idegen ticketet nem ad vissza membernek.
+- Member csak a saját ticketjeit látja.
 - Operátori kezelőfelület: `/tickets/manage`.
-- Ticket létrehozásakor `created` esemény kerül a `ticket_events` táblába.
+- Ticket létrehozásakor `created` esemény rögzül.
+
+### AI-integráció
+- Ollama OpenAI-kompatibilis API használata.
+- AI-alapú ticketfeldolgozás és kategória-/prioritásjavaslat.
+- AI-hiba esetén a hibakezelés naplózza a problémát; az AI-elemzés hibája nem akadályozza meg automatikusan a ticket létrehozását.
 
 ### Automatikus operátorkiosztás
-- A rendszer aktív operátorok közül választ.
-- Elsődleges szempont a legkevesebb aktív ticket; döntetlennél a korábbi/ régebbi kiosztási idő.
+- Aktív operátorok közötti automatikus választás.
+- Elsődleges szempont a legkevesebb aktív ticket.
+- Döntetlennél a korábbi kiosztási idő alapján történik a választás.
 - A kiválasztott operátor a ticket `assigned_to` mezőjébe kerül.
 - A kiosztás `assigned` eseményt rögzít.
-- Adatbázis-lekérdezéssel ellenőriztük, hogy a 2-es tesztticket a `tesztuser` operátorhoz került, és a `created` valamint `assigned` esemény is megjelent.
 
 ### Státuszkezelés
 - Engedélyezett státuszok: `open`, `in_progress`, `closed`.
 - Operátor, administrator és master administrator módosíthat státuszt.
 - A státuszváltozás `status_changed` eseményt rögzít.
 - Lezáráskor a `closed_at` kitöltődik, újranyitáskor `NULL` lesz.
-- Böngészőben ellenőriztük az `in_progress`, `closed`, majd `open` állapotváltást.
-- Member felületen a státuszválasztó és mentés gomb nem jelenik meg.
 
-**Jogosultsági tesztelési korlát:** a member közvetlen POST-kéréses tiltását még nem igazoltuk tényleges HTTP-kéréssel vagy automatizált teszttel. A route dekorátora szerepkör alapján védi az útvonalat, de a 403-as viselkedést tesztelni kell. A CSRF-védelmet külön ellenőrizni kell.
+### Vezetői Dashboard és jelentés
+- Vezetői statisztikák megjelenítése.
+- Markdown-jelentés letöltése a `/dashboard/report` útvonalon.
+- A jelentésletöltés csak operator, administrator és master_administrator szerepkörrel érhető el.
+- A member számára a jelentésletöltő gomb nem jelenik meg.
+
+### Beküldőgomb ismétlésvédelme
+- A beküldés után a gomb letiltódik.
+- Feldolgozási visszajelzés és spinner jelenik meg.
+- Ez kliensoldali védelem; szerveroldali idempotencia-védelem nem készült az MVP-ben.
 
 ## 3. Fejlesztői tesztadatok
 
@@ -61,67 +85,65 @@ A helyi adatbázisban ellenőrzött fiókok:
 
 Jelszavakat és titkokat nem dokumentálunk.
 
-A tesztadatbázisban két korábban ellenőrzött ticket szerepel. A 2-es ticket a kiosztási és státuszváltási tesztek során `in_progress`, majd `closed`, végül újra `open` állapotba került; az események rögzültek.
+A pytest külön ideiglenes adatbázist használ, így a fejlesztői adatbázist nem módosítja.
 
-## 4. Ellenőrzések és tényleges eredmények
+## 4. Automatizált ellenőrzések
 
 | Ellenőrzés | Eredmény |
 |---|---|
-| `python -m compileall app run.py` | Sikeres, hibaüzenet nélkül |
-| Ticket létrehozása böngészőből | Sikeres |
-| Ticketlista és részletek | Sikeres |
-| Automatikus kiosztás | Adatbázis-lekérdezéssel ellenőrizve |
-| `created` és `assigned` esemény | Adatbázis-lekérdezéssel ellenőrizve |
-| Státuszváltás és `status_changed` esemény | Böngészőben ellenőrizve |
-| `closed_at` kitöltése és nullázása | Adatbázis-lekérdezéssel ellenőrizve |
-| Member státuszvezérlőinek elrejtése | Böngészőben ellenőrizve |
-| `python -m pytest -v` | 0 teszt gyűlt össze; `no tests ran` |
-| Ruff és Black | Nincs teljes körűen ellenőrizve |
-| GitHub Actions CI | Nincs igazolva |
+| `ruff check .` | Sikeres |
+| `black --check .` | Sikeres, 28 fájl változatlan |
+| `python -m pytest -v` | 5 teszt sikeres |
 
-**Fontos:** a tesztfájlok jelenleg üresek, ezért a pytest futása nem jelent sikeres tesztcsomagot. Az `app/services/ai_service.py` szintén üres; az AI-funkció még nincs megvalósítva.
+### Tesztek tartalma
+- Regisztráció és alapértelmezett member szerepkör.
+- Jelszóhash ellenőrzése.
+- Sikeres bejelentkezés.
+- Hibás jelszó elutasítása.
+- Bejelentkezés nélküli Dashboard-hozzáférés tiltása.
+- Member adminisztrációs hozzáférésének tiltása (403).
 
-## 5. Ismert hiányosságok
+A tesztcsomag jelenlegi eredménye 5 sikeres teszt. Ez nem jelenti az összes funkció teljes automatizált lefedettségét.
 
-1. A részleg szerinti hozzáférés-ellenőrzés és operátori ticket-szűrés még hiányzik.
-2. A kiosztás ticketfrissítése és az `assigned` esemény beszúrása külön commitban történik.
-3. A státuszfrissítés és az esemény beszúrása külön repository commitokkal történik.
-4. A státuszok közötti átmenetek nincsenek külön szabályozva.
-5. A státuszválasztó alapértelmezett opcióját az aktuális státuszhoz kell igazítani.
-6. A nem létező ticket státuszmódosítási útvonalának hibakezelése ellenőrzendő.
-7. A CSRF-védelmet ellenőrizni kell.
-8. Az ideiglenes `/admin-test` útvonal eltávolítandó.
-9. Az AIService és az AI-kategorizálás/prioritásjavaslat még nincs megvalósítva.
-10. A keresés és szűrés, vezetői áttekintő és adat-alapú Markdown-jelentés még hátravan.
-11. A pytest tesztek, Ruff, Black és CI még hátravan.
+## 5. Ismert korlátok és további ellenőrzések
 
-## 6. Következő fejlesztési sorrend
+1. A teljes alkalmazás végső manuális bemutatótesztje még szükséges.
+2. A jogosultsági és adat-hozzáférési esetek további célzott ellenőrzése hasznos lehet.
+3. A részleg szerinti hozzáférés teljes körű ellenőrzése még nem igazolt.
+4. A CSRF-védelem külön ellenőrzése még szükséges.
+5. A beküldőgomb ismétlésvédelme csak kliensoldali.
+6. GitHub Actions CI működése nincs igazolva.
 
-1. A státuszválasztóban az aktuális státusz legyen előre kiválasztva.
-2. Javítsuk és teszteljük a nem létező ticket hibakezelését.
-3. Készítsünk automatizált jogosultsági tesztet: member tiltott státuszmódosítása (403), operator engedélyezett módosítása.
-4. Ellenőrizzük a ticket-adatelkülönítést és a részleg szerinti jogosultságokat; csak az MVP-hez szükséges mértékben.
-5. Valósítsuk meg az AIService-t Ollama OpenAI-kompatibilis API-val, kategória- és prioritásjavaslattal.
-6. Készítsük el a keresést/szűrést, vezetői áttekintőt és adat-alapú Markdown-jelentést.
-7. Készítsünk legalább 5 valódi pytest tesztet, majd futtassuk a pytest, Ruff és Black ellenőrzéseket.
-8. Frissítsük a README-t, ellenőrizzük a CI-t és készítsük elő a bemutatót.
+Ezeket a korlátokat az MVP határidejének figyelembevételével kell kezelni; új, nagy funkciók bevezetése helyett a stabilitás és a bemutathatóság az elsődleges.
 
-## 7. Git és biztonsági mentés állapota
+## 6. Git és biztonsági mentések
 
-- A helyi forráskód és a dokumentáció commitolva, majd sikeresen feltöltve a GitHub `main` ágára.
-- A 2026-12-20-i push eredménye: `df5f548..7a2225b main -> main`.
-- A push előtt a helyi munkakönyvtár tiszta volt.
-- A helyi SQLite adatbázis: `data/workdesk.db`.
-- Helyi SQLite biztonsági másolat: `backups/workdesk_backup.db`; a backup elkészült és ellenőrizve lett.
-- Az adatbázis és a backup nem kerül GitHubra; a `.gitignore` kizárja a `data/*.db` fájlokat és a `backups/` mappát.
-- A `.env`, `.venv/`, `.vscode/`, cache és Python bytecode fájlok szintén ki vannak zárva.
+- A GitHub `main` ágán korábban már volt sikeres feltöltés.
+- A jelenlegi, 2026-12-21-i módosítások még nincsenek commitolva és pusholva.
+- A `.gitignore` kizárja a fejlesztői adatbázist és a helyi backupokat.
+- A két helyi mentés:
+  - `data/workdesk_before_ai_reason.bak`
+  - `data/workdesk_before_category.bak`
+- A két `.bak` fájl helyben marad, de nem kerül verziókezelésbe.
+- A `.env`, `.venv/`, cache és Python bytecode fájlok szintén ki vannak zárva.
 
-A GitHubra történő feltöltés nem jelenti az SQLite adatbázis feltöltését: az adatbázis külön, helyi biztonsági mentésként marad meg.
+A fejlesztői SQLite-adatbázis: `data/workdesk.db`. Nem kerül GitHubra.
 
-## 8. Munkamódszer a folytatáshoz
+## 7. Következő lépések
+
+1. A dokumentáció véglegesítése.
+2. A dokumentáció és a tényleges projektállapot összevetése.
+3. Végső Git diff ellenőrzés.
+4. Commit készítése.
+5. Push a GitHub `main` ágára.
+6. A GitHub repository végső ellenőrzése.
+7. A projekt bemutatásának előkészítése.
+
+## 8. Munkamódszer
 
 - Magyar magyarázat, rövid célmagyarázat a kód előtt.
-- Egyszerre egy kicsi, ellenőrizhető lépés; minden lépés után várjuk meg a felhasználó visszajelzését.
+- Egyszerre egy kicsi, ellenőrizhető lépés.
 - Módosítás előtt ellenőrizzük a meglévő kódot.
 - Minden Python modulhoz, osztályhoz, függvényhez és metódushoz rövid magyar docstring szükséges.
+- A változó- és függvénynevek angolul maradjanak.
 - Kerüljük a fölösleges absztrakciót és a határidőn túli túltervezést.
