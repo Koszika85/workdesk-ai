@@ -1,1 +1,1 @@
-"""A repository réteg tesztjeit tartalmazó modul."""
+"""Modulo contenente i test del livello repository."""
