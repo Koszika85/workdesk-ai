@@ -1,301 +1,202 @@
-# WorkDesk AI – Adatbázisterv
+# WorkDesk AI – Progettazione del database
 
-**Verzió:** 1.1  
-**Állapot:** Javított tervezési dokumentum  
-**Projekt:** WorkDesk AI  
-**Adatbázis:** SQLite
+**Versione:** 2.0  
+**Stato:** Descrizione dello schema SQLite attualmente presente nel progetto  
+**Progetto:** WorkDesk AI
 
-## 1. A dokumentum célja
+## 1. Scopo del documento
 
-A dokumentum meghatározza a WorkDesk AI alkalmazás adatbázisának szerkezetét, tábláit, mezőit és kapcsolatait.
+Questo documento descrive la struttura effettiva del database SQLite utilizzato da WorkDesk AI, incluse le tabelle, i campi e le relazioni definite in `app/schema.sql`.
 
-Az adatbázis feladata:
-- felhasználói adatok tárolása;
-- részlegek kezelése;
-- ticketek tárolása és követése;
-- ticketekhez kapcsolódó események naplózása;
-- adminisztratív műveletek naplózása.
+Il database memorizza:
+- account e ruoli degli utenti;
+- reparti aziendali;
+- segnalazioni;
+- eventi associati alle segnalazioni;
+- registrazioni delle operazioni amministrative.
 
-Az adatbázis relációs szerkezetű, a táblák közötti kapcsolatokat idegen kulcsok biztosítják.
+## 2. Tecnologia e posizione
 
-## 2. Adatbázis-technológia
+Il progetto utilizza SQLite. Il percorso predefinito è:
 
-A projekt SQLite adatbázist használ.
+```text
+data/workdesk.db
+```
 
-Az adatbázis tervezett fájlneve:
+Il percorso può essere modificato tramite la variabile d'ambiente `DATABASE_PATH`.
 
-`workdesk.db`
+Lo schema viene inizializzato dall'applicazione durante la creazione dell'istanza Flask. Il file di definizione è `app/schema.sql`.
 
-Elérési út:
+Le query applicative devono utilizzare parametri SQL, evitando di concatenare direttamente i valori forniti dagli utenti.
 
-`data/workdesk.db`
+## 3. Tabelle
 
-A fejlesztés során minden adatbázis-műveletet paraméterezett SQL-lekérdezésekkel kell végrehajtani.
+Lo schema attuale definisce cinque tabelle:
 
-Az idegen kulcsok ellenőrzését minden adatbázis-kapcsolatnál engedélyezni kell a `PRAGMA foreign_keys = ON` beállítással.
+1. `departments`
+2. `users`
+3. `tickets`
+4. `ticket_events`
+5. `audit_logs`
 
-## 3. Adatbázistáblák
+## 4. Tabella `departments`
 
-Az adatbázis öt fő táblából áll:
+Contiene i reparti aziendali.
 
-1. `users` – felhasználók.
-2. `departments` – szervezeti részlegek.
-3. `tickets` – bejelentések és feladatok.
-4. `ticket_events` – ticketekhez kapcsolódó események.
-5. `audit_logs` – adminisztratív műveletek naplózása.
-
-## 4. Users tábla
-
-A `users` tábla tárolja az alkalmazás felhasználóit.
-
-| Mező | Típus | Leírás |
+| Campo | Tipo | Descrizione |
 |---|---|---|
-| id | INTEGER PRIMARY KEY | Egyedi azonosító |
-| name | TEXT NOT NULL | Felhasználó neve |
-| email | TEXT NOT NULL UNIQUE | E-mail-cím |
-| password_hash | TEXT NOT NULL | Hash-elt jelszó |
-| role | TEXT NOT NULL | Felhasználói szerepkör |
-| department_id | INTEGER | Részleg azonosítója |
-| created_at | TEXT NOT NULL | Létrehozás időpontja |
-| is_active | INTEGER NOT NULL DEFAULT 1 | Aktív állapot |
+| `id` | INTEGER PRIMARY KEY AUTOINCREMENT | Identificativo univoco |
+| `name` | TEXT NOT NULL UNIQUE | Nome del reparto |
+| `description` | TEXT | Descrizione facoltativa |
 
-### Szerepkörök
+## 5. Tabella `users`
 
-A `role` mező megengedett értékei:
+Contiene gli account degli utenti.
+
+| Campo | Tipo | Descrizione |
+|---|---|---|
+| `id` | INTEGER PRIMARY KEY AUTOINCREMENT | Identificativo univoco |
+| `username` | TEXT NOT NULL UNIQUE | Nome utente |
+| `email` | TEXT NOT NULL UNIQUE | Indirizzo e-mail |
+| `password_hash` | TEXT NOT NULL | Hash della password |
+| `role` | TEXT NOT NULL | Ruolo dell'utente |
+| `department_id` | INTEGER | Reparto associato, se presente |
+| `is_active` | INTEGER NOT NULL DEFAULT 1 | Indicatore di account attivo |
+| `created_at` | TIMESTAMP DEFAULT CURRENT_TIMESTAMP | Data di creazione |
+
+I ruoli ammessi dallo schema sono:
 
 - `member`
 - `operator`
 - `administrator`
 - `master_administrator`
 
-Minden új regisztrált felhasználó automatikusan `member` szerepkört kap.
+Il ruolo predefinito è `member`. La registrazione pubblica assegna questo ruolo automaticamente.
 
-A felhasználó nem választhat saját magának magasabb jogosultságot.
+La colonna `department_id` fa riferimento a `departments.id`.
 
-A `department_id` mező a `departments.id` mezőre hivatkozik.
+## 6. Tabella `tickets`
 
-## 5. Departments tábla
+Contiene le segnalazioni create dagli utenti.
 
-A `departments` tábla a szervezeti részlegeket tárolja.
-
-| Mező | Típus | Leírás |
+| Campo | Tipo | Descrizione |
 |---|---|---|
-| id | INTEGER PRIMARY KEY | Egyedi azonosító |
-| name | TEXT NOT NULL UNIQUE | Részleg neve |
-| description | TEXT | Részleg leírása |
-| created_at | TEXT NOT NULL | Létrehozás időpontja |
+| `id` | INTEGER PRIMARY KEY AUTOINCREMENT | Identificativo univoco |
+| `title` | TEXT NOT NULL | Titolo della segnalazione |
+| `description` | TEXT NOT NULL | Descrizione dettagliata |
+| `status` | TEXT NOT NULL DEFAULT 'open' | Stato della segnalazione |
+| `priority` | TEXT NOT NULL DEFAULT 'normal' | Priorità |
+| `category` | TEXT | Categoria suggerita |
+| `ai_reason` | TEXT | Motivazione sintetica generata dall'AI |
+| `created_by` | INTEGER NOT NULL | Utente che ha creato la segnalazione |
+| `assigned_to` | INTEGER | Operatore assegnato, se presente |
+| `department_id` | INTEGER | Reparto associato, se presente |
+| `created_at` | TIMESTAMP DEFAULT CURRENT_TIMESTAMP | Data di creazione |
+| `target_at` | TIMESTAMP | Data/ora obiettivo |
+| `closed_at` | TIMESTAMP | Data/ora di chiusura |
 
-Egy részleghez több felhasználó és több ticket tartozhat.
+Relazioni definite:
 
-## 6. Tickets tábla
-
-A `tickets` tábla tárolja a felhasználók bejelentéseit és a hozzájuk kapcsolódó feladatokat.
-
-| Mező | Típus | Leírás |
-|---|---|---|
-| id | INTEGER PRIMARY KEY | Egyedi azonosító |
-| user_id | INTEGER NOT NULL | A ticket létrehozója |
-| operator_id | INTEGER | Hozzárendelt operátor |
-| department_id | INTEGER | Érintett részleg |
-| title | TEXT NOT NULL | Ticket címe |
-| description | TEXT NOT NULL | Ticket leírása |
-| category | TEXT | Ticket kategóriája |
-| priority | TEXT NOT NULL | Prioritás |
-| status | TEXT NOT NULL | Ticket állapota |
-| created_at | TEXT NOT NULL | Létrehozás időpontja |
-| updated_at | TEXT | Utolsó módosítás időpontja |
-| target_at | TEXT | Célidő |
-| closed_at | TEXT | Lezárás időpontja |
-| closing_summary | TEXT | Lezárási összefoglaló |
-
-### Kapcsolatok
-
-- `user_id` → `users.id`
-- `operator_id` → `users.id`
+- `created_by` → `users.id`
+- `assigned_to` → `users.id`
 - `department_id` → `departments.id`
 
-### Prioritások
+Gli stati utilizzati dall'applicazione sono `open`, `in_progress` e `closed`.
 
-A prioritás lehetséges értékei:
+Le priorità utilizzate dall'applicazione sono `low`, `normal`, `high` e `urgent`.
 
-- `low`
-- `medium`
-- `high`
-- `critical`
+Le categorie gestite dall'analisi AI sono `hardware`, `software`, `network`, `maintenance`, `administration` e `other`.
 
-### Státuszok
+I valori tecnici rimangono in inglese nel database; l'interfaccia li visualizza con etichette italiane.
 
-A ticket állapotai:
+Il valore predefinito per l'obiettivo di gestione è di 8 ore. La motivazione AI è memorizzata in `ai_reason`. Lo schema attuale non contiene una colonna `closing_summary` o `updated_at`.
 
-- `open`
-- `assigned`
-- `in_progress`
-- `resolved`
-- `closed`
+## 7. Tabella `ticket_events`
 
-A pontos állapotátmeneteket az alkalmazás üzleti logikája ellenőrzi.
+Memorizza gli eventi relativi alle segnalazioni.
 
-### Célidő
-
-Az alapértelmezett célidő 8 óra.
-
-A ticket létrehozásakor a rendszer meghatározza a célidőt, amely a `target_at` mezőben kerül tárolásra.
-
-## 7. Ticket_events tábla
-
-A `ticket_events` tábla kizárólag a ticketekhez kapcsolódó eseményeket tárolja.
-
-| Mező | Típus | Leírás |
+| Campo | Tipo | Descrizione |
 |---|---|---|
-| id | INTEGER PRIMARY KEY | Egyedi azonosító |
-| ticket_id | INTEGER NOT NULL | Kapcsolódó ticket |
-| user_id | INTEGER | Az eseményt végrehajtó felhasználó |
-| event_type | TEXT NOT NULL | Esemény típusa |
-| description | TEXT | Esemény leírása |
-| created_at | TEXT NOT NULL | Esemény időpontja |
+| `id` | INTEGER PRIMARY KEY AUTOINCREMENT | Identificativo univoco |
+| `ticket_id` | INTEGER NOT NULL | Segnalazione associata |
+| `user_id` | INTEGER | Utente che ha generato l'evento, se presente |
+| `event_type` | TEXT NOT NULL | Codice dell'evento |
+| `description` | TEXT NOT NULL | Descrizione dell'evento |
+| `created_at` | TIMESTAMP DEFAULT CURRENT_TIMESTAMP | Data/ora dell'evento |
 
-### Kapcsolatok
+Relazioni:
 
 - `ticket_id` → `tickets.id`
 - `user_id` → `users.id`
 
-A `user_id` lehet NULL, ha az eseményt automatikusan a rendszer hozta létre.
+Tra gli eventi utilizzati dall'applicazione figurano la creazione della segnalazione, l'assegnazione e la modifica dello stato.
 
-### Példák eseménytípusokra
+## 8. Tabella `audit_logs`
 
-- `ticket_created`
-- `ticket_assigned`
-- `status_changed`
-- `priority_changed`
-- `comment_added`
-- `ticket_closed`
+Memorizza le operazioni amministrative.
 
-A tickethez kapcsolódó fontos változásokat naplózni kell.
-
-## 8. Audit_logs tábla
-
-Az `audit_logs` tábla az adminisztratív és jogosultságkezelési műveleteket tárolja.
-
-Ez a tábla különül el a `ticket_events` táblától, mert az adminisztratív műveletek nem feltétlenül kapcsolódnak egy tickethez.
-
-| Mező | Típus | Leírás |
+| Campo | Tipo | Descrizione |
 |---|---|---|
-| id | INTEGER PRIMARY KEY | Egyedi azonosító |
-| actor_id | INTEGER NOT NULL | A műveletet végrehajtó felhasználó |
-| target_user_id | INTEGER | Az érintett felhasználó |
-| action | TEXT NOT NULL | A végrehajtott művelet |
-| details | TEXT | A művelet részletei |
-| created_at | TEXT NOT NULL | Művelet időpontja |
+| `id` | INTEGER PRIMARY KEY AUTOINCREMENT | Identificativo univoco |
+| `user_id` | INTEGER | Utente che ha eseguito l'operazione, se presente |
+| `action` | TEXT NOT NULL | Codice dell'operazione |
+| `target_type` | TEXT | Tipo dell'elemento interessato |
+| `target_id` | INTEGER | Identificativo dell'elemento interessato |
+| `details` | TEXT | Dettagli facoltativi |
+| `created_at` | TIMESTAMP DEFAULT CURRENT_TIMESTAMP | Data/ora dell'operazione |
 
-### Kapcsolatok
+La colonna `user_id` fa riferimento a `users.id`.
 
-- `actor_id` → `users.id`
-- `target_user_id` → `users.id`
+Questa tabella è distinta da `ticket_events`: la prima riguarda le operazioni amministrative, la seconda gli eventi del ciclo di vita delle segnalazioni.
 
-### Példák naplózott műveletekre
+## 9. Relazioni tra le tabelle
 
-- `user_role_changed`
-- `operator_promoted`
-- `administrator_granted`
-- `user_deactivated`
-- `user_activated`
+Le relazioni definite nello schema sono:
 
-### Biztonsági szabályok
+- un reparto può essere associato a più utenti;
+- un reparto può essere associato a più segnalazioni;
+- un utente può creare più segnalazioni;
+- un utente può essere assegnatario di più segnalazioni;
+- una segnalazione può avere più eventi;
+- un utente può essere associato a più registrazioni amministrative.
 
-- Az adminisztratív műveleteket naplózni kell.
-- A naplóbejegyzések normál administrator által nem törölhetők.
-- A naplóbejegyzések tartalmazzák a műveletet végrehajtó felhasználót.
-- A master administrator jogosultságával kapcsolatos műveletek szintén naplózandók.
-
-Az auditnapló célja a fontos adminisztratív műveletek utólagos ellenőrizhetősége.
-
-## 9. Táblák közötti kapcsolatok
-
-Az adatbázis fő kapcsolatai:
-
-- Egy részleghez több felhasználó tartozhat.
-- Egy részleghez több ticket tartozhat.
-- Egy felhasználó több ticketet hozhat létre.
-- Egy operátor több ticketet kezelhet.
-- Egy tickethez több esemény tartozhat.
-- Egy felhasználó több adminisztratív műveletet hajthat végre.
-- Egy felhasználó több adminisztratív művelet célpontja lehet.
-
-### Kapcsolati áttekintés
+Schema concettuale:
 
 ```text
-departments
-    |
-    +------ users
-    |         |
-    |         +------ tickets
-    |         |          |
-    |         |          +------ ticket_events
-    |         |
-    |         +------ audit_logs
-    |
-    +------ tickets
+departments ──< users
+      │           │
+      │           ├──< tickets (created_by)
+      │           ├──< tickets (assigned_to)
+      │           └──< audit_logs
+      │
+      └──< tickets ──< ticket_events
 ```
 
-A kapcsolatok megvalósításánál minden idegen kulcsot megfelelően definiálni kell.
+## 10. Integrità e sicurezza dei dati
 
-## 10. Indexek és egyedi korlátozások
+Lo schema utilizza:
+- chiavi primarie per identificare i record;
+- vincoli UNIQUE per nome utente, e-mail e nome del reparto;
+- chiavi esterne per collegare le tabelle;
+- un vincolo CHECK per limitare i ruoli ammessi;
+- valori predefiniti per ruolo, stato, priorità e date di creazione.
 
-A megfelelő lekérdezési teljesítmény érdekében indexeket kell létrehozni a gyakran használt mezőkön.
+Le password vengono memorizzate come hash, mai in testo semplice.
 
-Tervezett indexek:
+Le autorizzazioni e l'isolamento dei dati vengono applicati dalla logica server-side. Le query devono essere parametrizzate.
 
-- `users.email` – egyedi e-mail-cím biztosítása; a UNIQUE korlátozás önmagában is létrehozza a szükséges indexet.
-- `tickets.user_id` – felhasználó ticketjeinek lekérdezése.
-- `tickets.operator_id` – operátorhoz rendelt ticketek lekérdezése.
-- `tickets.department_id` – részleg szerinti lekérdezés.
-- `tickets.status` – státusz szerinti szűrés.
-- `ticket_events.ticket_id` – ticket eseményeinek lekérdezése.
-- `audit_logs.actor_id` – műveletet végrehajtó felhasználó szerinti keresés.
-- `audit_logs.target_user_id` – érintett felhasználó szerinti keresés.
+## 11. Test del database
 
-## 11. Adatbázis-biztonság
+I test automatici utilizzano un database temporaneo separato da quello di sviluppo.
 
-Az adatbázis biztonságos használatának követelményei:
+La suite attuale contiene 5 test automatizzati. Non copre ancora tutte le relazioni e tutte le operazioni descritte in questo documento; le verifiche manuali restano necessarie per i flussi non coperti.
 
-- Paraméterezett SQL-lekérdezések használata.
-- Idegen kulcsok ellenőrzésének engedélyezése.
-- Jelszavak kizárólag hash-elt formában tárolhatók.
-- A felhasználók csak a jogosultságuknak megfelelő adatokat érhetik el.
-- A ticketekhez való hozzáférést szerveroldalon ellenőrizni kell.
-- Az adminisztratív naplóbejegyzések nem törölhetők normál administrator jogosultsággal.
+## 12. Nota sulle differenze rispetto ai piani iniziali
 
-## 12. Tesztelési követelmények
+Questo documento riflette `app/schema.sql` attualmente presente nel repository. Alcuni nomi e campi dei vecchi documenti di progettazione erano ipotesi e non corrispondono allo schema implementato.
 
-Az adatbázis működését automatizált tesztekkel kell ellenőrizni.
-
-Tesztelendő:
-- felhasználó létrehozása;
-- e-mail-cím egyedisége;
-- szerepkör alapértelmezett értéke;
-- ticket létrehozása;
-- ticket és felhasználó közötti kapcsolat;
-- ticket esemény rögzítése;
-- adminisztratív naplóbejegyzés létrehozása;
-- idegen kulcsok működése;
-- jogosulatlan hozzáférés megakadályozása.
-
-A tesztek külön tesztadatbázist használnak.
-
-## 13. Adatbázisterv elfogadási feltételei
-
-Az adatbázisterv akkor tekinthető megfelelőnek, ha:
-
-- mind az öt tábla létrehozható;
-- a táblák közötti kapcsolatok megfelelően működnek;
-- az idegen kulcsok ellenőrzése aktív;
-- az e-mail-cím egyedi;
-- a jelszavak hash-elve tárolódnak;
-- a ticketekhez kapcsolódó események naplózhatók;
-- az adminisztratív műveletek külön naplózhatók;
-- a lekérdezések paraméterezettek;
-- a tesztelés külön adatbázist használ.
+In particolare, lo schema attuale usa `username`, `created_by`, `assigned_to`, `ai_reason` e i campi effettivi di `audit_logs`; non utilizza i nomi ipotizzati `name`, `user_id`, `operator_id`, `closing_summary`, `actor_id` o `target_user_id` nella tabella delle segnalazioni e nel registro amministrativo.
 
 ---
 
-**Dokumentum vége**
+**Fine del documento**
