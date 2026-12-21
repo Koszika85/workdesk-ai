@@ -3,7 +3,16 @@
 {% block title %}Gestione segnalazioni - WorkDesk AI{% endblock %}
 
 {% block content %}
-<div class="container mt-4">
+<div class="container-fluid mt-4 px-3">
+    <style>
+        .manage-tickets-table { width: 100%; table-layout: fixed; font-size: 0.875rem; }
+        .manage-tickets-table th, .manage-tickets-table td { overflow-wrap: anywhere; vertical-align: middle; }
+        .manage-tickets-table .filter-control { width: 100%; min-width: 0; padding-left: 0.35rem; padding-right: 0.35rem; font-size: 0.78rem; }
+        .manage-tickets-table .date-filters { display: flex; gap: 0.25rem; min-width: 0; }
+        .manage-tickets-table .date-filters > div { flex: 1 1 0; min-width: 0; }
+        .manage-tickets-table input[type="date"] { min-width: 0; font-size: 0.68rem; padding: 0.2rem; }
+        @media (max-width: 900px) { .manage-tickets-table { font-size: 0.78rem; } }
+    </style>
     <h1>Gestione segnalazioni</h1>
 
     <form method="GET">
@@ -13,33 +22,42 @@
         </div>
 
         <div class="table-responsive">
-            <table class="table table-striped table-hover align-middle">
+            <table class="table table-striped table-hover align-middle manage-tickets-table">
+                <colgroup>
+                    <col style="width: 5%;">
+                    <col style="width: 18%;">
+                    <col style="width: 12%;">
+                    <col style="width: 10%;">
+                    <col style="width: 14%;">
+                    <col style="width: 17%;">
+                    <col style="width: 24%;">
+                </colgroup>
                 <thead>
                     <tr>
                         <th scope="col">ID</th>
-                        <th scope="col" style="min-width: 220px;">
+                        <th scope="col">
                             Titolo
                             <input
                                 type="text"
-                                class="form-control form-control-sm mt-2"
+                                class="form-control form-control-sm filter-control mt-2"
                                 name="search"
                                 value="{{ search }}"
                                 placeholder="Cerca titolo..."
                                 aria-label="Cerca per titolo"
                             >
                         </th>
-                        <th scope="col" style="min-width: 160px;">
+                        <th scope="col">
                             Stato
-                            <select class="form-select form-select-sm mt-2" name="status" aria-label="Filtra per stato">
+                            <select class="form-select form-select-sm filter-control mt-2" name="status" aria-label="Filtra per stato">
                                 <option value="">Tutti</option>
                                 <option value="open" {% if selected_status == "open" %}selected{% endif %}>Aperta</option>
                                 <option value="in_progress" {% if selected_status == "in_progress" %}selected{% endif %}>In lavorazione</option>
                                 <option value="closed" {% if selected_status == "closed" %}selected{% endif %}>Chiusa</option>
                             </select>
                         </th>
-                        <th scope="col" style="min-width: 150px;">
+                        <th scope="col">
                             Priorità
-                            <select class="form-select form-select-sm mt-2" name="priority" aria-label="Filtra per priorità">
+                            <select class="form-select form-select-sm filter-control mt-2" name="priority" aria-label="Filtra per priorità">
                                 <option value="">Tutte</option>
                                 <option value="low" {% if selected_priority == "low" %}selected{% endif %}>Bassa</option>
                                 <option value="medium" {% if selected_priority == "medium" %}selected{% endif %}>Media</option>
@@ -48,9 +66,9 @@
                                 <option value="urgent" {% if selected_priority == "urgent" %}selected{% endif %}>Urgente</option>
                             </select>
                         </th>
-                        <th scope="col" style="min-width: 170px;">
+                        <th scope="col">
                             Creato da
-                            <select class="form-select form-select-sm mt-2" name="creator_id" aria-label="Filtra per creatore">
+                            <select class="form-select form-select-sm filter-control mt-2" name="creator_id" aria-label="Filtra per creatore">
                                 <option value="">Tutti</option>
                                 {% for user in users %}
                                 <option value="{{ user['id'] }}" {% if selected_creator|string == user['id']|string %}selected{% endif %}>
@@ -59,9 +77,9 @@
                                 {% endfor %}
                             </select>
                         </th>
-                        <th scope="col" style="min-width: 190px;">
+                        <th scope="col">
                             Operatore assegnato
-                            <select class="form-select form-select-sm mt-2" name="operator_id" aria-label="Filtra per operatore assegnato">
+                            <select class="form-select form-select-sm filter-control mt-2" name="operator_id" aria-label="Filtra per operatore assegnato">
                                 <option value="">Tutti</option>
                                 {% for operator in operators %}
                                 <option value="{{ operator['id'] }}" {% if selected_operator|string == operator['id']|string %}selected{% endif %}>
@@ -70,16 +88,16 @@
                                 {% endfor %}
                             </select>
                         </th>
-                        <th scope="col" style="min-width: 165px;">
+                        <th scope="col">
                             Data di creazione
-                            <div class="d-flex gap-1 mt-2">
+                            <div class="date-filters mt-2">
                                 <div class="flex-fill">
                                     <label for="date_from" class="form-label small mb-1">Da</label>
-                                    <input type="date" class="form-control form-control-sm" id="date_from" name="date_from" value="{{ date_from }}" aria-label="Data di creazione da">
+                                    <input type="date" class="form-control form-control-sm filter-control" id="date_from" name="date_from" value="{{ date_from }}" aria-label="Data di creazione da">
                                 </div>
                                 <div class="flex-fill">
                                     <label for="date_to" class="form-label small mb-1">A</label>
-                                    <input type="date" class="form-control form-control-sm" id="date_to" name="date_to" value="{{ date_to }}" aria-label="Data di creazione a">
+                                    <input type="date" class="form-control form-control-sm filter-control" id="date_to" name="date_to" value="{{ date_to }}" aria-label="Data di creazione a">
                                 </div>
                             </div>
                         </th>
