@@ -112,3 +112,71 @@ def test_failed_role_update_is_not_logged(app):
             )
 
         assert audit_repository.get_all() == []
+
+
+
+def test_audit_log_view_is_available_to_administrators(client, app):
+    """Verifica che un amministratore possa visualizzare il registro."""
+
+    client.post(
+        "/auth/register",
+        data={
+            "username": "logviewer",
+            "email": "logviewer@example.com",
+            "password": "Teszt123!",
+            "password_confirm": "Teszt123!",
+        },
+    )
+
+    with app.app_context():
+        user_repository = UserRepository()
+        user = user_repository.get_by_email("logviewer@example.com")
+        user_repository.update_role(user["id"], "administrator")
+
+        AuditLogRepository().create(
+            user_id=user["id"],
+            action="user_role_updated",
+            target_type="user",
+            target_id=42,
+            details="Ruolo modificato da member a operator.",
+        )
+
+    client.post(
+        "/auth/login",
+        data={
+            "email": "logviewer@example.com",
+            "password": "Teszt123!",
+        },
+    )
+
+    response = client.get("/admin/audit-logs")
+
+    assert response.status_code == 200
+    assert b"Registro attivit" in response.data
+    assert b"logviewer" in response.data
+    assert b"user_role_updated" in response.data
+
+
+def test_member_cannot_view_audit_logs(client):
+    """Verifica che un utente normale non possa visualizzare il registro."""
+
+    client.post(
+        "/auth/register",
+        data={
+            "username": "ordinaryuser",
+            "email": "ordinary@example.com",
+            "password": "Teszt123!",
+            "password_confirm": "Teszt123!",
+        },
+    )
+    client.post(
+        "/auth/login",
+        data={
+            "email": "ordinary@example.com",
+            "password": "Teszt123!",
+        },
+    )
+
+    response = client.get("/admin/audit-logs")
+
+    assert response.status_code == 403
