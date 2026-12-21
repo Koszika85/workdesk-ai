@@ -215,6 +215,7 @@ class TicketRepository:
         self,
         search="",
         status="",
+        priority="",
         creator_id="",
         operator_id="",
         date_from="",
@@ -236,6 +237,7 @@ class TicketRepository:
                 ON assigned_operator.id = tickets.assigned_to
             WHERE (? = '' OR tickets.title LIKE ?)
             AND (? = '' OR tickets.status = ?)
+            AND (? = '' OR tickets.priority = ?)
             AND (? = '' OR tickets.created_by = ?)
             AND (? = '' OR tickets.assigned_to = ?)
             AND (? = '' OR date(tickets.created_at) >= date(?))
@@ -247,6 +249,8 @@ class TicketRepository:
                 f"%{search}%",
                 status,
                 status,
+                priority,
+                priority,
                 creator_id,
                 creator_id,
                 operator_id,
