@@ -1,256 +1,179 @@
-# WorkDesk AI – Projektleírás
+# WorkDesk AI – Descrizione del progetto
 
-## 1. A projekt célja
+## 1. Obiettivo del progetto
 
-A WorkDesk AI egy AI-integrációval rendelkező, vállalati belső kommunikációs és munkafolyamat-kezelő webalkalmazás.
+WorkDesk AI è un'applicazione web per la gestione delle segnalazioni e delle richieste interne di un'azienda.
 
-A rendszer célja, hogy a vállalaton belüli bejelentéseket, problémákat és feladatokat egyetlen központi felületen lehessen kezelni.
+L'obiettivo è centralizzare in un'unica piattaforma la creazione, l'assegnazione e il monitoraggio delle segnalazioni. L'applicazione utilizza un servizio di intelligenza artificiale per analizzare il contenuto delle richieste e suggerire una categoria e una priorità. L'assegnazione agli operatori viene invece gestita dalla logica applicativa.
 
-A hagyományos, többlépcsős eszkalációs folyamat helyett a rendszer AI segítségével támogatja a bejelentések kategorizálását, prioritásának meghatározását és a megfelelő munkatárshoz történő továbbítását.
+L'AI fornisce suggerimenti: le autorizzazioni e le operazioni sui dati restano sotto il controllo del server.
 
-Az AI javaslatokat készít, de a végleges döntések és jogosultsági ellenőrzések minden esetben az alkalmazás szerveroldali logikájához tartoznak.
+## 2. Funzionalità implementate nell'MVP
 
-## 2. A rendszer fő funkciói
+La versione attuale comprende:
 
-A WorkDesk AI MVP az alábbi funkciókat biztosítja:
+- Registrazione pubblica degli utenti, accesso e disconnessione.
+- Gestione degli accessi basata sui ruoli.
+- Creazione delle segnalazioni e visualizzazione dei relativi dettagli.
+- Elenco delle proprie segnalazioni per gli utenti standard.
+- Analisi AI con suggerimento di categoria, priorità e breve motivazione.
+- Assegnazione automatica delle segnalazioni agli operatori.
+- Gestione dello stato delle segnalazioni.
+- Registro degli eventi relativi a creazione, assegnazione e modifica dello stato.
+- Ricerca per titolo e filtro per stato nell'interfaccia operativa.
+- Dashboard con statistiche sulle segnalazioni.
+- Esportazione di un report gestionale in formato Markdown.
+- Gestione amministrativa degli utenti e dei ruoli.
 
-- Nyilvános felhasználói regisztráció.
-- Bejelentkezés és kijelentkezés.
-- Szerepköralapú hozzáférés-kezelés.
-- Belső bejelentések és feladatok létrehozása.
-- Bejelentések kategorizálása és prioritásának meghatározása AI segítségével.
-- Bejelentések felelőshöz rendelésének támogatása.
-- Feladatok státuszának követése és módosítása.
-- Eseménynapló a feladatokon végrehajtott műveletekről.
-- Keresés és szűrés.
-- Feladatok lezárásakor összefoglaló jelentés készítése.
-- Egyszerű adminisztrátori és vezetői áttekintő felület.
+L'MVP non include l'invio di e-mail, l'integrazione con sistemi aziendali esterni o un editor visuale di workflow.
 
-Az MVP nem tartalmaz e-mail-integrációt, külső vállalati rendszerekhez való kapcsolódást vagy összetett munkafolyamat-szerkesztőt. Ezek későbbi fejlesztési lehetőségek.
+## 3. Ruoli e autorizzazioni
 
-## 3. Felhasználói szerepkörök és jogosultságok
-
-A rendszer négy szerepkört különböztet meg.
+L'applicazione prevede quattro ruoli.
 
 ### 3.1. Member
 
-- Nyilvános regisztrációval hozhat létre fiókot.
-- Bejelentéseket és feladatokat hozhat létre.
-- Megtekintheti a saját bejelentéseit és azok állapotát.
-- Hozzáférhet a számára engedélyezett információkhoz.
+- Può registrarsi autonomamente.
+- Può creare nuove segnalazioni.
+- Può visualizzare le proprie segnalazioni e i relativi dettagli.
+- Non può accedere alle segnalazioni di altri utenti.
 
 ### 3.2. Operator
 
-- Megtekintheti és kezelheti a hozzá rendelt feladatokat.
-- Módosíthatja a feladatok státuszát.
-- Rögzítheti a megoldás részleteit.
-- Feladatlezáráskor összefoglalót készíthet.
+- Può accedere all'interfaccia di gestione delle segnalazioni.
+- Può consultare le segnalazioni assegnate e gestirne lo stato secondo le autorizzazioni previste dall'applicazione.
 
 ### 3.3. Administrator
 
-- Felügyelheti a rendszer felhasználóit és feladatait.
-- Member felhasználókat Operator szerepkörbe léptethet elő.
-- Megtekintheti az adminisztrációhoz szükséges naplókat.
-- Nem adhat Administrator vagy Master Administrator jogosultságot.
+- Può accedere alle funzioni amministrative.
+- Può consultare l'elenco degli utenti.
+- Può promuovere un utente con ruolo `member` al ruolo `operator`.
+- Non può assegnare i ruoli `administrator` o `master_administrator`.
 
 ### 3.4. Master Administrator
 
-- Teljes adminisztrátori jogosultsággal rendelkezik.
-- Administrator szerepkört adhat más felhasználóknak.
-- Kezelheti a rendszerszintű beállításokat.
-- Felügyelheti az adminisztrátori jogosultságokat.
+- Dispone delle autorizzazioni amministrative di livello più elevato.
+- Può assegnare il ruolo `administrator` agli utenti autorizzati.
+- Non può modificare il proprio ruolo attraverso la normale gestione degli utenti.
 
-### 3.5. Regisztrációs és jogosultsági szabályok
+### 3.5. Regole di registrazione e sicurezza dei ruoli
 
-- A regisztráció nyilvánosan elérhető.
-- Minden új felhasználó automatikusan `member` szerepkört kap.
-- A regisztrációs űrlapon nem választható szerepkör.
-- A felhasználó nem módosíthatja saját jogosultságait.
-- A Master Administrator fiók előre létrehozott, ellenőrzött fiók.
-- Minden jogosultság-ellenőrzés szerveroldalon történik.
+- La registrazione è pubblica.
+- Ogni nuovo account riceve automaticamente il ruolo `member`.
+- Il modulo di registrazione non consente di scegliere un ruolo.
+- Un utente non può modificare autonomamente le proprie autorizzazioni.
+- Le verifiche dei ruoli vengono eseguite lato server.
 
-## 4. Feladatkezelés és AI-integráció
+## 4. Gestione delle segnalazioni
 
-### 4.1. Feladatok kezelése
+Gli utenti possono inviare una segnalazione indicando un titolo e una descrizione dettagliata.
 
-A felhasználók belső bejelentéseket hozhatnak létre, amelyekből a rendszer kezelhető feladatokat hoz létre.
+Una segnalazione contiene, tra gli altri, i seguenti dati:
 
-Minden feladathoz tartozik:
+- Utente che ha creato la segnalazione.
+- Titolo e descrizione.
+- Categoria suggerita dall'AI.
+- Priorità suggerita dall'AI.
+- Motivazione sintetica generata dall'AI.
+- Operatore assegnato, se disponibile.
+- Stato della segnalazione.
+- Data di creazione e scadenza prevista.
 
-- Létrehozó felhasználó.
-- Cím és részletes leírás.
-- Kategória.
-- Prioritás.
-- Felelős operátor.
-- Aktuális státusz.
-- Létrehozási és módosítási időpont.
-- Célidő.
+L'obiettivo predefinito per la gestione è di 8 ore.
 
-Az alapértelmezett teljesítési célidő 8 óra. A prioritás és a célidő a későbbi kezelés során módosítható.
+Gli stati utilizzati internamente sono `open`, `in_progress` e `closed`; nell'interfaccia vengono mostrati con le rispettive etichette in italiano.
 
-### 4.2. Automatikus feladatkiosztás
+## 5. Assegnazione automatica
 
-A rendszer a feladatokat az elérhető operátorok között osztja ki.
+Il sistema seleziona un operatore tra quelli disponibili. La scelta considera:
 
-A kiválasztás szempontjai:
+1. Il numero di segnalazioni attive assegnate a ciascun operatore: viene preferito quello con il carico minore.
+2. In caso di parità, viene considerata la data dell'ultima assegnazione, dando precedenza all'operatore che ha ricevuto un'assegnazione meno recentemente.
 
-1. Elsőként a legkevesebb aktív feladattal rendelkező operátort választja.
-2. Azonos terhelés esetén azt részesíti előnyben, aki régebben kapott feladatot.
+Se non sono disponibili operatori, la segnalazione rimane senza assegnatario.
 
-### 4.3. AI-integráció
+## 6. Integrazione con l'intelligenza artificiale
 
-Az `AIService` külön szolgáltatási rétegként kezeli a mesterséges intelligenciával kapcsolatos műveleteket.
+La logica AI è separata nella classe `AIService`.
 
-Az AI feladatai:
+Durante la creazione di una segnalazione, il servizio AI:
 
-- A bejelentések tartalmának elemzése.
-- Kategóriajavaslat készítése.
-- Prioritásjavaslat készítése.
-- A megfelelő felelős vagy részleg kiválasztásának támogatása.
-- Lezárási összefoglaló készítése.
+- analizza il titolo e la descrizione;
+- propone una categoria tra `hardware`, `software`, `network`, `maintenance`, `administration` e `other`;
+- propone una priorità tra `low`, `normal`, `high` e `urgent`;
+- restituisce una breve motivazione in italiano.
 
-Az AI külső API-n keresztül, az OpenRouter szolgáltatáson keresztül kapcsolódik a rendszerhez.
+La risposta deve rispettare una struttura JSON e viene verificata prima di essere utilizzata. Se l'analisi AI non riesce o restituisce dati non validi, la creazione della segnalazione prosegue con i valori predefiniti previsti dall'applicazione.
 
-Az API-kulcs környezeti változóban, `.env` fájlban tárolandó, és nem kerülhet a Git-tárolóba.
+Il client utilizza l'SDK Python OpenAI tramite un endpoint compatibile con le API OpenAI. Il provider e il modello sono configurabili tramite variabili d'ambiente; la configurazione attuale del progetto utilizza Ollama in locale.
 
-Az AI által készített javaslatokat az alkalmazás üzleti logikája ellenőrzi. Az AI nem módosíthat felhasználói jogosultságokat, és nem kerülheti meg a szerveroldali hozzáférés-ellenőrzést.
+Le credenziali e le chiavi API devono essere conservate nel file locale `.env`, che non deve essere caricato nel repository.
 
-## 5. Biztonság és adatvédelem
+## 7. Sicurezza e protezione dei dati
 
-A rendszer kialakításánál kiemelt szempont a felhasználói adatok védelme és a jogosulatlan hozzáférés megakadályozása.
+L'applicazione applica le seguenti misure:
 
-A kötelező biztonsági szabályok:
+- Le password vengono memorizzate sotto forma di hash sicuro tramite le funzioni di Werkzeug.
+- L'autenticazione e la gestione della sessione sono affidate a Flask-Login.
+- Le pagine e le operazioni riservate richiedono le autorizzazioni appropriate.
+- Le autorizzazioni vengono verificate lato server.
+- Gli utenti standard possono consultare esclusivamente le proprie segnalazioni.
+- Le query SQL utilizzano parametri, evitando la concatenazione diretta dei dati inseriti dagli utenti.
+- I dati sensibili di configurazione non vengono inseriti nel repository.
+- Il file `.env`, il database locale e l'ambiente virtuale sono esclusi dal controllo versione.
 
-- A jelszavak kizárólag biztonságos hash formájában tárolhatók.
-- A jelszóhash-eléshez a Werkzeug `generate_password_hash()` és `check_password_hash()` függvényeit kell használni.
-- A bejelentkezéshez és kijelentkezéshez biztonságos munkamenet-kezelés szükséges.
-- A védett útvonalakon autentikációs ellenőrzést kell alkalmazni.
-- A jogosultságokat minden esetben szerveroldalon kell ellenőrizni.
-- A felhasználók kizárólag a saját adataikhoz és a számukra engedélyezett feladatokhoz férhetnek hozzá.
-- Az adatbázis-lekérdezésekben kötelező a paraméterezett SQL használata.
-- A felhasználói adatok elkülönítését szerveroldali `user_id` alapú szűréssel kell biztosítani.
-- Az adminisztrátori műveleteket naplózni kell.
-- Az adminisztrátori naplók normál adminisztrátori jogosultsággal nem törölhetők.
-- Az API-kulcsokat és más titkos adatokat környezeti változókban kell tárolni.
-- A `.env` fájl nem kerülhet a Git-tárolóba.
+## 8. Tecnologie e struttura
 
-## 6. Technológiai háttér és architektúra
+Il progetto utilizza:
 
-A projekt az alábbi technológiákra épül:
+- **Python 3.12** per la logica applicativa.
+- **Flask** come framework web.
+- **Flask-Login** per autenticazione e sessioni utente.
+- **SQLite** come database relazionale.
+- **OpenAI Python SDK** per comunicare con endpoint compatibili con le API OpenAI.
+- **Ollama** come provider AI locale nella configurazione attuale.
+- **HTML, CSS, Bootstrap e JavaScript** per l'interfaccia.
+- **Jinja2** per i template.
+- **pytest** per i test automatici.
+- **Ruff e Black** per il controllo e la formattazione del codice.
+- **Git e GitHub** per il controllo versione.
 
-- **Python:** alkalmazásfejlesztés.
-- **Flask:** webalkalmazás-keretrendszer.
-- **SQLite:** relációs adatbázis.
-- **HTML5 és Bootstrap 5:** felhasználói felület.
-- **Jinja2:** dinamikus HTML-sablonok.
-- **Werkzeug:** jelszóhash-elés és biztonsági funkciók.
-- **python-dotenv:** környezeti változók betöltése.
-- **OpenRouter API:** mesterséges intelligencia integrációja.
-- **pytest:** automatizált tesztelés.
-- **Ruff és Black:** kódminőség és formázás.
-- **Git és GitHub:** verziókezelés és projektkövetés.
-- **GitHub Actions:** automatizált tesztelés és CI.
+L'applicazione è organizzata in moduli Flask e separa le route, l'accesso ai dati e i servizi applicativi. La logica AI e quella di assegnazione sono implementate in servizi dedicati.
 
-### 6.1. Alkalmazásarchitektúra
+## 9. Database
 
-Az alkalmazás moduláris felépítésű lesz.
+Il database SQLite comprende cinque tabelle principali:
 
-Kötelező architekturális elemek:
+- `users`: account, credenziali hash e ruoli.
+- `departments`: reparti aziendali.
+- `tickets`: segnalazioni create dagli utenti.
+- `ticket_events`: eventi associati alle segnalazioni.
+- `audit_logs`: registrazioni delle operazioni amministrative.
 
-- Application Factory minta a `create_app()` függvénnyel.
-- Flask Blueprints az alkalmazás funkcionális részeinek elkülönítésére.
-- Repository réteg az adatbázis-műveletek kezelésére.
-- Külön `AIService` réteg a mesterséges intelligencia integrációjához.
-- Külön validációs és üzleti logikai rétegek.
+Le relazioni tra le tabelle sono definite nello schema SQL. Gli eventi relativi alle segnalazioni e le registrazioni amministrative hanno responsabilità distinte.
 
-### 6.2. Adatbázis
+## 10. Test e qualità del codice
 
-Az MVP SQLite adatbázist használ, öt egymással kapcsolatban álló táblával:
+Il progetto include test automatici eseguiti con pytest. Al momento sono presenti 5 test automatizzati: non rappresentano una copertura completa di tutte le funzionalità.
 
-- `users`: felhasználói adatok és szerepkörök.
-- `departments`: szervezeti részlegek.
-- `tickets`: bejelentések és feladatok.
-- `ticket_events`: kizárólag ticketekhez kapcsolódó események.
-- `audit_logs`: adminisztratív és jogosultságkezelési műveletek naplója.
+I controlli di qualità previsti durante lo sviluppo sono:
 
-A táblák közötti kapcsolatokat idegen kulcsok biztosítják. A `ticket_events` és az `audit_logs` külön felelősségi körrel rendelkezik: ticketesemény nem kerül az adminisztratív naplóba, adminisztratív művelet pedig nem kerül a ticketesemények közé.
+```powershell
+python -m pytest -v
+ruff check .
+black --check .
+```
 
-## 7. Tesztelés és kódminőség
+Le funzionalità non coperte dai test automatici devono essere verificate anche manualmente.
 
-A projekt fejlesztése során kiemelt figyelmet kell fordítani a megbízhatóságra és a karbantarthatóságra.
+## 11. Stato attuale e sviluppi futuri
 
-Kötelező követelmények:
+L'MVP implementa il flusso principale: registrazione e accesso, creazione delle segnalazioni, analisi AI, assegnazione automatica, gestione degli stati, consultazione delle statistiche e report Markdown.
 
-- Legalább 5 működő automatizált pytest-teszt.
-- A regisztráció és bejelentkezés tesztelése.
-- A szerepköralapú hozzáférés tesztelése.
-- A felhasználói adatok elkülönítésének tesztelése.
-- Az adatbázis-műveletek ellenőrzése.
-- Az AIService működésének ellenőrzése megfelelő tesztelési módszerrel.
-- PEP 8 kódolási irányelvek betartása.
-- Ruff és Black használata.
-- GitHub Actions alapú automatizált tesztelés.
+Possibili sviluppi successivi, non inclusi nella versione attuale, sono:
 
-## 8. Fejlesztési ütemterv – négynapos MVP
-
-### 1. nap – Projektalapok és autentikáció
-
-- Projektmappák és virtuális környezet létrehozása.
-- Application Factory és Blueprints kialakítása.
-- SQLite adatbázis és modellek létrehozása.
-- Nyilvános regisztráció.
-- Alapértelmezett `member` szerepkör.
-- Bejelentkezés és kijelentkezés.
-- Jelszóhash-elés és védett útvonalak.
-
-### 2. nap – Bejelentések és jogosultságok
-
-- Ticketek létrehozása és listázása.
-- Státuszok kezelése.
-- Member és Operator jogosultságok.
-- Felhasználó- és részlegalapú adatszűrés.
-- Eseménynapló kialakítása.
-
-### 3. nap – AI és munkafolyamat
-
-- `AIService` kialakítása.
-- OpenRouter API integráció.
-- Kategorizálási és prioritásjavaslatok.
-- Operátor automatikus kiválasztása.
-- Lezárási jelentés készítése.
-- Adminisztrátori felület.
-
-### 4. nap – Tesztelés és bemutatás
-
-- Legalább 5 pytest-teszt elkészítése.
-- Adatelkülönítés és jogosultságok ellenőrzése.
-- Ruff és Black futtatása.
-- `.gitignore` ellenőrzése.
-- GitHub Actions CI kialakítása.
-- README és projektbemutató elkészítése.
-
-## 9. Későbbi fejlesztési lehetőségek
-
-Az MVP elkészülte után a rendszer továbbfejleszthető az alábbi funkciókkal:
-
-- Pénzügyi és bérszámfejtési modulok.
-- Munkaidő- és jelenléti nyilvántartás.
-- Külső vállalati rendszerek integrációja.
-- E-mail-értesítések.
-- Fejlettebb AI-alapú munkafolyamat-kezelés.
-- Részletesebb vezetői dashboard.
-- Összetett riportok és statisztikák.
-
-## 10. A projekt sikerének feltételei
-
-A WorkDesk AI MVP akkor tekinthető sikeresnek, ha:
-
-- A felhasználók önállóan regisztrálhatnak és bejelentkezhetnek.
-- A szerepkörök és jogosultságok megfelelően működnek.
-- A felhasználói adatok szerveroldalon elkülönülnek.
-- A bejelentések és feladatok kezelhetők.
-- Az AIService legalább egy valódi AI-funkciót biztosít.
-- A feladatok kiosztása a meghatározott szabályok szerint működik.
-- Az eseménynapló rögzíti a fontos műveleteket.
-- A kötelező automatizált tesztek sikeresen lefutnak.
-- A projekt megfelel a tanfolyami architekturális és kódminőségi követelményeknek.
+- notifiche via e-mail;
+- integrazione con sistemi aziendali esterni;
+- gestione più articolata dei reparti e dei flussi di lavoro;
+- report e statistiche aggiuntivi;
+- ampliamento della suite di test automatici.
