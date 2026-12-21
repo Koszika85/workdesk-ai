@@ -1,186 +1,126 @@
-# WorkDesk AI – Fejlesztési napló
+# WorkDesk AI – Registro delle attività di sviluppo
 
-Ez a dokumentum a projekt tényleges fejlesztési állapotának központi naplója. A „kész” jelölés csak a ténylegesen ellenőrzött feladatokra vonatkozik. A következő munkamenetben a napló és az állapotátadó dokumentum alapján kell folytatni a munkát.
+Questo documento registra le attività effettivamente svolte nel progetto. Le indicazioni di completamento si riferiscono a funzioni realizzate o verificate; le attività ancora da controllare sono indicate separatamente.
 
----
-
-## Projekt áttekintése
+## Panoramica del progetto
 
 - **Repository:** `Koszika85/workdesk-ai`
-- **Helyi projektmappa:** `C:\\src\\Progetti_python\\workdesk-ai`
-- **Technológia:** Python 3.12, Flask, SQLite
-- **Fejlesztési cél:** belső vállalati ticketkezelő MVP AI-támogatással.
-- **Fő elvárások:** autentikáció és szerepkörök, ticketkezelés, AI-kategorizálás és prioritásjavaslat, automatikus kiosztás, állapot- és eseménykövetés, keresés/szűrés, vezetői áttekintő és adat-alapú Markdown-jelentés.
-
-## Fejlesztési napló
-
-### 2026-12-18 – Projektalapok, autentikáció és felhasználókezelés
-
-#### Elkészült
-- Python 3.12-es virtuális környezet és a projektfüggőségek beállítása.
-- Flask Application Factory alapú alkalmazásindítás (`create_app()`).
-- Blueprint-ek létrehozása és regisztrálása: `auth`, `main`, `tickets`, `admin`.
-- SQLite adatbázis és az öt fő tábla: `users`, `departments`, `tickets`, `ticket_events`, `audit_logs`.
-- Regisztráció, bejelentkezés és kijelentkezés.
-- Flask-Login és Werkzeug jelszóhash.
-- Főoldal és védett Dashboard.
-- Szerepkör-ellenőrző dekorátor.
-- Admin felhasználólista jelszóhash megjelenítése nélkül.
-- Adminisztrációs Service és szerepkörmódosító POST útvonal.
-- Flash üzenetek megjelenítése a közös sablonban.
-
-#### Manuálisan ellenőrzött működés
-- Regisztráció, bejelentkezés és kijelentkezés.
-- A jelszó hash formában kerül tárolásra.
-- A Dashboard bejelentkezés nélkül nem érhető el.
-- A védett admin útvonal szerepkör-ellenőrzése.
-- Administrator member felhasználót operator szerepkörbe emelhet, de administrator szerepkört nem adhat.
-- Master administrator administrator szerepkört is adhat.
-- A felhasználó saját szerepkörének módosítása tiltott.
-- Az admin felhasználólista betöltődik, a sikeres módosítás flash üzenetet jelenít meg.
-
-### 2026-12-19 – Projektellenőrzés és adatbázis-alapok
-
-- A fejlesztés a tanfolyami Flask-struktúrában folytatódott.
-- A projekt adatbázissémája és az alapvető Repository/Service rétegek rendelkezésre állnak.
-- A fejlesztési napló és az állapotátadó dokumentum elkészült; a napló korábbi ticket-állapotot rögzítő részeit a 2026-12-20-i frissítés felülírja.
-
-### 2026-12-20 – Ticketkezelés, automatikus kiosztás és státuszkezelés
-
-#### Ticketkezelés – elkészült és böngészőben ellenőrzött
-- Ticket létrehozása külön cím és részletes leírás mezővel.
-- Ticketlista és ticket részletező oldal.
-- Member a saját ticketjeit látja; a Service-ellenőrzés member számára idegen ticketet nem ad vissza.
-- Operátori kezelőfelület: `/tickets/manage`.
-- Ticket létrehozásakor `created` esemény kerül a `ticket_events` táblába.
-
-#### Automatikus operátorkiosztás – elkészült és adatbázissal ellenőrzött
-- Aktív operátorok lekérdezése.
-- Operátoronként az aktív ticketek számának meghatározása.
-- A legkevesebb aktív ticketet kezelő operátor kiválasztása; döntetlennél a régebbi/korábbi kiosztási idő alapján történik a döntés.
-- A kiválasztott operátor beírása a ticket `assigned_to` mezőjébe.
-- `assigned` esemény rögzítése.
-- A 2-es tesztticket kiosztása a `tesztuser` operátorhoz adatbázis-lekérdezéssel igazolva; a `created` és `assigned` esemény megjelent.
-
-#### Státuszkezelés – elkészült és manuálisan ellenőrzött
-- Engedélyezett státuszok: `open`, `in_progress`, `closed`.
-- Operátor, administrator és master administrator módosíthat státuszt.
-- A státuszváltozás `status_changed` eseményt rögzít.
-- Lezáráskor a `closed_at` mező `CURRENT_TIMESTAMP` értéket kap; újranyitáskor `NULL` lesz.
-- Böngészőben ellenőrizve: `open` → `in_progress` → `closed` → `open`.
-- Az eseménynaplóban megjelentek a státuszváltási események.
-- Member fiókkal a részletező oldalon a státusz látható, de a módosító választó és mentés gomb nem jelenik meg.
-
-#### Fejlesztői tesztadatok állapota
-| Felhasználónév | E-mail | Ellenőrzött szerepkör |
-|---|---|---|
-| `tesztuser` | `teszt@example.com` | `operator` |
-| `admin_teszt` | `admin@example.com` | `administrator` |
-| `master_teszt` | `master@example.com` | `master_administrator` |
-| `member_teszt` | `member@example.com` | `member` |
-
-Jelszavakat nem rögzítünk a verziókezelt dokumentációban.
-
-#### Kód- és tesztellenőrzések
-- `python -m compileall app run.py`: sikeres, hibaüzenet nélkül.
-- `python -m pytest -v`: 0 teszt gyűlt össze, a kimenet `no tests ran` volt. Ez nem sikeres tesztcsomag; a tesztfájlok jelenleg üresek.
-- Ruff és Black teljes körű futtatása nincs igazolva.
-- GitHub Actions CI nincs igazolva.
-
-#### GitHub-mentés
-- A helyi forráskód és dokumentáció commitolva és feltöltve a GitHub `main` ágára.
-- A push visszaigazolt célja: `7a2225b` (a korábbi távoli `df5f548` commitról).
-- A push előtt a helyi munkakönyvtár tiszta volt.
-- A helyi adatbázis külön mentése: `backups/workdesk_backup.db`. Az adatbázis és a backup a `.gitignore` miatt nem kerül GitHubra.
+- **Percorso locale:** `C:\\src\\Progetti_python\\workdesk-ai`
+- **Tecnologie:** Python 3.12, Flask, Flask-Login, SQLite, Ollama
+- **Obiettivo:** MVP per la gestione delle segnalazioni aziendali con supporto AI.
+- **Funzioni principali:** autenticazione, ruoli, segnalazioni, analisi AI, assegnazione automatica, gestione degli stati, dashboard e report Markdown.
 
 ---
 
-## 2026-12-21 – MVP stabilizálás, jelentéskészítés és minőségellenőrzés
+## 18 dicembre 2026 – Fondamenta, autenticazione e utenti
 
-### Elkészült és ellenőrzött
+### Attività completate
+- Preparazione dell'ambiente virtuale Python 3.12 e installazione delle dipendenze.
+- Creazione dell'applicazione Flask con Application Factory tramite `create_app()`.
+- Creazione e registrazione dei Blueprint `auth`, `main`, `tickets` e `admin`.
+- Preparazione del database SQLite con cinque tabelle: `users`, `departments`, `tickets`, `ticket_events` e `audit_logs`.
+- Registrazione, accesso e disconnessione.
+- Integrazione Flask-Login e hash delle password tramite Werkzeug.
+- Pagina iniziale e dashboard protetta.
+- Controlli dei ruoli e pagina amministrativa degli utenti.
 
-- AI-alapú ticketelemzés Ollama-integrációval.
-- Automatikus operátorkiosztás.
-- Ticketek eseménynaplózása és státuszkövetése.
-- Vezetői Dashboard-statisztikák.
-- Vezetői Markdown-jelentés letöltése a `/dashboard/report` útvonalon.
-- A jelentésletöltés jogosultságkorlátozása: operator, administrator és master_administrator.
-- A ticketbeküldő gomb ismételt megnyomásának kliensoldali megakadályozása.
-- README frissítése a GitHub main ágán.
-- A `.gitignore` kiegészítése két helyi adatbázismentés kizárásával.
+### Verifiche manuali registrate
+- Registrazione, accesso e disconnessione.
+- Memorizzazione della password come hash.
+- Accesso alla dashboard protetta.
+- Promozione da member a operator da parte dell'administrator.
+- Assegnazione del ruolo administrator da parte del master administrator.
+- Rifiuto della modifica del proprio ruolo.
 
-### Automatizált tesztek
+## 19 dicembre 2026 – Struttura dati e controlli del progetto
 
-A `python -m pytest -v` futtatás eredménye:
+- Revisione della struttura Flask e dei livelli Repository/Service.
+- Consolidamento dello schema SQLite e delle relazioni.
+- Preparazione della documentazione di progetto e del registro attività.
 
-- 5 teszt sikeres.
-- Regisztráció és member szerepkör ellenőrzése.
-- Jelszóhash ellenőrzése.
-- Sikeres bejelentkezés.
-- Hibás jelszóval történő bejelentkezés elutasítása.
-- Bejelentkezés nélküli Dashboard-hozzáférés átirányítása.
-- Member adminisztrációs hozzáférésének tiltása (403).
+## 20 dicembre 2026 – Segnalazioni, assegnazione e gestione degli stati
 
-A tesztek külön, ideiglenes SQLite-adatbázist használnak. A fejlesztői adatbázis nem módosul.
+### Gestione delle segnalazioni
+- Creazione di una segnalazione con titolo e descrizione dettagliata.
+- Elenco delle segnalazioni e pagina di dettaglio.
+- Controllo dell'accesso alle segnalazioni personali per il ruolo member.
+- Interfaccia operativa disponibile su `/tickets/manage`.
+- Registrazione dell'evento di creazione in `ticket_events`.
 
-### Kódminőség-ellenőrzés
+### Assegnazione automatica
+- Recupero degli operatori attivi.
+- Conteggio delle segnalazioni attive assegnate a ciascun operatore.
+- Selezione dell'operatore con il carico minore.
+- In caso di parità, scelta in base alla data dell'ultima assegnazione.
+- Salvataggio dell'operatore nel campo `assigned_to`.
+- Registrazione dell'evento di assegnazione.
 
-- `ruff check .` – sikeres, minden ellenőrzés megfelelt.
-- `black --check .` – sikeres, 28 fájl változatlan formázású.
-- `python -m pytest -v` – 5 teszt sikeres.
+### Gestione degli stati
+- Stati applicativi: `open`, `in_progress`, `closed`.
+- Modifica dello stato da parte dei ruoli autorizzati.
+- Registrazione dell'evento `status_changed`.
+- Valorizzazione di `closed_at` alla chiusura e azzeramento alla riapertura.
+- Verifica manuale del ciclo `open` → `in_progress` → `closed` → `open`.
 
-### Git és mentések
+## 21 dicembre 2026 – Stabilizzazione MVP, report e documentazione
 
-- A két helyi `.bak` adatbázismentés kizárva a Gitből.
-- A fejlesztői mentések helyben maradnak.
-- A commit és push még nem történt meg.
+### Funzionalità e interfaccia
+- Integrazione dell'analisi AI tramite Ollama.
+- Suggerimenti AI di categoria, priorità e motivazione.
+- Dashboard con statistiche.
+- Report gestionale scaricabile in Markdown da `/dashboard/report`.
+- Limitazione del report ai ruoli autorizzati.
+- Disabilitazione del pulsante di invio dopo il primo invio e indicatore di elaborazione lato client.
+- Traduzione in italiano dell'interfaccia utente e dei messaggi visibili.
+- Aggiornamento del README.
 
----
+### Test e qualità del codice
+Ultimi risultati registrati:
+- `python -m pytest -v`: 5 test superati.
+- `ruff check .`: nessun errore.
+- `black --check .`: 28 file invariati.
 
-## Jelenlegi állapot – 2026-12-21
+I test verificano alcuni casi di registrazione, password, accesso e autorizzazioni. Non costituiscono copertura completa di tutte le funzionalità.
 
-### Kész és ellenőrzött
+### Controllo dei file locali
+È stato verificato che `.env`, `data/workdesk.db` e `.venv` non sono tracciati da Git e sono esclusi tramite `.gitignore`. Anche le copie locali del database devono rimanere fuori dal repository.
 
-- [x] Flask Application Factory és Blueprint-struktúra.
-- [x] Regisztráció, bejelentkezés és kijelentkezés.
-- [x] Szerepkörök és jogosultságkezelés.
-- [x] Ticket létrehozása, listázása és részletezése.
-- [x] AI-alapú ticketelemzés.
-- [x] Automatikus operátorkiosztás.
-- [x] Ticketesemények és státuszkezelés.
-- [x] Operátori kezelőfelület.
-- [x] Vezetői Dashboard.
-- [x] Markdown-jelentés letöltése jogosultságvédelemmel.
-- [x] Beküldőgomb kliensoldali ismétlésvédelme.
-- [x] Legalább 5 sikeres pytest-teszt.
-- [x] Ruff ellenőrzés.
-- [x] Black formázásellenőrzés.
-- [x] README frissítése.
+### Aggiornamento documentazione e docstring
+- Tradotti in italiano README, descrizione progetto, piano di sviluppo, user stories, requisiti funzionali e non funzionali, piano database, architettura, strategia di test, piano di sicurezza e guida di installazione.
+- Aggiornati i documenti di passaggio consegne e registro attività.
+- Corrette le descrizioni non coerenti con lo schema SQLite effettivo.
+- Aggiunti docstring mancanti a moduli e configurazioni di test.
+- I docstring Python restano in ungherese, secondo la convenzione di lavoro del progetto.
 
-### Még ellenőrizendő
+## Stato attuale
 
-- [ ] A teljes alkalmazás végső manuális bemutatótesztje.
-- [ ] A fontos jogosultsági és adat-hozzáférési esetek további ellenőrzése.
-- [ ] A dokumentáció és az állapotátadó dokumentum összehangolása.
-- [ ] Git diff végső átvizsgálása.
-- [ ] Commit és push a GitHub main ágára.
+### Completato o presente nell'MVP
+- [x] Application Factory e Blueprint.
+- [x] Registrazione, accesso e disconnessione.
+- [x] Ruoli e controlli principali.
+- [x] Creazione, elenco e dettaglio delle segnalazioni.
+- [x] Analisi AI con Ollama.
+- [x] Assegnazione automatica agli operatori.
+- [x] Eventi e gestione degli stati.
+- [x] Interfaccia operativa con ricerca e filtro.
+- [x] Dashboard e report Markdown.
+- [x] Interfaccia italiana.
+- [x] Documentazione di presentazione italiana.
+- [x] Docstring mancanti individuati e integrati.
 
-## Következő munkamenet
+### Ancora da verificare
+- [ ] Esecuzione locale di Ruff, Black e pytest dopo il pull degli aggiornamenti.
+- [ ] Verifica manuale finale di tutti i flussi principali.
+- [ ] Controllo specifico di CSRF e header HTTP di sicurezza.
+- [ ] Verifica dell'eventuale workflow GitHub Actions.
+- [ ] Controllo finale dello stato Git locale dopo il pull.
 
-1. A dokumentáció véglegesítése.
-2. Az állapotátadó dokumentum frissítése.
-3. Végső projektellenőrzés.
-4. Git commit.
-5. GitHub push.
-6. A GitHub repository végső ellenőrzése.
+## Regole permanenti di sviluppo
 
-## Állandó fejlesztési szabályok
-
-- Magyar magyarázat, rövid célmagyarázat a kód előtt.
-- Egyszerre egy kicsi, ellenőrizhető lépés.
-- Módosítás előtt ellenőrizzük a meglévő kódot.
-- Minden Python modulhoz, osztályhoz, függvényhez és metódushoz rövid magyar docstring szükséges.
-- A változó- és függvénynevek angolul maradjanak.
-- Ne vezessünk be fölösleges absztrakciókat.
-- A határidő miatt az MVP-hez szükséges megoldásokat részesítsük előnyben.
-- Minden munkamenet végén frissítsük a naplót a tényleges eredményekkel.
+- Spiegazioni in ungherese, con una breve descrizione dell'obiettivo prima del codice.
+- Procedere con un solo passaggio piccolo e verificabile alla volta.
+- Controllare il codice esistente prima di modificarlo.
+- Docstring brevi in ungherese per moduli, classi, funzioni e metodi.
+- Mantenere in inglese i nomi tecnici, le variabili e i campi del database.
+- Evitare astrazioni e funzioni non necessarie per l'MVP.
+- Aggiornare questo registro con risultati reali, senza dichiarare completate verifiche non eseguite.
