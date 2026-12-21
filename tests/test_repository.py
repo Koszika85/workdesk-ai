@@ -1,1 +1,1 @@
-"""Test per il livello Repository; casi da ampliare."""
+"""A repository réteg tesztjeit tartalmazó modul."""
