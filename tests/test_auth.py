@@ -1,10 +1,10 @@
-"""A regisztráció és bejelentkezés tesztjei."""
+"""Test della registrazione e dell'accesso."""
 
 from app.database import get_db
 
 
 def test_register_creates_member_user(client, app):
-    """Ellenőrzi, hogy a regisztráció member szerepkörű felhasználót hoz létre."""
+    """Verifica che la registrazione crei un utente con il ruolo member."""
 
     response = client.post(
         "/auth/register",
@@ -32,7 +32,7 @@ def test_register_creates_member_user(client, app):
 
 
 def test_login_with_correct_password(client):
-    """Ellenőrzi a sikeres bejelentkezést."""
+    """Verifica che l'accesso venga eseguito correttamente."""
 
     client.post(
         "/auth/register",
@@ -57,7 +57,7 @@ def test_login_with_correct_password(client):
 
 
 def test_login_with_wrong_password(client):
-    """Ellenőrzi, hogy hibás jelszóval nem lehet bejelentkezni."""
+    """Verifica che non sia possibile accedere con una password errata."""
 
     client.post(
         "/auth/register",
