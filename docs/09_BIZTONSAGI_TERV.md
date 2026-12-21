@@ -1,275 +1,172 @@
-# WorkDesk AI – Biztonsági terv
+# WorkDesk AI – Piano di sicurezza
 
-**Verzió:** 1.1  
-**Állapot:** Javított tervezési dokumentum  
-**Projekt:** WorkDesk AI
+**Versione:** 2.0  
+**Stato:** Misure di sicurezza e punti da verificare nell'MVP  
+**Progetto:** WorkDesk AI
 
-## 1. A dokumentum célja
+## 1. Scopo
 
-A dokumentum meghatározza a WorkDesk AI alkalmazás biztonsági követelményeit és az alkalmazandó védelmi intézkedéseket.
+Questo documento descrive i principi di sicurezza applicati a WorkDesk AI e distingue le misure presenti nel codice dai controlli che richiedono ulteriori verifiche.
 
-A biztonság célja:
-- a felhasználói fiókok védelme;
-- a jogosulatlan hozzáférések megakadályozása;
-- a felhasználói adatok elkülönítése;
-- a szerepkörök szerveroldali ellenőrzése;
-- a jelszavak biztonságos tárolása;
-- az adminisztratív műveletek naplózása;
-- a külső AI-szolgáltatás biztonságos használata.
+Obiettivi principali:
+- proteggere gli account;
+- impedire accessi non autorizzati;
+- isolare i dati degli utenti;
+- verificare i ruoli lato server;
+- proteggere le password;
+- gestire in modo prudente l'integrazione AI;
+- mantenere le credenziali fuori dal repository.
 
-## 2. Hitelesítés
+## 2. Autenticazione
 
-Az alkalmazás regisztrációt és bejelentkezést biztosít.
+### 2.1 Registrazione
+La registrazione pubblica richiede nome utente, e-mail e password. Il sistema assegna automaticamente il ruolo `member`; il modulo non permette di scegliere un ruolo privilegiato.
 
-A felhasználók e-mail-cím és jelszó segítségével jelentkezhetnek be.
+### 2.2 Password
+Le password non vengono memorizzate in testo semplice. Il progetto utilizza le funzioni Werkzeug `generate_password_hash()` e `check_password_hash()`.
 
-### 2.1 Regisztráció
+### 2.3 Sessioni
+Flask-Login gestisce l'autenticazione e il caricamento dell'utente. La chiave di sessione è configurata tramite `SECRET_KEY`. Il valore predefinito di sviluppo non deve essere utilizzato in un ambiente esposto.
 
-A regisztráció során:
-- ellenőrizni kell a kötelező mezőket;
-- ellenőrizni kell az e-mail-cím egyediségét;
-- a jelszót biztonságos hash formában kell tárolni;
-- minden új felhasználó automatikusan `member` szerepkört kap.
+**Stato:** autenticazione, hash delle password e gestione delle sessioni sono implementati.
 
-A regisztrációs űrlap nem tartalmazhat szerepkörválasztási lehetőséget.
+## 3. Ruoli e autorizzazioni
 
-A felhasználó nem adhat saját magának magasabb jogosultságot.
+I ruoli applicativi sono:
 
-### 2.2 Jelszavak kezelése
-
-A jelszavakat tilos egyszerű szövegként tárolni.
-
-A Flask/Werkzeug biztonsági funkcióit kell használni:
-
-- `generate_password_hash()`
-- `check_password_hash()`
-
-A bejelentkezés során a megadott jelszót a tárolt hash értékkel kell ellenőrizni.
-
-### 2.3 Munkamenetek kezelése
-
-A bejelentkezett felhasználó azonosítóját a Flask session segítségével kell kezelni.
-
-A munkamenet biztonságához:
-- megfelelő `SECRET_KEY` szükséges;
-- a kijelentkezéskor a munkamenetet törölni kell;
-- a munkamenethez kapcsolódó biztonsági beállításokat megfelelően kell konfigurálni.
-
-## 3. Jogosultságkezelés
-
-Az alkalmazás szerepköralapú hozzáférés-ellenőrzést használ.
-
-A szerepköröket kizárólag a szerveroldali alkalmazás ellenőrizheti.
-
-### 3.1 Szerepkörök
-
-| Szerepkör | Jogosultság |
+| Ruolo | Ambito |
 |---|---|
-| `member` | Saját ticketek kezelése és megtekintése |
-| `operator` | Hozzárendelt ticketek kezelése |
-| `administrator` | Engedélyezett adminisztratív műveletek |
-| `master_administrator` | Teljes adminisztratív jogosultságkezelés |
+| `member` | Creazione e consultazione delle proprie segnalazioni |
+| `operator` | Funzioni operative autorizzate |
+| `administrator` | Gestione utenti e ruoli entro i limiti previsti |
+| `master_administrator` | Assegnazione del ruolo administrator |
 
-### 3.2 Jogosultsági szabályok
+Regole:
+- il member non può consultare le segnalazioni private di altri utenti;
+- l'administrator può promuovere un member a operator;
+- l'administrator non può assegnare ruoli amministrativi superiori;
+- solo il master administrator può assegnare il ruolo administrator;
+- un utente non può modificare il proprio ruolo tramite la normale gestione utenti.
 
-- A member nem férhet hozzá más felhasználó saját ticketjeihez.
-- Az operator csak az engedélyezett ticketeket kezelheti.
-- Az administrator member felhasználót operator szerepkörbe léptethet.
-- Az administrator nem adhat administrator vagy master_administrator jogosultságot.
-- A master_administrator adhat administrator jogosultságot.
+I controlli devono essere eseguiti sul server, non soltanto nascondendo elementi dell'interfaccia.
 
-A jogosultságokat minden védett útvonalon szerveroldalon kell ellenőrizni.
+**Stato:** le regole principali sono implementate. La suite automatizzata non copre tutti i possibili scenari.
 
-## 4. Védett útvonalak
+## 4. Protezione delle route
 
-A bejelentkezést igénylő útvonalakat `@login_required` dekorátorral kell védeni.
+Le pagine che richiedono autenticazione utilizzano Flask-Login. Le funzioni riservate verificano inoltre il ruolo dell'utente e, dove necessario, il rapporto tra utente e segnalazione.
 
-A szerepkörhöz kötött útvonalaknál külön jogosultságellenőrzést kell alkalmazni.
+Un identificativo inviato dal browser non costituisce da solo una prova di autorizzazione.
 
-Például:
-- adminisztrációs oldalak csak megfelelő adminisztrátori jogosultsággal érhetők el;
-- ticketműveleteknél ellenőrizni kell a felhasználó és a ticket kapcsolatát;
-- a felhasználó nem módosíthatja más felhasználó adatait jogosultság nélkül.
+**Stato:** implementato nei flussi applicativi verificati; si raccomanda un controllo manuale completo prima della dimostrazione.
 
-A jogosultságellenőrzés nem alapulhat kizárólag a kliensoldali felületen.
+## 5. Isolamento dei dati
 
-## 5. Adatelkülönítés
+Il member può consultare le segnalazioni create dal proprio account. Il controllo viene effettuato nella logica server-side e nelle query applicative.
 
-Az alkalmazásnak biztosítania kell, hogy minden felhasználó csak az engedélyezett adatokat érje el.
+Il repository utilizza query parametrizzate per i valori variabili.
 
-A felhasználó azonosítóját mindig a hitelesített munkamenetből kell meghatározni.
+**Stato:** implementato nei flussi verificati. La copertura dei test deve essere ampliata per dimostrare tutti i casi limite.
 
-A szerver nem bízhat meg a kliens által beküldött `user_id` értékben.
+## 6. Protezione da SQL injection
 
-Az adatbázis-lekérdezésekben szükség szerint felhasználóazonosító és jogosultsági feltételeket kell alkalmazni.
+Le query SQL devono utilizzare parametri e non devono incorporare direttamente valori forniti dall'utente tramite concatenazione di stringhe.
 
-A jogosulatlan hozzáférést szerveroldalon kell elutasítani.
+Le operazioni di accesso ai dati sono organizzate nel modulo Repository.
 
-## 6. SQL-injekció elleni védelem
+**Stato:** le query presenti nel repository utilizzano parametri SQL.
 
-Az adatbázis-lekérdezések kizárólag paraméterezett SQL használatával történhetnek.
+## 7. Protezione CSRF
 
-Nem szabad felhasználói adatokat közvetlenül SQL-parancsokba összefűzni.
+Le richieste che modificano dati dovrebbero essere protette da token CSRF verificati lato server.
 
-A repository réteg felel a biztonságos adatbázis-műveletek végrehajtásáért.
+**Stato:** non confermato nella configurazione MVP attualmente documentata. Prima di dichiarare la protezione CSRF implementata è necessario verificarne la presenza nel codice e provarne il comportamento.
 
-## 7. CSRF-védelem
+## 8. Segreti e configurazione
 
-Az alkalmazásnak védenie kell a módosítást végző űrlapokat a Cross-Site Request Forgery támadások ellen.
+Le principali variabili di configurazione sono:
+- `SECRET_KEY`;
+- `DATABASE_PATH`;
+- `AI_BASE_URL`;
+- `AI_MODEL`;
+- `AI_API_KEY`.
 
-A Flask-WTF CSRF-védelme használható a POST-kérések ellenőrzésére.
+Il file locale `.env`, il database di sviluppo e l'ambiente virtuale sono esclusi dal controllo versione secondo la verifica Git effettuata durante il progetto.
 
-A módosítást végző műveletek nem használhatnak GET-kérést.
+Non inserire password, token o chiavi API nei file versionati.
 
-## 8. Környezeti változók és titkos adatok
+## 9. Sicurezza dell'integrazione AI
 
-A bizalmas konfigurációs értékeket környezeti változókban kell tárolni.
+L'integrazione AI utilizza `AIService` e un endpoint compatibile con le API OpenAI. La configurazione attuale utilizza Ollama in locale.
 
-Fontos változók:
-- `SECRET_KEY`
-- `OPENROUTER_API_KEY`
-- `OPENROUTER_MODEL`
-- `DATABASE_PATH`
+Principi:
+- la chiave API è letta dalla configurazione;
+- il risultato AI viene verificato prima dell'utilizzo;
+- l'AI suggerisce categoria, priorità e motivazione;
+- l'AI non assegna ruoli;
+- l'AI non sostituisce le verifiche di autorizzazione;
+- un errore AI non deve impedire la creazione della segnalazione con i valori predefiniti previsti.
 
-A valódi `.env` fájlt ki kell zárni a Git verziókezelésből.
+## 10. Gestione degli errori
 
-A repositoryban csak `.env.example` szerepelhet mintaértékekkel.
+I messaggi mostrati agli utenti non devono esporre:
+- password o hash;
+- chiavi segrete;
+- dettagli interni non necessari;
+- stack trace completi;
+- informazioni sensibili sulla configurazione.
 
-## 9. AI-integráció biztonsága
+Gli errori tecnici devono essere gestiti senza divulgare dati riservati.
 
-Az AI-integráció az OpenRouter API segítségével működik.
+## 11. Registrazione degli eventi e audit
 
-Biztonsági követelmények:
-- az API-kulcs nem kerülhet a forráskódba;
-- az API-kulcs környezeti változóból töltődik be;
-- a külső API hibáit kezelni kell;
-- az AI-válaszokat ellenőrizni kell feldolgozás előtt;
-- az AI nem kaphat közvetlen jogosultságkezelési feladatot;
-- az AI nem módosíthatja önállóan a felhasználói szerepköröket;
-- az AI-javaslatok nem írhatják felül a szerveroldali jogosultsági szabályokat.
+### 11.1 Eventi delle segnalazioni
+La tabella `ticket_events` registra gli eventi collegati alle segnalazioni, come creazione, assegnazione e modifica dello stato.
 
-Az AI által javasolt kategória és prioritás az alkalmazás üzleti logikáján keresztül kerülhet feldolgozásra.
+### 11.2 Operazioni amministrative
+La tabella `audit_logs` è separata e contiene i campi effettivi:
+- `id`;
+- `user_id`;
+- `action`;
+- `target_type`;
+- `target_id`;
+- `details`;
+- `created_at`.
 
-## 10. Hibakezelés és biztonsági információk
+Non utilizzare i nomi `actor_id` e `target_user_id`: non corrispondono allo schema SQLite attuale.
 
-A felhasználók számára nem szabad belső technikai információkat megjeleníteni.
+La presenza della tabella e del repository non dimostra che ogni possibile operazione amministrativa venga già registrata.
 
-A hibaüzenetek legyenek érthetők, de ne tartalmazzanak:
-- adatbázis-kapcsolati adatokat;
-- titkos kulcsokat;
-- jelszóhash értékeket;
-- teljes stack trace információkat;
-- belső rendszerútvonalakat.
+## 12. Header HTTP di sicurezza
 
-A technikai hibákat fejlesztői naplóban kell kezelni.
+Header come `X-Content-Type-Options: nosniff`, `X-Frame-Options` e una Content Security Policy possono migliorare la protezione del browser.
 
-## 11. Eseménynaplózás és audit
+**Stato:** da verificare nelle risposte HTTP effettive. Non dichiarare questi header attivi senza un controllo.
 
-Az alkalmazás két külön naplózási táblát használ.
+## 13. Sicurezza del database
 
-### 11.1 Ticketesemények – `ticket_events`
+Il database SQLite è conservato nella directory locale `data/` e non viene caricato nel repository.
 
-A `ticket_events` tábla a ticketekhez kapcsolódó eseményeket tárolja.
+Le tabelle utilizzano chiavi primarie, vincoli univoci e chiavi esterne come definite in `app/schema.sql`. Le query applicative devono restare parametrizzate.
 
-Példák:
-- ticket létrehozása;
-- ticket státuszának módosítása;
-- operátor hozzárendelése;
-- ticket lezárása;
-- tickethez kapcsolódó fontos műveletek.
+## 14. Verifiche di sicurezza raccomandate
 
-A táblában a `ticket_id` kötelező, mert minden eseménynek egy létező tickethez kell kapcsolódnia.
+Prima della presentazione è opportuno verificare manualmente:
+- accesso alle pagine protette senza autenticazione;
+- accesso amministrativo con ruolo member;
+- modifica dei ruoli con administrator e master administrator;
+- tentativo di modificare il proprio ruolo;
+- accesso di un member alla segnalazione di un altro utente;
+- comportamento dei form rispetto a richieste CSRF;
+- header HTTP restituiti dall'applicazione;
+- assenza di segreti nel repository Git.
 
-### 11.2 Adminisztratív napló – `audit_logs`
+## 15. Stato e limitazioni
 
-Az `audit_logs` tábla az adminisztratív és jogosultságkezelési műveleteket tárolja.
+Le password hash, Flask-Login, i controlli di ruolo, le query parametrizzate e la separazione tra AI e logica applicativa sono presenti nel progetto.
 
-Példák:
-- member felhasználó operator szerepkörbe léptetése;
-- administrator jogosultság kiosztása;
-- felhasználó aktiválása vagy deaktiválása;
-- egyéb fontos adminisztratív műveletek.
-
-A tábla főbb mezői:
-- `id`
-- `actor_id`
-- `target_user_id`
-- `action`
-- `details`
-- `created_at`
-
-Az `actor_id` azonosítja a műveletet végrehajtó felhasználót.
-
-A `target_user_id` az érintett felhasználót azonosítja, ha a műveletnek van ilyen célpontja.
-
-A két mező a `users` táblához kapcsolódik idegen kulccsal.
-
-### 11.3 Naplóbejegyzések védelme
-
-Az adminisztratív naplóbejegyzések nem törölhetők normál administrator jogosultsággal.
-
-A naplókat csak megfelelő jogosultsággal lehet megtekinteni.
-
-A naplózás célja a fontos műveletek visszakövethetősége.
-
-## 12. Biztonsági HTTP-fejlécek
-
-Az alkalmazásnak megfelelő HTTP biztonsági fejléceket kell beállítania.
-
-Legalább az alábbi fejléc alkalmazandó:
-
-`X-Content-Type-Options: nosniff`
-
-További javasolt fejlécek:
-- `X-Frame-Options: DENY`
-- megfelelő `Content-Security-Policy`, amennyiben az alkalmazás erőforrásaihoz igazítható.
-
-A fejléceket Flask `after_request` kezelővel lehet beállítani.
-
-## 13. Adatbázis biztonsága
-
-Az SQLite adatbázisfájlt nem szabad nyilvánosan elérhetővé tenni.
-
-A fájlt a projekt `data/` mappájában kell tárolni.
-
-A hozzáférést a szerveralkalmazásnak kell kezelnie.
-
-Az adatbázisban:
-- idegen kulcsokat kell használni;
-- egyedi mezőket megfelelően kell védeni;
-- paraméterezett SQL-lekérdezéseket kell alkalmazni;
-- szükséges adatkapcsolatokat és megszorításokat kell beállítani.
-
-## 14. Biztonsági ellenőrzések tesztelése
-
-A biztonsági követelményeket automatizált tesztekkel is ellenőrizni kell.
-
-Kiemelt tesztesetek:
-- bejelentkezés nélküli hozzáférés elutasítása;
-- hibás jelszó elutasítása;
-- szerepkör jogosulatlan módosításának elutasítása;
-- más felhasználó ticketjéhez történő hozzáférés elutasítása;
-- jogosulatlan adminisztratív művelet elutasítása;
-- ticketesemények megfelelő naplózása;
-- adminisztratív műveletek megfelelő naplózása;
-- adminisztratív napló törlésének tiltása normál administrator számára.
-
-## 15. Biztonsági elfogadási feltételek
-
-A projekt akkor tekinthető megfelelően védettnek, ha:
-- a jelszavak hash-elve tárolódnak;
-- a hitelesítés működik;
-- a védett útvonalak megfelelő jogosultságellenőrzést használnak;
-- a szerepkörök szerveroldalon kerülnek ellenőrzésre;
-- a felhasználói adatok elkülönítése biztosított;
-- az SQL-lekérdezések paraméterezettek;
-- a CSRF-védelem működik;
-- a titkos adatok nem kerülnek a GitHub repositoryba;
-- az AI-integráció nem kerülheti meg az alkalmazás biztonsági szabályait;
-- a ticketesemények a `ticket_events` táblába kerülnek;
-- az adminisztratív műveletek az `audit_logs` táblába kerülnek;
-- a biztonsági tesztek sikeresen lefutnak.
+La suite automatizzata attuale contiene 5 test e non dimostra la copertura completa di tutte le misure di sicurezza. CSRF, header HTTP e alcuni scenari di isolamento richiedono verifiche specifiche.
 
 ---
 
-**Dokumentum vége**
+**Fine del documento**
