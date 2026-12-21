@@ -76,6 +76,7 @@ def manage_tickets():
 
     search = request.args.get("search", "").strip()
     status = request.args.get("status", "").strip()
+    priority = request.args.get("priority", "").strip()
     creator_id = request.args.get("creator_id", "").strip()
     operator_id = request.args.get("operator_id", "").strip()
     date_from = request.args.get("date_from", "").strip()
@@ -92,6 +93,7 @@ def manage_tickets():
     tickets = TicketService().get_all_tickets(
         search=search,
         status=status,
+        priority=priority,
         creator_id=creator_id,
         operator_id=operator_id,
         date_from=date_from,
@@ -103,6 +105,7 @@ def manage_tickets():
         tickets=tickets,
         search=search,
         selected_status=status,
+        selected_priority=priority,
         selected_creator=creator_id,
         selected_operator=operator_id,
         date_from=date_from,
