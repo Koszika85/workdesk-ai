@@ -1,8 +1,8 @@
-"""A hozzáférési jogosultságok tesztjei."""
+"""Test delle autorizzazioni di accesso."""
 
 
 def test_dashboard_requires_login(client):
-    """Ellenőrzi, hogy a dashboard bejelentkezést igényel."""
+    """Verifica che la dashboard richieda l'autenticazione."""
 
     response = client.get("/dashboard")
 
@@ -11,7 +11,7 @@ def test_dashboard_requires_login(client):
 
 
 def test_member_cannot_access_admin_test(client):
-    """Ellenőrzi, hogy a member nem férhet hozzá az adminisztrációhoz."""
+    """Verifica che un utente con ruolo member non possa accedere alle funzioni di amministrazione."""
 
     client.post(
         "/auth/register",
