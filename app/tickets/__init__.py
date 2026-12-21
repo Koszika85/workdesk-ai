@@ -1,4 +1,4 @@
-"""A jegykezelő Blueprint inicializálását végző modul."""
+"""Modulo per l'inizializzazione del Blueprint di gestione delle segnalazioni."""
 
 from flask import Blueprint
 
