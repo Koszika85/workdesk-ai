@@ -1,1 +1,1 @@
-"""Test per il servizio di analisi AI; casi da ampliare."""
+"""Az AI-szolgáltatás tesztjeit tartalmazó modul."""
