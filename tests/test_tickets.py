@@ -1,1 +1,1 @@
-"""Test per la gestione delle segnalazioni; casi da ampliare."""
+"""A jegykezelés tesztjeit tartalmazó modul."""
