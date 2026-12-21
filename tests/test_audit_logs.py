@@ -1,1 +1,1 @@
-"""Az adminisztratív naplózás tesztjeit tartalmazó modul."""
+"""Modulo contenente i test della registrazione amministrativa."""
