@@ -1,149 +1,103 @@
-# WorkDesk AI – állapotátadás
+# WorkDesk AI – Passaggio di consegne
 
-**Dátum:** 2026-12-21  
-**Helyi projekt:** `C:\src\Progetti_python\workdesk-ai`  
-**GitHub:** [Koszika85/workdesk-ai](https://github.com/Koszika85/workdesk-ai)  
+**Data di aggiornamento:** 21 dicembre 2026  
+**Repository:** [Koszika85/workdesk-ai](https://github.com/Koszika85/workdesk-ai)  
 **Branch:** `main`  
-**Fejlesztési napló:** `docs/FEJLESZTESI_NAPLO.md`
+**Registro attività:** `docs/FEJLESZTESI_NAPLO.md`
 
-Ez a dokumentum a 2026-12-21-i munkamenet során ellenőrzött állapotot rögzíti. Csak a ténylegesen megvalósított vagy ellenőrzött funkciókat jelöli késznek.
+Questo documento riassume lo stato del progetto e le verifiche registrate. Distingue le funzionalità implementate da quelle che richiedono ancora un controllo.
 
-## 1. Projekt célja és architektúra
+## 1. Obiettivo e architettura
 
-A WorkDesk AI egy belső vállalati ticketkezelő MVP AI-támogatással.
+WorkDesk AI è un MVP web per la gestione delle segnalazioni interne aziendali con supporto dell'intelligenza artificiale.
 
-Fő funkciók:
-- Felhasználókezelés és szerepkörök.
-- Ticketkezelés.
-- AI-alapú kategória- és prioritásjavaslat.
-- Automatikus operátorkiosztás.
-- Állapot- és eseménykövetés.
-- Vezetői Dashboard.
-- Adat-alapú Markdown-jelentés.
+Tecnologie principali: Python 3.12, Flask, Flask-Login, SQLite, OpenAI Python SDK e Ollama.
 
-Technológia: Python 3.12, Flask, SQLite, Ollama.
+Struttura: Application Factory, Blueprint, Repository e servizi applicativi.
 
-Architektúra: Application Factory, Blueprint-ek, Repository és Service rétegek.
+## 2. Funzionalità implementate
 
-## 2. Elkészült funkciók
+### Autenticazione e utenti
+- Registrazione pubblica, accesso e disconnessione.
+- Flask-Login e hash delle password tramite Werkzeug.
+- Ruoli: `member`, `operator`, `administrator`, `master_administrator`.
+- I nuovi account ricevono automaticamente il ruolo `member`.
+- L'elenco amministrativo non mostra gli hash delle password.
+- L'administrator può promuovere un member a operator.
+- Il master administrator può assegnare il ruolo administrator.
+- Un utente non può modificare il proprio ruolo tramite la normale gestione utenti.
 
-### Autentikáció és felhasználókezelés
-- Regisztráció, bejelentkezés és kijelentkezés.
-- Flask-Login integráció és Werkzeug jelszóhash.
-- Szerepkörök: `member`, `operator`, `administrator`, `master_administrator`.
-- Új regisztrált felhasználó alapértelmezett szerepköre `member`.
-- Admin felhasználólista jelszóhash-ek megjelenítése nélkül.
-- Korlátozott szerepkörmódosítás.
-- Saját szerepkör módosítása tiltott.
+### Segnalazioni
+- Creazione con titolo e descrizione.
+- Elenco personale e pagina di dettaglio.
+- Il member può consultare solo le proprie segnalazioni nei flussi verificati.
+- Interfaccia operativa disponibile tramite `/tickets/manage`.
+- Registrazione degli eventi di creazione, assegnazione e modifica dello stato.
 
-### Ticketkezelés
-- Ticket létrehozása cím és részletes leírás mezővel.
-- Ticketlista és részletező oldal.
-- Member csak a saját ticketjeit látja.
-- Operátori kezelőfelület: `/tickets/manage`.
-- Ticket létrehozásakor `created` esemény rögzül.
+### Analisi AI
+- Integrazione con Ollama tramite endpoint compatibile con le API OpenAI.
+- Suggerimento di categoria, priorità e breve motivazione in italiano.
+- Gestione degli errori AI senza bloccare automaticamente la creazione della segnalazione.
 
-### AI-integráció
-- Ollama OpenAI-kompatibilis API használata.
-- AI-alapú ticketfeldolgozás és kategória-/prioritásjavaslat.
-- AI-hiba esetén a hibakezelés naplózza a problémát; az AI-elemzés hibája nem akadályozza meg automatikusan a ticket létrehozását.
+### Assegnazione e stati
+- Assegnazione automatica agli operatori attivi.
+- Priorità all'operatore con il minor numero di segnalazioni attive.
+- In caso di parità viene considerata la data dell'ultima assegnazione.
+- Stati: `open`, `in_progress`, `closed`.
+- La modifica dello stato viene registrata in `ticket_events`.
 
-### Automatikus operátorkiosztás
-- Aktív operátorok közötti automatikus választás.
-- Elsődleges szempont a legkevesebb aktív ticket.
-- Döntetlennél a korábbi kiosztási idő alapján történik a választás.
-- A kiválasztott operátor a ticket `assigned_to` mezőjébe kerül.
-- A kiosztás `assigned` eseményt rögzít.
+### Dashboard e report
+- Dashboard con statistiche.
+- Report gestionale scaricabile in formato Markdown da `/dashboard/report`.
+- Il download è limitato ai ruoli autorizzati.
 
-### Státuszkezelés
-- Engedélyezett státuszok: `open`, `in_progress`, `closed`.
-- Operátor, administrator és master administrator módosíthat státuszt.
-- A státuszváltozás `status_changed` eseményt rögzít.
-- Lezáráskor a `closed_at` kitöltődik, újranyitáskor `NULL` lesz.
+### Invio del modulo
+- Dopo l'invio il pulsante viene disabilitato e viene mostrato un indicatore di elaborazione.
+- È una protezione lato client; non è stata implementata una protezione server-side tramite idempotency token.
 
-### Vezetői Dashboard és jelentés
-- Vezetői statisztikák megjelenítése.
-- Markdown-jelentés letöltése a `/dashboard/report` útvonalon.
-- A jelentésletöltés csak operator, administrator és master_administrator szerepkörrel érhető el.
-- A member számára a jelentésletöltő gomb nem jelenik meg.
+## 3. Dati di test
 
-### Beküldőgomb ismétlésvédelme
-- A beküldés után a gomb letiltódik.
-- Feldolgozási visszajelzés és spinner jelenik meg.
-- Ez kliensoldali védelem; szerveroldali idempotencia-védelem nem készült az MVP-ben.
+L'ambiente locale di sviluppo contiene account di test per i diversi ruoli. Le credenziali non vengono riportate nella documentazione versionata.
 
-## 3. Fejlesztői tesztadatok
+Il database di test pytest è separato dal database locale di sviluppo.
 
-A helyi adatbázisban ellenőrzött fiókok:
+## 4. Controlli automatici registrati
 
-| Felhasználónév | E-mail | Szerepkör |
-|---|---|---|
-| `tesztuser` | `teszt@example.com` | `operator` |
-| `admin_teszt` | `admin@example.com` | `administrator` |
-| `master_teszt` | `master@example.com` | `master_administrator` |
-| `member_teszt` | `member@example.com` | `member` |
-
-Jelszavakat és titkokat nem dokumentálunk.
-
-A pytest külön ideiglenes adatbázist használ, így a fejlesztői adatbázist nem módosítja.
-
-## 4. Automatizált ellenőrzések
-
-| Ellenőrzés | Eredmény |
+| Controllo | Ultimo risultato registrato |
 |---|---|
-| `ruff check .` | Sikeres |
-| `black --check .` | Sikeres, 28 fájl változatlan |
-| `python -m pytest -v` | 5 teszt sikeres |
+| `ruff check .` | Superato |
+| `black --check .` | Superato, 28 file invariati |
+| `python -m pytest -v` | 5 test superati |
 
-### Tesztek tartalma
-- Regisztráció és alapértelmezett member szerepkör.
-- Jelszóhash ellenőrzése.
-- Sikeres bejelentkezés.
-- Hibás jelszó elutasítása.
-- Bejelentkezés nélküli Dashboard-hozzáférés tiltása.
-- Member adminisztrációs hozzáférésének tiltása (403).
+I test verificano alcuni flussi di registrazione, password, accesso e autorizzazioni. Non coprono tutte le funzionalità dell'applicazione.
 
-A tesztcsomag jelenlegi eredménye 5 sikeres teszt. Ez nem jelenti az összes funkció teljes automatizált lefedettségét.
+## 5. Punti ancora da verificare
 
-## 5. Ismert korlátok és további ellenőrzések
+1. Eseguire il test manuale completo dei flussi prima della presentazione.
+2. Verificare ulteriormente i casi di accesso alle segnalazioni e i permessi degli operatori.
+3. Verificare separatamente CSRF e header HTTP di sicurezza: non considerarli implementati senza una prova.
+4. Verificare la configurazione effettiva di GitHub Actions, se richiesta.
+5. Ripetere Ruff, Black e pytest dopo aver scaricato gli ultimi aggiornamenti.
 
-1. A teljes alkalmazás végső manuális bemutatótesztje még szükséges.
-2. A jogosultsági és adat-hozzáférési esetek további célzott ellenőrzése hasznos lehet.
-3. A részleg szerinti hozzáférés teljes körű ellenőrzése még nem igazolt.
-4. A CSRF-védelem külön ellenőrzése még szükséges.
-5. A beküldőgomb ismétlésvédelme csak kliensoldali.
-6. GitHub Actions CI működése nincs igazolva.
+## 6. Database e file locali
 
-Ezeket a korlátokat az MVP határidejének figyelembevételével kell kezelni; új, nagy funkciók bevezetése helyett a stabilitás és a bemutathatóság az elsődleges.
+Il database di sviluppo è `data/workdesk.db` e non viene caricato su GitHub.
 
-## 6. Git és biztonsági mentések
+Anche `.env`, `.venv/`, cache, bytecode e copie locali del database sono esclusi dal controllo versione. Non eliminare né sostituire il database locale durante il normale aggiornamento.
 
-- A GitHub `main` ágán korábban már volt sikeres feltöltés.
-- A jelenlegi, 2026-12-21-i módosítások még nincsenek commitolva és pusholva.
-- A `.gitignore` kizárja a fejlesztői adatbázist és a helyi backupokat.
-- A két helyi mentés:
-  - `data/workdesk_before_ai_reason.bak`
-  - `data/workdesk_before_category.bak`
-- A két `.bak` fájl helyben marad, de nem kerül verziókezelésbe.
-- A `.env`, `.venv/`, cache és Python bytecode fájlok szintén ki vannak zárva.
+## 7. Stato della documentazione su GitHub
 
-A fejlesztői SQLite-adatbázis: `data/workdesk.db`. Nem kerül GitHubra.
+La documentazione di progetto è stata aggiornata in italiano e allineata, dove necessario, allo schema e alle funzionalità effettive dell'MVP.
 
-## 7. Következő lépések
+I documenti di pianificazione sono identificati come tali; le funzionalità non implementate sono indicate esplicitamente come future o da verificare.
 
-1. A dokumentáció véglegesítése.
-2. A dokumentáció és a tényleges projektállapot összevetése.
-3. Végső Git diff ellenőrzés.
-4. Commit készítése.
-5. Push a GitHub `main` ágára.
-6. A GitHub repository végső ellenőrzése.
-7. A projekt bemutatásának előkészítése.
+Le modifiche documentali e i docstring aggiornati si trovano sul branch remoto `main`. Il repository locale deve essere aggiornato con un pull prima di riprendere lo sviluppo.
 
-## 8. Munkamódszer
+## 8. Metodo di lavoro
 
-- Magyar magyarázat, rövid célmagyarázat a kód előtt.
-- Egyszerre egy kicsi, ellenőrizhető lépés.
-- Módosítás előtt ellenőrizzük a meglévő kódot.
-- Minden Python modulhoz, osztályhoz, függvényhez és metódushoz rövid magyar docstring szükséges.
-- A változó- és függvénynevek angolul maradjanak.
-- Kerüljük a fölösleges absztrakciót és a határidőn túli túltervezést.
+- Spiegazioni in ungherese.
+- Un piccolo passaggio verificabile alla volta.
+- Prima di modificare un file, controllare il contenuto esistente.
+- Docstring brevi in ungherese per moduli, classi e funzioni Python.
+- Nomi di variabili, funzioni e campi tecnici in inglese.
+- Evitare astrazioni e funzionalità non necessarie per l'MVP.
