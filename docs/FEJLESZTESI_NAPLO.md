@@ -130,11 +130,11 @@ Questa è un'attività pianificata: non deve essere indicata come funzionalità 
 - [x] Docstring mancanti individuati e integrati.
 
 ### Ancora da verificare
-- [ ] Esecuzione locale di Ruff, Black e pytest dopo il pull degli aggiornamenti.
+- [x] Esecuzione locale di Ruff, Black e pytest dopo gli ultimi aggiornamenti: 26 test superati, Ruff senza errori e Black senza file da riformattare.
 - [ ] Verifica manuale finale di tutti i flussi principali.
 - [ ] Controllo specifico di CSRF e header HTTP di sicurezza.
 - [ ] Verifica dell'eventuale workflow GitHub Actions.
-- [ ] Controllo finale dello stato Git locale dopo il pull.
+- [x] Verifica della sincronizzazione Git locale: il branch `main` è allineato con `origin/main`. Il file `sugo.md` resta non tracciato e non è incluso nel repository.
 
 ## Regole permanenti di sviluppo
 
