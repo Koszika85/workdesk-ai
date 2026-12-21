@@ -16,7 +16,7 @@ class Config:
         str(BASE_DIR / "data" / "workdesk.db"),
     )
 
-    # AI beállítások – helyi Ollama
+    # Configurazione AI – Ollama locale
     AI_BASE_URL = os.getenv(
         "AI_BASE_URL",
         "http://localhost:11434/v1",
