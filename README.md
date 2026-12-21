@@ -11,6 +11,7 @@ Il sistema utilizza l'intelligenza artificiale per classificare le segnalazioni,
 ## Funzionalità principali
 
 - **Gestione degli utenti:** registrazione, accesso e disconnessione.
+- **Registro delle attività amministrative:** tracciamento delle modifiche ai ruoli e consultazione riservata agli amministratori.
 - **Ruoli e autorizzazioni:** `member`, `operator`, `administrator`, `master_administrator`.
 - **Gestione delle segnalazioni:** creazione, elenco e visualizzazione dei dettagli.
 - **Analisi AI:** suggerimento di categoria, priorità e motivazione tramite API compatibili con OpenAI.
@@ -106,7 +107,7 @@ Verificare la formattazione con Black:
 black --check .
 ```
 
-**Nota:** il progetto dispone attualmente di 5 test automatizzati. Questi test non coprono tutte le funzionalità dell'applicazione. Le altre funzionalità sono state verificate anche manualmente.
+**Nota:** il progetto dispone attualmente di 26 test automatizzati superati. I test verificano i principali flussi applicativi, ma non coprono tutte le funzionalità. Le altre funzionalità sono state verificate anche manualmente.
 
 ## Documentazione
 
