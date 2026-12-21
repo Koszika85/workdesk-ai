@@ -1,13 +1,13 @@
-"""Az adatbázis-műveleteket kezelő repository osztályokat tartalmazó modul."""
+"""Modulo contenente le classi repository per la gestione delle operazioni sul database."""
 
 from app.database import get_db
 
 
 class UserRepository:
-    """A felhasználók adatbázis-műveleteit kezeli."""
+    """Gestisce le operazioni sul database relative agli utenti."""
 
     def get_by_id(self, user_id):
-        """Megkeresi a felhasználót azonosító alapján."""
+        """Cerca un utente in base al suo ID."""
 
         db = get_db()
 
@@ -17,7 +17,7 @@ class UserRepository:
         ).fetchone()
 
     def get_by_email(self, email):
-        """Megkeresi a felhasználót e-mail-cím alapján."""
+        """Cerca un utente in base all'indirizzo e-mail."""
 
         db = get_db()
 
@@ -27,7 +27,7 @@ class UserRepository:
         ).fetchone()
 
     def get_by_username(self, username):
-        """Megkeresi a felhasználót felhasználónév alapján."""
+        """Cerca un utente in base al nome utente."""
 
         db = get_db()
 
@@ -37,7 +37,7 @@ class UserRepository:
         ).fetchone()
 
     def get_all(self):
-        """Lekéri az összes felhasználót a jelszóhash nélkül."""
+        """Recupera tutti gli utenti senza includere gli hash delle password."""
 
         db = get_db()
 
@@ -49,7 +49,7 @@ class UserRepository:
             """).fetchall()
 
     def get_operators(self):
-        """Lekéri az aktív operátorokat."""
+        """Recupera gli operatori attivi."""
 
         db = get_db()
 
@@ -62,7 +62,7 @@ class UserRepository:
             """).fetchall()
 
     def update_role(self, user_id, role):
-        """Módosítja egy felhasználó szerepkörét."""
+        """Modifica il ruolo di un utente."""
 
         db = get_db()
 
@@ -74,7 +74,7 @@ class UserRepository:
         db.commit()
 
     def create(self, username, email, password_hash, role="member"):
-        """Létrehoz egy új felhasználót az adatbázisban."""
+        """Crea un nuovo utente nel database."""
 
         db = get_db()
 
@@ -92,17 +92,17 @@ class UserRepository:
 
 
 class DepartmentRepository:
-    """A vállalati részlegek adatbázis-műveleteit kezeli."""
+    """Gestisce le operazioni sul database relative ai reparti aziendali."""
 
     def get_all(self):
-        """Lekéri az összes részleget név szerinti sorrendben."""
+        """Recupera tutti i reparti in ordine alfabetico."""
 
         db = get_db()
 
         return db.execute("SELECT * FROM departments ORDER BY name").fetchall()
 
     def get_by_id(self, department_id):
-        """Megkeresi a részleget azonosító alapján."""
+        """Cerca un reparto in base al suo ID."""
 
         db = get_db()
 
@@ -112,7 +112,7 @@ class DepartmentRepository:
         ).fetchone()
 
     def create(self, name, description=None):
-        """Létrehoz egy új részleget az adatbázisban."""
+        """Crea un nuovo reparto nel database."""
 
         db = get_db()
 
@@ -130,7 +130,7 @@ class DepartmentRepository:
 
 
 class TicketRepository:
-    """A jegyek adatbázis-műveleteit kezeli."""
+    """Gestisce le operazioni sul database relative alle segnalazioni."""
 
     def create(
         self,
@@ -143,7 +143,7 @@ class TicketRepository:
         ai_reason=None,
         target_at=None,
     ):
-        """Létrehoz egy új jegyet az adatbázisban."""
+        """Crea una nuova segnalazione nel database."""
 
         db = get_db()
 
@@ -178,7 +178,7 @@ class TicketRepository:
         return cursor.lastrowid
 
     def get_by_id(self, ticket_id):
-        """Megkeresi a jegyet azonosító alapján."""
+        """Cerca una segnalazione in base al suo ID."""
 
         db = get_db()
 
@@ -188,7 +188,7 @@ class TicketRepository:
         ).fetchone()
 
     def get_by_creator(self, user_id):
-        """Lekéri az adott felhasználó által létrehozott jegyeket."""
+        """Recupera le segnalazioni create dall'utente specificato."""
 
         db = get_db()
 
@@ -202,7 +202,7 @@ class TicketRepository:
         ).fetchall()
 
     def get_all(self, search="", status=""):
-        """Lekéri a szűrési feltételeknek megfelelő bejelentéseket."""
+        """Recupera le segnalazioni che soddisfano i criteri di filtro."""
 
         db = get_db()
 
@@ -222,7 +222,7 @@ class TicketRepository:
         ).fetchall()
 
     def get_dashboard_stats(self):
-        """Lekéri a vezetői vezérlőpulthoz szükséges statisztikákat."""
+        """Recupera le statistiche necessarie per la dashboard gestionale."""
 
         db = get_db()
 
@@ -238,7 +238,7 @@ class TicketRepository:
             """).fetchone()
 
     def count_active_by_operator(self, operator_id):
-        """Megszámolja az operátor aktív bejelentéseit."""
+        """Conta le segnalazioni attive assegnate all'operatore."""
 
         db = get_db()
 
@@ -255,7 +255,7 @@ class TicketRepository:
         return result["total"]
 
     def get_last_assignment(self, operator_id):
-        """Lekéri az operátor utolsó bejelentésének kiosztási idejét."""
+        """Recupera la data dell'ultima assegnazione effettuata all'operatore."""
 
         db = get_db()
 
@@ -270,7 +270,7 @@ class TicketRepository:
         ).fetchone()["last_assignment"]
 
     def assign_operator(self, ticket_id, operator_id):
-        """Hozzárendeli a kiválasztott operátort a bejelentéshez."""
+        """Assegna l'operatore selezionato alla segnalazione."""
 
         db = get_db()
 
@@ -286,7 +286,7 @@ class TicketRepository:
         db.commit()
 
     def update_status(self, ticket_id, status):
-        """Módosítja a bejelentés állapotát."""
+        """Modifica lo stato della segnalazione."""
 
         db = get_db()
 
@@ -307,10 +307,10 @@ class TicketRepository:
 
 
 class TicketEventRepository:
-    """A jegyekhez kapcsolódó eseményeket kezeli."""
+    """Gestisce gli eventi associati alle segnalazioni."""
 
     def create(self, ticket_id, user_id, event_type, description):
-        """Új eseményt rögzít egy jegyhez."""
+        """Registra un nuovo evento per una segnalazione."""
 
         db = get_db()
 
@@ -332,7 +332,7 @@ class TicketEventRepository:
         return cursor.lastrowid
 
     def get_by_ticket(self, ticket_id):
-        """Lekéri egy jegy összes eseményét időrendi sorrendben."""
+        """Recupera tutti gli eventi di una segnalazione in ordine cronologico."""
 
         db = get_db()
 
@@ -347,7 +347,7 @@ class TicketEventRepository:
 
 
 class AuditLogRepository:
-    """A rendszer adminisztratív naplóbejegyzéseit kezeli."""
+    """Gestisce le voci del registro amministrativo del sistema."""
 
     def create(
         self,
@@ -357,7 +357,7 @@ class AuditLogRepository:
         target_id=None,
         details=None,
     ):
-        """Új adminisztratív naplóbejegyzést hoz létre."""
+        """Crea una nuova voce nel registro amministrativo."""
 
         db = get_db()
 
@@ -380,7 +380,7 @@ class AuditLogRepository:
         return cursor.lastrowid
 
     def get_all(self):
-        """Lekéri az összes naplóbejegyzést időrendi sorrendben."""
+        """Recupera tutte le voci del registro in ordine cronologico."""
 
         db = get_db()
 
