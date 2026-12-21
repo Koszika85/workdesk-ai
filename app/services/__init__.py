@@ -1,1 +1,1 @@
-"""Az alkalmazás üzleti logikáját megvalósító szolgáltatáscsomag."""
+"""Pacchetto dei servizi che implementano la logica applicativa."""
