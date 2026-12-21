@@ -102,6 +102,18 @@ I test verificano i principali flussi di autenticazione, autorizzazione, reposit
 
 ## Stato attuale
 
+### Prossima attività di sviluppo
+
+**Integrazione completa della gestione dei reparti.** La tabella `departments`, il modello `Department`, `DepartmentRepository` e i campi `department_id` nelle tabelle `users` e `tickets` sono già predisposti. La funzionalità non è però ancora integrata nell'interfaccia amministrativa e nei flussi applicativi completi.
+
+Le attività previste sono:
+- creare l'interfaccia amministrativa per consultare e creare i reparti;
+- consentire agli amministratori di assegnare e modificare il reparto degli utenti;
+- integrare il reparto nel flusso di creazione e gestione delle segnalazioni;
+- aggiungere test automatici e verifiche manuali per le nuove regole.
+
+Questa è un'attività pianificata: non deve essere indicata come funzionalità già completata.
+
 ### Completato o presente nell'MVP
 - [x] Application Factory e Blueprint.
 - [x] Registrazione, accesso e disconnessione.
