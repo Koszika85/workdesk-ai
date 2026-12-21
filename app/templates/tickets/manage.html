@@ -37,7 +37,17 @@
                                 <option value="closed" {% if selected_status == "closed" %}selected{% endif %}>Chiusa</option>
                             </select>
                         </th>
-                        <th scope="col">Priorità</th>
+                        <th scope="col" style="min-width: 150px;">
+                            Priorità
+                            <select class="form-select form-select-sm mt-2" name="priority" aria-label="Filtra per priorità">
+                                <option value="">Tutte</option>
+                                <option value="low" {% if selected_priority == "low" %}selected{% endif %}>Bassa</option>
+                                <option value="medium" {% if selected_priority == "medium" %}selected{% endif %}>Media</option>
+                                <option value="normal" {% if selected_priority == "normal" %}selected{% endif %}>Normale</option>
+                                <option value="high" {% if selected_priority == "high" %}selected{% endif %}>Alta</option>
+                                <option value="urgent" {% if selected_priority == "urgent" %}selected{% endif %}>Urgente</option>
+                            </select>
+                        </th>
                         <th scope="col" style="min-width: 170px;">
                             Creato da
                             <select class="form-select form-select-sm mt-2" name="creator_id" aria-label="Filtra per creatore">
@@ -62,25 +72,15 @@
                         </th>
                         <th scope="col" style="min-width: 165px;">
                             Data di creazione
-                            <div class="mt-2">
-                                <label for="date_from" class="form-label small mb-1">Da</label>
-                                <input
-                                    type="date"
-                                    class="form-control form-control-sm mb-2"
-                                    id="date_from"
-                                    name="date_from"
-                                    value="{{ date_from }}"
-                                    aria-label="Data di creazione da"
-                                >
-                                <label for="date_to" class="form-label small mb-1">A</label>
-                                <input
-                                    type="date"
-                                    class="form-control form-control-sm"
-                                    id="date_to"
-                                    name="date_to"
-                                    value="{{ date_to }}"
-                                    aria-label="Data di creazione a"
-                                >
+                            <div class="d-flex gap-1 mt-2">
+                                <div class="flex-fill">
+                                    <label for="date_from" class="form-label small mb-1">Da</label>
+                                    <input type="date" class="form-control form-control-sm" id="date_from" name="date_from" value="{{ date_from }}" aria-label="Data di creazione da">
+                                </div>
+                                <div class="flex-fill">
+                                    <label for="date_to" class="form-label small mb-1">A</label>
+                                    <input type="date" class="form-control form-control-sm" id="date_to" name="date_to" value="{{ date_to }}" aria-label="Data di creazione a">
+                                </div>
                             </div>
                         </th>
                     </tr>
