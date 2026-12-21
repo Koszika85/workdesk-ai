@@ -1,306 +1,290 @@
-# WorkDesk AI – Fejlesztési terv
+# WorkDesk AI – Piano di sviluppo
 
-## 1. A fejlesztés célja
+**Tipo di documento:** piano di pianificazione iniziale  
+**Nota sullo stato:** questo documento descrive il piano originario di sviluppo dell'MVP. Non costituisce una specifica di funzionalità future né una dichiarazione che tutte le attività pianificate siano state realizzate. Per lo stato effettivo del progetto fare riferimento a `01_PROJEKTLEIRAS.md` e al registro delle attività.
 
-A fejlesztési terv célja a WorkDesk AI működő MVP-változatának elkészítése négy munkanap alatt.
+## 1. Obiettivo dello sviluppo
 
-A fejlesztés során elsődleges szempont a tanfolyamon tanult technológiák és architekturális megoldások alkalmazása.
+L'obiettivo iniziale era realizzare una versione MVP funzionante di WorkDesk AI in quattro giornate di lavoro.
 
-A projektet modulárisan, biztonságosan és tesztelhető módon kell felépíteni.
+Durante lo sviluppo, la priorità è stata applicare le tecnologie e le soluzioni architetturali studiate nel corso.
 
-A fejlesztés során nem a funkciók mennyisége, hanem a kötelező követelmények helyes és működő megvalósítása az elsődleges.
+Il progetto doveva essere modulare, sicuro e verificabile. La priorità non era il numero di funzionalità, ma la corretta implementazione dei requisiti essenziali.
 
-## 2. Fejlesztési alapelvek
+## 2. Principi di sviluppo
 
-A teljes fejlesztési folyamat során az alábbi szabályokat kell betartani:
+I principi di riferimento erano:
 
-- A tanfolyami követelmények elsőbbséget élveznek.
-- A projekt Application Factory mintát használ.
-- A funkcionális modulokat Flask Blueprints segítségével kell elkülöníteni.
-- Az adatbázis-műveleteket Repository réteg kezeli.
-- Az AI-integráció külön `AIService` osztályba kerül.
-- A jelszavak kizárólag hash formájában tárolhatók.
-- A jogosultságokat minden esetben szerveroldalon kell ellenőrizni.
-- A felhasználói adatok elkülönítése `user_id` alapú szűréssel történik.
-- Az SQL-lekérdezések paraméterezettek.
-- A titkos adatokat környezeti változókban kell tárolni.
-- A fejlesztés során rendszeres Git-mentéseket kell készíteni.
-- Minden fontos funkciót tesztelni kell.
-- A kódnak meg kell felelnie a PEP 8 irányelveknek.
+- Dare priorità ai requisiti del corso.
+- Utilizzare il pattern Application Factory.
+- Separare i moduli funzionali tramite Flask Blueprint.
+- Gestire l'accesso ai dati attraverso il livello Repository.
+- Separare l'integrazione AI nella classe `AIService`.
+- Memorizzare le password esclusivamente sotto forma di hash.
+- Verificare sempre le autorizzazioni lato server.
+- Isolare i dati degli utenti tramite filtri basati su `user_id`.
+- Utilizzare query SQL parametrizzate.
+- Conservare i dati segreti nelle variabili d'ambiente.
+- Utilizzare Git regolarmente per il controllo delle versioni.
+- Verificare le funzionalità importanti con test.
+- Mantenere il codice coerente con le convenzioni PEP 8.
 
-## 3. Első nap – Projektalapok és autentikáció
+## 3. Prima giornata – Fondamenta del progetto e autenticazione
 
-### 3.1. Projektkörnyezet kialakítása
+### 3.1. Preparazione dell'ambiente
 
-Feladatok:
+Attività previste:
 
-- Projekt virtuális környezetének létrehozása.
-- Szükséges Python-csomagok telepítése.
-- `requirements.txt` létrehozása.
-- `.gitignore` beállítása.
-- Projektmappák kialakítása.
+- Creazione dell'ambiente virtuale Python.
+- Installazione dei pacchetti necessari.
+- Preparazione di `requirements.txt`.
+- Configurazione di `.gitignore`.
+- Creazione della struttura delle directory.
 
-### 3.2. Alkalmazásarchitektúra
+### 3.2. Architettura dell'applicazione
 
-Feladatok:
+Attività previste:
 
-- Application Factory kialakítása `create_app()` függvénnyel.
-- Flask Blueprints létrehozása.
-- Konfigurációs rendszer kialakítása.
-- SQLite adatbázis inicializálása.
-- Adatbázis-kapcsolat kezelésének kialakítása.
-- Repository réteg alapjainak elkészítése.
+- Implementazione della funzione `create_app()` secondo il pattern Application Factory.
+- Creazione dei Flask Blueprint.
+- Configurazione centralizzata.
+- Inizializzazione del database SQLite.
+- Gestione delle connessioni al database.
+- Preparazione del livello Repository.
 
-### 3.3. Felhasználókezelés
+### 3.3. Gestione degli utenti
 
-Feladatok:
+Attività previste:
 
-- Felhasználói modell létrehozása.
-- Nyilvános regisztráció megvalósítása.
-- Új felhasználók automatikus `member` szerepköre.
-- Regisztrációs adatok szerveroldali validálása.
-- Jelszavak biztonságos hash-elése.
-- Bejelentkezés és kijelentkezés.
-- Munkamenetek kezelése.
-- Védett útvonalak kialakítása `@login_required` segítségével.
+- Creazione del modello utente.
+- Registrazione pubblica.
+- Assegnazione automatica del ruolo `member` ai nuovi utenti.
+- Validazione lato server dei dati di registrazione.
+- Hash sicuro delle password.
+- Accesso e disconnessione.
+- Gestione delle sessioni.
+- Protezione delle route tramite `@login_required`.
 
-### 3.4. Első napi ellenőrzési pont
+### 3.4. Criteri di verifica della prima giornata
 
-A nap végére:
+- L'applicazione si avvia.
+- Un utente può registrarsi.
+- Un utente può accedere e disconnettersi.
+- La password viene salvata come hash.
+- Il nuovo utente riceve automaticamente il ruolo `member`.
+- Le pagine protette non sono accessibili senza autenticazione.
 
-- Az alkalmazás elindul.
-- A felhasználó regisztrálhat.
-- A felhasználó be tud jelentkezni és ki tud jelentkezni.
-- A jelszó hash formában kerül az adatbázisba.
-- Az új felhasználó automatikusan `member` szerepkört kap.
-- A védett oldalak bejelentkezés nélkül nem érhetők el.
+## 4. Seconda giornata – Segnalazioni e autorizzazioni
 
-## 4. Második nap – Bejelentések és jogosultságok
+### 4.1. Database e relazioni
 
-### 4.1. Adatbázis és kapcsolatok
+Attività previste:
 
-Feladatok:
+- Definizione delle tabelle `users`, `departments`, `tickets`, `ticket_events` e `audit_logs`.
+- Definizione delle chiavi esterne e delle relazioni.
+- Utilizzo di query SQL parametrizzate.
 
-- A `users` tábla véglegesítése.
-- A `departments` tábla létrehozása.
-- A `tickets` tábla létrehozása.
-- A `ticket_events` tábla létrehozása a ticketek eseményeihez.
-- Az `audit_logs` tábla létrehozása az adminisztratív műveletekhez.
-- Az öt tábla közötti idegen kulcsok és kapcsolatok beállítása.
-- Paraméterezett SQL-lekérdezések alkalmazása.
+### 4.2. Gestione delle segnalazioni
 
-### 4.2. Bejelentések kezelése
+Attività previste:
 
-Feladatok:
+- Creazione di una nuova segnalazione.
+- Elenco delle segnalazioni.
+- Visualizzazione dei dettagli.
+- Modifica dello stato.
+- Gestione della priorità e della scadenza prevista.
+- Ricerca e filtri.
 
-- Új bejelentés létrehozása.
-- Bejelentések listázása.
-- Bejelentések részleteinek megtekintése.
-- Feladatok státuszának módosítása.
-- Prioritás és célidő kezelése.
-- Keresés és szűrés.
+### 4.3. Gestione dei ruoli
 
-### 4.3. Jogosultságkezelés
+Ruoli previsti:
 
-Feladatok:
+- `member`
+- `operator`
+- `administrator`
+- `master_administrator`
 
-- Member jogosultságok kialakítása.
-- Operator jogosultságok kialakítása.
-- Administrator jogosultságok kialakítása.
-- Master Administrator jogosultságok kialakítása.
-- Member felhasználók Operator szerepkörbe léptetése.
-- Administrator jogosultság kizárólag Master Administrator által történő kiosztása.
+Regole pianificate:
 
-### 4.4. Adatelkülönítés és eseménynapló
+- Un administrator può promuovere un member al ruolo operator.
+- Solo un master administrator può assegnare il ruolo administrator.
+- Le autorizzazioni devono essere verificate lato server.
 
-Feladatok:
+### 4.4. Isolamento dei dati e registrazione degli eventi
 
-- Szerveroldali `user_id` alapú adatszűrés.
-- Saját bejelentésekhez való hozzáférés biztosítása.
-- Operátorokhoz rendelt feladatok elkülönítése.
-- Adminisztrátori hozzáférések ellenőrzése.
-- Tickethez kapcsolódó műveletek rögzítése a `ticket_events` táblában.
-- Adminisztratív és jogosultságkezelési műveletek rögzítése az `audit_logs` táblában.
-- Annak ellenőrzése, hogy a két naplózási típus külön táblába kerül.
+Attività previste:
 
-### 4.5. Második napi ellenőrzési pont
+- Filtraggio lato server basato su `user_id`.
+- Accesso degli utenti alle proprie segnalazioni.
+- Controllo degli accessi alle segnalazioni assegnate agli operatori.
+- Verifica degli accessi amministrativi.
+- Registrazione delle operazioni relative alle segnalazioni in `ticket_events`.
+- Registrazione separata delle operazioni amministrative in `audit_logs`.
 
-A nap végére:
+### 4.5. Criteri di verifica della seconda giornata
 
-- A felhasználók létrehozhatnak bejelentéseket.
-- A feladatok megtekinthetők és módosíthatók.
-- A szerepköröknek megfelelő jogosultságok működnek.
-- A felhasználók nem férhetnek hozzá jogosulatlanul mások adataihoz.
-- A fontos műveletek bekerülnek az eseménynaplóba.
+- Gli utenti possono creare segnalazioni.
+- Le segnalazioni possono essere consultate e aggiornate secondo i permessi.
+- I ruoli applicano le autorizzazioni previste.
+- Gli utenti non possono consultare dati altrui senza autorizzazione.
+- Le operazioni importanti vengono registrate.
 
-## 5. Harmadik nap – AI-integráció és munkafolyamat
+## 5. Terza giornata – Integrazione AI e flusso di lavoro
 
-### 5.1. AIService kialakítása
+### 5.1. Preparazione di AIService
 
-Feladatok:
+Attività previste:
 
-- Külön `AIService` osztály létrehozása.
-- OpenRouter API-kapcsolat kialakítása.
-- API-kulcs betöltése környezeti változóból.
-- Hibakezelés és válaszellenőrzés kialakítása.
-- Az AI-válaszok feldolgozása.
+- Creazione della classe dedicata `AIService`.
+- Integrazione inizialmente pianificata con OpenRouter.
+- Caricamento della chiave API da una variabile d'ambiente.
+- Gestione degli errori e verifica delle risposte.
+- Elaborazione dei risultati AI.
 
-### 5.2. AI-funkciók
+**Stato attuale:** il progetto utilizza un endpoint compatibile con le API OpenAI e la configurazione di riferimento usa Ollama in locale. Il provider e il modello sono configurabili tramite variabili d'ambiente.
 
-Feladatok:
+### 5.2. Funzionalità AI pianificate
 
-- Bejelentések tartalmának elemzése.
-- Kategóriajavaslat készítése.
-- Prioritásjavaslat készítése.
-- Megfelelő részleg vagy felelős kiválasztásának támogatása.
-- Lezárási összefoglaló készítése.
+Il piano iniziale prevedeva:
 
-Az AI által készített javaslatokat a szerveroldali üzleti logikának ellenőriznie kell.
+- Analisi del contenuto delle segnalazioni.
+- Suggerimento della categoria.
+- Suggerimento della priorità.
+- Supporto alla scelta del reparto o del responsabile.
+- Generazione di un riepilogo alla chiusura.
 
-### 5.3. Automatikus feladatkiosztás
+**Stato attuale:** l'MVP implementa l'analisi del titolo e della descrizione con suggerimento di categoria, priorità e breve motivazione in italiano. La selezione dell'operatore è gestita dal servizio applicativo di assegnazione. La generazione AI di un riepilogo alla chiusura non fa parte delle funzionalità attuali.
 
-Feladatok:
+### 5.3. Assegnazione automatica
 
-- Aktív operátorok lekérdezése.
-- Operátorok aktív feladatainak megszámolása.
-- A legkevesebb aktív feladattal rendelkező operátor kiválasztása.
-- Azonos terhelés esetén a legrégebbi kiosztás figyelembevétele.
-- A kiválasztott operátor hozzárendelése a feladathoz.
+Attività previste e implementate:
 
-### 5.4. Adminisztrátori felület
+- Individuazione degli operatori disponibili.
+- Conteggio delle segnalazioni attive assegnate a ciascun operatore.
+- Preferenza per l'operatore con il carico attivo minore.
+- In caso di parità, considerazione della data dell'ultima assegnazione.
+- Assegnazione dell'operatore selezionato alla segnalazione.
 
-Feladatok:
+### 5.4. Interfaccia amministrativa e gestionale
 
-- Felhasználók áttekintése.
-- Szerepkörök kezelése.
-- Bejelentések és feladatok áttekintése.
-- Eseménynapló megtekintése.
-- Egyszerű vezetői áttekintő kialakítása.
+Il piano iniziale prevedeva:
 
-### 5.5. Harmadik napi ellenőrzési pont
+- Consultazione degli utenti.
+- Gestione dei ruoli.
+- Consultazione delle segnalazioni.
+- Consultazione del registro degli eventi.
+- Una semplice panoramica gestionale.
 
-A nap végére:
+**Stato attuale:** sono disponibili la gestione amministrativa degli utenti e dei ruoli, l'interfaccia operativa per le segnalazioni, la dashboard con statistiche e il report gestionale Markdown. Non si deve presumere che ogni funzione ipotizzata nel piano iniziale sia stata realizzata.
 
-- Az alkalmazás képes kommunikálni az OpenRouter API-val.
-- Az AIService legalább egy valódi AI-funkciót működtet.
-- A kategória- és prioritásjavaslatok feldolgozhatók.
-- Az automatikus operátorkiosztás működik.
-- A feladatok lezárásakor összefoglaló készíthető.
-- Az adminisztrátori felület elérhető.
+## 6. Quarta giornata – Test e presentazione
 
-## 6. Negyedik nap – Tesztelés és bemutatás
+### 6.1. Test automatizzati
 
-### 6.1. Automatizált tesztelés
+Attività inizialmente previste:
 
-Feladatok:
+- Configurazione di pytest.
+- Creazione di fixture e database di test.
+- Test separati per gli eventi delle segnalazioni e per i log amministrativi.
+- Test di registrazione e accesso.
+- Test delle autorizzazioni e dell'isolamento dei dati.
+- Test delle operazioni sul database.
+- Test di AIService.
 
-- Pytest környezet kialakítása.
-- Tesztadatbázis és fixture-ök létrehozása.
-- A `ticket_events` és az `audit_logs` naplózási működésének külön tesztelése.
-- Regisztráció tesztelése.
-- Bejelentkezés tesztelése.
-- Jogosultságok tesztelése.
-- Adatelkülönítés tesztelése.
-- Adatbázis-műveletek tesztelése.
-- AIService tesztelése.
+Il piano richiedeva almeno cinque test automatizzati funzionanti. Per i test AI non era necessario effettuare sempre chiamate reali a servizi esterni: le risposte potevano essere simulate.
 
-A projektnek legalább öt működő automatizált tesztet kell tartalmaznia.
+**Stato attuale:** il repository contiene 5 test automatizzati. Essi verificano alcuni flussi di autenticazione e autorizzazione, ma non costituiscono una copertura completa di tutte le funzionalità.
 
-Az AI-tesztek során nem szükséges minden esetben valódi API-hívást végrehajtani. A külső szolgáltatás válasza tesztkörnyezetben helyettesíthető.
+### 6.2. Qualità del codice
 
-### 6.2. Kódminőség
+Controlli previsti:
 
-Feladatok:
+- Esecuzione di Ruff.
+- Verifica della formattazione con Black.
+- Controllo delle convenzioni PEP 8.
+- Rimozione del codice inutilizzato.
+- Verifica della gestione degli errori.
+- Verifica delle impostazioni di sicurezza.
 
-- Ruff ellenőrzés futtatása.
-- Black formázás futtatása.
-- PEP 8 irányelvek ellenőrzése.
-- Felesleges és nem használt kód eltávolítása.
-- Hibakezelés ellenőrzése.
-- Biztonsági beállítások ellenőrzése.
+### 6.3. Integrazione continua e controllo versione
 
-### 6.3. CI és verziókezelés
+Il piano iniziale includeva:
 
-Feladatok:
+- Creazione di un workflow GitHub Actions.
+- Configurazione dell'esecuzione automatica dei test.
+- Installazione delle dipendenze nell'ambiente CI.
+- Verifica dei risultati.
+- Gestione delle versioni tramite Git.
 
-- GitHub Actions munkafolyamat létrehozása.
-- Automatizált tesztfuttatás beállítása.
-- Függőségek telepítése a CI-környezetben.
-- Teszteredmények ellenőrzése.
-- Projektverzió mentése Git segítségével.
+**Nota:** il funzionamento di GitHub Actions non è confermato dalla documentazione di stato disponibile.
 
-### 6.4. Dokumentáció és bemutatás
+### 6.4. Documentazione e presentazione
 
-Feladatok:
+Attività previste:
 
-- README frissítése.
-- Telepítési útmutató elkészítése.
-- Projektfunkciók bemutatása.
-- Környezeti változók dokumentálása.
-- Adatbázis felépítésének bemutatása.
-- AI-integráció bemutatása.
-- Ismert korlátozások dokumentálása.
+- Aggiornamento del README.
+- Preparazione della guida di installazione.
+- Descrizione delle funzionalità.
+- Documentazione delle variabili d'ambiente.
+- Descrizione della struttura del database.
+- Presentazione dell'integrazione AI.
+- Documentazione delle limitazioni note.
 
-### 6.5. Negyedik napi ellenőrzési pont
+### 6.5. Criteri di presentabilità
 
-A projekt akkor tekinthető bemutathatónak, ha:
+I criteri di riferimento sono:
 
-- Az alkalmazás tiszta környezetben telepíthető.
-- A regisztráció és bejelentkezés működik.
-- A szerepkörök és jogosultságok helyesen működnek.
-- A felhasználói adatok elkülönülnek.
-- A bejelentések és feladatok kezelhetők.
-- Legalább egy AI-funkció működik.
-- Az automatikus feladatkiosztás működik.
-- Az automatizált tesztek sikeresen lefutnak.
-- A GitHub Actions CI működik.
-- A dokumentáció alkalmas a projekt bemutatására.
+- Installazione in un ambiente pulito.
+- Registrazione e accesso funzionanti.
+- Ruoli e autorizzazioni applicati correttamente.
+- Isolamento dei dati degli utenti.
+- Gestione delle segnalazioni.
+- Almeno una funzionalità AI operativa.
+- Assegnazione automatica funzionante.
+- Test automatizzati eseguibili.
+- Documentazione adatta alla presentazione.
 
-## 7. Prioritási szabályok és egyszerűsítések
+## 7. Priorità e semplificazioni
 
-A négynapos időkeret miatt a fejlesztés során az alábbi prioritásokat kell alkalmazni.
-
-### 7.1. Nem egyszerűsíthető követelmények
+### 7.1. Requisiti essenziali del progetto
 
 - Application Factory.
-- Blueprints.
-- SQLite és összekapcsolt táblák.
-- Repository réteg.
-- Nyilvános regisztráció.
-- Biztonságos autentikáció.
-- Szerepköralapú jogosultságkezelés.
-- Szerveroldali adatelkülönítés.
-- Paraméterezett SQL.
-- AIService és legalább egy működő AI-funkció.
-- Automatizált tesztek.
-- CI-alapú ellenőrzés.
+- Flask Blueprint.
+- SQLite e tabelle correlate.
+- Livello Repository.
+- Registrazione pubblica.
+- Autenticazione sicura.
+- Autorizzazioni basate sui ruoli.
+- Isolamento dei dati lato server.
+- Query SQL parametrizzate.
+- AIService con almeno una funzionalità AI.
+- Test automatizzati.
 
-### 7.2. Egyszerűsíthető funkciók
+### 7.2. Funzionalità semplificabili
 
-- A felhasználói felület legyen egyszerű és áttekinthető.
-- A dashboard csak a legfontosabb adatokat jelenítse meg.
-- A lezárási jelentés előre meghatározott Markdown-sablon alapján készülhet.
-- Az AI csak javaslatokat készítsen.
-- Az adminisztrációs felület alapvető funkciókat tartalmazzon.
-- A későbbi vállalati integrációk ne kerüljenek bele az MVP-be.
+Per rispettare i tempi dell'MVP, il piano prevedeva:
 
-## 8. Fejlesztési napló és ellenőrzés
+- Interfaccia semplice e leggibile.
+- Dashboard limitata alle informazioni principali.
+- Report in formato Markdown.
+- AI utilizzata per suggerimenti.
+- Funzioni amministrative essenziali.
+- Esclusione delle integrazioni aziendali future.
 
-A fejlesztés minden napján frissíteni kell a `docs/FEJLESZTESI_NAPLO.md` fájlt. Ez a napi munkanapló külön dokumentum, nem azonos a `07_PROJEKT_ARCHITEKTURA.md` fájllal.
+## 8. Registro dello sviluppo e verifiche
 
-A napló tartalmazza:
+Durante lo sviluppo il file `docs/FEJLESZTESI_NAPLO.md` è stato utilizzato per registrare le attività effettivamente svolte.
 
-- Az adott napon elvégzett feladatokat.
-- A létrehozott és módosított fájlokat.
-- A felmerült hibákat.
-- A hibák megoldását.
-- A tesztek eredményét.
-- A következő napra tervezett feladatokat.
+Il registro deve distinguere chiaramente:
 
-A fejlesztés végén a naplónak pontosan tükröznie kell a projekt tényleges állapotát.
+- Attività completate e verificate.
+- Modifiche ai file.
+- Problemi incontrati e relative soluzioni.
+- Risultati dei test.
+- Attività ancora da verificare.
 
-## 9. A fejlesztés végső célja
+Il registro delle attività rappresenta la fonte per ricostruire lo stato effettivo del progetto.
 
-A négynapos fejlesztési időszak végére egy működő, moduláris, biztonságos és tesztelhető WorkDesk AI MVP elkészítése a cél.
+## 9. Obiettivo finale
 
-A projektnek egyszerre kell bizonyítania a tanfolyamon elsajátított Python- és Flask-ismereteket, az adatbázis-kezelést, a biztonságos webalkalmazás-fejlesztést, az automatizált tesztelést és a mesterséges intelligencia gyakorlati integrációját.
+L'obiettivo del piano era realizzare un MVP WorkDesk AI funzionante, modulare, sicuro e verificabile, dimostrando l'applicazione pratica delle conoscenze Python, Flask, database, sicurezza web, test automatizzati e integrazione dell'intelligenza artificiale.
