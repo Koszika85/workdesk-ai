@@ -76,11 +76,19 @@ Questo documento registra le attività effettivamente svolte nel progetto. Le in
 
 ### Test e qualità del codice
 Ultimi risultati registrati:
-- `python -m pytest -v`: 5 test superati.
+- `python -m pytest -v`: 26 test superati nell'ultima esecuzione verificata.
 - `ruff check .`: nessun errore.
 - `black --check .`: 28 file invariati.
 
-I test verificano alcuni casi di registrazione, password, accesso e autorizzazioni. Non costituiscono copertura completa di tutte le funzionalità.
+I test verificano i principali flussi di autenticazione, autorizzazione, repository, assegnazione, segnalazioni e registro amministrativo. Non costituiscono copertura completa di tutte le funzionalità.
+
+### Registro delle attività amministrative
+- Integrato `AuditLogRepository` nel servizio amministrativo per registrare le modifiche riuscite dei ruoli utente.
+- Registrati l'amministratore che esegue l'operazione, l'utente interessato e il passaggio dal vecchio al nuovo ruolo.
+- Creata la pagina `/admin/audit-logs` per consultare le registrazioni.
+- L'accesso alla pagina è limitato ai ruoli `administrator` e `master_administrator`; l'accesso da parte di un utente `member` restituisce `403 Forbidden`.
+- Aggiunti test per la creazione delle registrazioni, il tracciamento delle modifiche e il controllo degli accessi.
+- Verifica manuale completata: la modifica del ruolo genera una registrazione visibile nella tabella.
 
 ### Controllo dei file locali
 È stato verificato che `.env`, `data/workdesk.db` e `.venv` non sono tracciati da Git e sono esclusi tramite `.gitignore`. Anche le copie locali del database devono rimanere fuori dal repository.
@@ -105,6 +113,7 @@ I test verificano alcuni casi di registrazione, password, accesso e autorizzazio
 - [x] Interfaccia operativa con ricerca e filtro.
 - [x] Dashboard e report Markdown.
 - [x] Interfaccia italiana.
+- [x] Registro amministrativo delle modifiche ai ruoli e pagina di consultazione protetta.
 - [x] Documentazione di presentazione italiana.
 - [x] Docstring mancanti individuati e integrati.
 
