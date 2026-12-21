@@ -1,4 +1,4 @@
-"""A pytest tesztkörnyezetének közös beállításai."""
+"""Configurazioni e fixture condivise per i test pytest."""
 
 import pytest
 
@@ -10,6 +10,8 @@ def app(tmp_path):
     """Létrehoz egy külön tesztadatbázist használó Flask alkalmazást."""
 
     class TestConfig:
+        """A tesztekhez használt elkülönített alkalmazáskonfiguráció."""
+
         TESTING = True
         SECRET_KEY = "test-secret-key"
         DATABASE = str(tmp_path / "test_workdesk.db")
