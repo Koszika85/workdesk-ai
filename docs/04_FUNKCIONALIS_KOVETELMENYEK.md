@@ -1,391 +1,247 @@
-# WorkDesk AI – Funkcionális követelmények
+# WorkDesk AI – Requisiti funzionali
 
-**Verzió:** 1.0  
-**Állapot:** Tervezési dokumentum  
-**Projekt:** WorkDesk AI
+**Versione:** 2.0  
+**Stato:** Requisiti aggiornati con indicazione delle funzionalità MVP  
+**Progetto:** WorkDesk AI
 
-## 1. A dokumentum célja
+## 1. Scopo
 
-Ez a dokumentum meghatározza a WorkDesk AI alkalmazás funkcionális követelményeit.
+Questo documento descrive le funzionalità previste per WorkDesk AI e distingue quelle presenti nell'MVP dalle idee iniziali non ancora implementate.
 
-A funkcionális követelmények leírják, hogy a rendszernek milyen műveleteket és szolgáltatásokat kell biztosítania a felhasználók számára.
+## 2. Registrazione e autenticazione
 
-A követelmények összhangban állnak a projektleírással és a User Stories dokumentummal.
+### FR-01 – Registrazione pubblica
+- Il visitatore può creare un account tramite nome utente, e-mail e password.
+- Nome utente ed e-mail devono essere univoci.
+- La password viene memorizzata come hash.
+- Il nuovo account riceve automaticamente il ruolo `member`.
+- Il modulo non consente di scegliere un ruolo.
 
-## 2. Felhasználói regisztráció és hitelesítés
+**Stato:** Implementato.
 
-### FR-01 – Nyilvános regisztráció
+### FR-02 – Accesso
+- L'utente può autenticarsi con e-mail e password.
+- Le credenziali vengono verificate lato server.
+- Un accesso non valido viene rifiutato.
+- La sessione è gestita tramite Flask-Login.
 
-A rendszernek biztosítania kell az új felhasználók nyilvános regisztrációját.
+**Stato:** Implementato.
 
-- A regisztrációhoz név, e-mail-cím és jelszó szükséges.
-- Az e-mail-címnek egyedinek kell lennie.
-- A rendszernek ellenőriznie kell a kötelező mezőket.
-- Sikeres regisztráció után a felhasználó `member` szerepkört kap.
-- A regisztrációs űrlapon nem lehet szerepkört választani.
-- A szerepkört a szerveroldali alkalmazás határozza meg.
+### FR-03 – Disconnessione
+- L'utente autenticato può terminare la propria sessione.
+- Le pagine protette richiedono una nuova autenticazione.
 
-### FR-02 – Bejelentkezés
+**Stato:** Implementato.
 
-A rendszernek lehetővé kell tennie a regisztrált felhasználók bejelentkezését.
+### FR-04 – Protezione delle password
+- Le password non vengono memorizzate in testo semplice.
+- Il progetto utilizza le funzioni di hash di Werkzeug.
 
-- Bejelentkezés e-mail-cím és jelszó alapján történik.
-- A rendszer ellenőrzi a megadott adatokat.
-- Hibás hitelesítési adatok esetén a belépést el kell utasítani.
-- Sikeres belépés után felhasználói munkamenetet kell létrehozni.
+**Stato:** Implementato.
 
-### FR-03 – Kijelentkezés
+## 3. Ruoli e autorizzazioni
 
-A rendszernek biztosítania kell a biztonságos kijelentkezést.
+### FR-05 – Ruoli applicativi
+Il sistema prevede:
+- `member`;
+- `operator`;
+- `administrator`;
+- `master_administrator`.
 
-- A kijelentkezés megszünteti az aktív munkamenetet.
-- Kijelentkezés után a védett oldalak nem érhetők el újabb hitelesítés nélkül.
+Le autorizzazioni sono verificate lato server.
 
-### FR-04 – Jelszavak biztonságos tárolása
+**Stato:** Implementato.
 
-A rendszer nem tárolhatja a felhasználók jelszavát egyszerű szövegként.
+### FR-06 – Permessi del member
+- Può creare segnalazioni.
+- Può consultare le proprie segnalazioni.
+- Non può consultare le segnalazioni private di altri utenti.
 
-- A jelszavakat a Werkzeug biztonságos hash-funkcióival kell kezelni.
-- A bejelentkezés során a tárolt hash alapján kell ellenőrizni a jelszót.
+**Stato:** Implementato.
 
-## 3. Jogosultságkezelés
+### FR-07 – Permessi dell'operator
+- Può utilizzare l'interfaccia operativa.
+- Può modificare lo stato delle segnalazioni secondo le regole applicative.
 
-### FR-05 – Szerepkörök kezelése
+**Stato:** Implementato nell'ambito delle funzioni MVP. La verifica completa di tutti gli scenari di accesso resta un controllo manuale necessario.
 
-A rendszernek négy szerepkört kell támogatnia:
+### FR-08 – Permessi dell'administrator
+- Può consultare l'elenco degli utenti.
+- Può promuovere un `member` a `operator`.
+- Non può assegnare i ruoli `administrator` o `master_administrator`.
+- Non può modificare il proprio ruolo.
 
-- `member`
-- `operator`
-- `administrator`
-- `master administrator`
+**Stato:** Implementato.
 
-A szerepkörökhöz tartozó jogosultságokat a szerveroldali alkalmazásnak kell ellenőriznie.
+### FR-09 – Permessi del master administrator
+- Può assegnare il ruolo `administrator`.
+- Non può modificare autonomamente il proprio ruolo tramite la normale gestione utenti.
 
-### FR-06 – Member jogosultság
+**Stato:** Implementato nell'interfaccia amministrativa. L'account master utilizzato per la dimostrazione è predisposto nell'ambiente locale.
 
-A member:
-- regisztrálhat és bejelentkezhet;
-- létrehozhat új ticketet;
-- megtekintheti a saját ticketjeit;
-- követheti a saját ticketjeinek állapotát;
-- nem férhet hozzá más felhasználók privát ticketjeihez.
+### FR-10 – Controllo lato server
+Le operazioni protette devono verificare autenticazione, ruolo e accesso alla risorsa lato server. Nascondere un pulsante nel browser non è sufficiente.
 
-### FR-07 – Operator jogosultság
+**Stato:** Implementato nelle route e nei servizi applicativi; i casi non coperti dai test devono essere verificati manualmente.
 
-Az operator:
-- megtekintheti a számára kiosztott ticketeket;
-- kezelheti a jogosultsági körébe tartozó ticketeket;
-- módosíthatja a ticketek státuszát;
-- lezárhatja a megoldott ticketeket;
-- nem férhet hozzá más operátor kizárólagosan kiosztott ticketjeihez, kivéve ha külön jogosultsága van.
+## 4. Gestione delle segnalazioni
 
-### FR-08 – Administrator jogosultság
+### FR-11 – Creazione
+Una nuova segnalazione contiene:
+- titolo;
+- descrizione;
+- utente creatore determinato dalla sessione autenticata;
+- stato iniziale;
+- priorità e categoria, eventualmente suggerite dall'AI;
+- data di creazione e obiettivo temporale.
 
-Az administrator:
-- megtekintheti a felügyeleti feladataihoz szükséges felhasználói és ticketadatokat;
-- member felhasználót operator szerepkörre emelhet;
-- felügyelheti a ticketek kiosztását és állapotát;
-- megtekintheti az adminisztratív eseménynaplót;
-- nem adhat administrator vagy master administrator jogosultságot;
-- nem törölheti az eseménynapló bejegyzéseit.
+**Stato:** Implementato.
 
-### FR-09 – Master Administrator jogosultság
+### FR-12 – Elenco
+- Il member visualizza le proprie segnalazioni.
+- L'interfaccia operativa consente di cercare per titolo e filtrare per stato.
 
-A master administrator:
-- előre létrehozott vagy seedelt fiókkal rendelkezik;
-- administrator jogosultságot adhat megfelelő felhasználóknak;
-- felügyelheti a rendszer adminisztratív működését;
-- hozzáférhet a rendszer felügyeletéhez szükséges funkciókhoz.
+**Stato:** Implementato. Le autorizzazioni sono applicate lato server.
 
-Normál regisztrációval nem lehet master administrator vagy administrator jogosultságot szerezni.
+### FR-13 – Dettaglio
+La pagina di dettaglio mostra le informazioni della segnalazione, i risultati dell'analisi AI e gli eventi disponibili. Prima della visualizzazione viene verificato l'accesso dell'utente.
 
-### FR-10 – Szerveroldali jogosultság-ellenőrzés
+**Stato:** Implementato.
 
-A rendszernek minden védett művelet előtt ellenőriznie kell a felhasználó jogosultságát.
+### FR-14 – Stato
+Gli stati tecnici utilizzati dall'applicazione sono:
+- `open`;
+- `in_progress`;
+- `closed`.
 
-- A jogosultságellenőrzés nem alapulhat kizárólag a böngészőben megjelenített elemek elrejtésén.
-- A jogosultságokat a szerveroldali route-okban vagy az azok által használt szolgáltatási rétegben kell ellenőrizni.
-- Jogosulatlan műveletet a rendszernek el kell utasítania.
+L'interfaccia mostra le etichette in italiano. Le modifiche autorizzate vengono registrate in `ticket_events`.
 
-## 4. Ticketkezelés
+**Stato:** Implementato.
 
-### FR-11 – Ticket létrehozása
+### FR-15 – Priorità
+Le priorità tecniche utilizzate dall'applicazione sono:
+- `low`;
+- `normal`;
+- `high`;
+- `urgent`.
 
-A rendszernek lehetővé kell tennie új ticket létrehozását.
+L'AI può proporre una priorità; il servizio applicativo verifica e utilizza il risultato.
 
-A ticket legalább az alábbi adatokat tartalmazza:
-- egyedi azonosító;
-- létrehozó felhasználó azonosítója;
-- tárgy;
-- leírás;
-- kategória;
-- prioritás;
-- státusz;
-- létrehozás időpontja;
-- célidő;
-- hozzárendelt operator, ha már kiosztásra került.
+**Stato:** Implementato.
 
-A létrehozó felhasználót a rendszernek a hitelesített munkamenetből kell meghatároznia, nem pedig a kliens által küldött `user_id` értékből.
+### FR-16 – Chiusura
+La chiusura è gestita tramite la modifica dello stato a `closed`. La data `closed_at` viene valorizzata; quando la segnalazione viene riaperta, viene azzerata.
 
-### FR-12 – Ticketek listázása
+**Stato:** Implementato. Non è prevista la generazione AI di un riepilogo di chiusura.
 
-A rendszernek szerepkör alapján kell megjelenítenie a ticketeket.
+## 5. Assegnazione automatica
 
-- A member kizárólag a saját ticketjeit láthatja.
-- Az operator a számára kiosztott ticketeket láthatja.
-- Az administrator és master administrator a felügyeleti jogosultságuknak megfelelő adatokat láthatják.
-- A szűrést szerveroldalon kell végrehajtani.
+### FR-17 – Selezione dell'operatore
+- Il sistema considera gli operatori attivi.
+- Preferisce l'operatore con il minor numero di segnalazioni attive.
+- In caso di parità considera la data dell'ultima assegnazione.
+- L'assegnazione viene salvata e registrata come evento.
 
-### FR-13 – Ticket részleteinek megtekintése
+**Stato:** Implementato tramite `AssignmentService`; la scelta non è delegata all'AI.
 
-A rendszernek lehetővé kell tennie egy ticket részletes adatainak megtekintését.
+## 6. Integrazione AI
 
-A megjelenített adatok között szerepelhet:
-- tárgy és leírás;
-- kategória;
-- prioritás;
-- státusz;
-- létrehozás időpontja;
-- célidő;
-- hozzárendelt operator;
-- kapcsolódó események;
-- lezárási összefoglaló, ha rendelkezésre áll.
+### FR-18 – Servizio AI separato
+Le chiamate AI sono gestite da `AIService`, non direttamente dalle route.
 
-A ticket részleteinek megtekintése előtt a rendszernek ellenőriznie kell a hozzáférési jogosultságot.
+**Stato:** Implementato.
 
-### FR-14 – Ticket státuszának kezelése
+### FR-19 – Categoria
+L'AI propone una categoria tra `hardware`, `software`, `network`, `maintenance`, `administration` e `other`.
 
-A rendszernek támogatnia kell a ticketek státuszának módosítását.
+**Stato:** Implementato.
 
-A státuszok:
-- `open` – új vagy megnyitott;
-- `in_progress` – folyamatban;
-- `resolved` – megoldott;
-- `closed` – lezárt.
+### FR-20 – Priorità e motivazione
+L'AI propone una priorità tra `low`, `normal`, `high` e `urgent` e restituisce una breve motivazione in italiano. La risposta viene validata.
 
-A státusz módosítására csak megfelelő jogosultsággal rendelkező felhasználó jogosult.
+**Stato:** Implementato.
 
-Minden státuszváltozást rögzíteni kell az eseménynaplóban.
+### FR-21 – Provider AI
+Il provider, l'endpoint e il modello sono configurabili tramite `AI_BASE_URL`, `AI_MODEL` e `AI_API_KEY`. La configurazione di riferimento usa Ollama locale tramite API compatibile OpenAI.
 
-### FR-15 – Ticket prioritásának kezelése
+**Stato:** Implementato.
 
-A rendszernek támogatnia kell a ticketek prioritásának meghatározását.
+### FR-22 – Riepilogo di chiusura e routing AI
+La generazione AI di un riepilogo alla chiusura e la scelta AI del reparto o del responsabile erano idee presenti nel piano iniziale.
 
-A prioritások:
-- `low`
-- `medium`
-- `high`
-- `critical`
+**Stato:** Non implementato nell'MVP. L'assegnazione dell'operatore è gestita dalle regole applicative.
 
-A prioritást az AIService javasolhatja, de a végleges értéket az alkalmazásnak kell ellenőriznie és elmentenie.
+### FR-23 – Gestione degli errori AI
+Se l'analisi AI fallisce o la risposta non è valida, la segnalazione può essere creata utilizzando i valori predefiniti previsti dall'applicazione.
 
-### FR-16 – Ticket lezárása
+**Stato:** Implementato.
 
-A megfelelő jogosultsággal rendelkező operator lezárhatja a megoldott ticketet.
+## 7. Obiettivo temporale
 
-- A lezárás időpontját rögzíteni kell.
-- A lezárási műveletet naplózni kell.
-- A rendszer megpróbálhat AI-alapú összefoglalót készíteni.
-- Az AI szolgáltatás hibája nem akadályozhatja meg a ticket lezárását.
+### FR-24 – Obiettivo predefinito
+Il progetto utilizza un obiettivo predefinito di 8 ore e memorizza la data obiettivo nel campo `target_at`.
 
-## 5. Automatikus ticketkiosztás
+**Stato:** Implementato.
 
-### FR-17 – Operator automatikus kiválasztása
+## 8. Registrazione degli eventi
 
-Új ticket esetén a rendszernek automatikusan ki kell választania a megfelelő operátort.
+### FR-25 – Eventi delle segnalazioni
+La tabella `ticket_events` registra gli eventi generati dall'applicazione, tra cui creazione, assegnazione e modifica dello stato.
 
-A kiválasztás szabályai:
-1. A rendszer megvizsgálja az operátorok aktív ticketjeinek számát.
-2. Az új ticketet a legkevesebb aktív ticketet kezelő operator kapja.
-3. Döntetlen esetén az kapja a ticketet, akinek a legutóbbi kiosztása régebben történt.
-4. A kiválasztott operator azonosítóját a tickethez kell menteni.
-5. A kiosztást rögzíteni kell az eseménynaplóban.
+**Stato:** Implementato per gli eventi attualmente previsti.
 
-A kiosztási logika nem támaszkodhat az AI döntésére; azt az alkalmazás szerveroldali szabályai végzik.
+### FR-26 – Operazioni amministrative
+La tabella `audit_logs` è destinata alle registrazioni amministrative. I campi effettivi sono `user_id`, `action`, `target_type`, `target_id`, `details` e `created_at`.
 
-## 6. AI-integráció
+**Stato:** La tabella e il repository sono presenti. Non si deve presumere che ogni possibile operazione amministrativa sia già registrata.
 
-### FR-18 – AIService réteg
+### FR-27 – Consultazione dei log
+Le bozze iniziali prevedevano una pagina dedicata alla consultazione dei log amministrativi.
 
-A rendszernek külön AIService réteget kell biztosítania az AI-funkciók kezelésére.
+**Stato:** Non inclusa nell'interfaccia MVP attuale.
 
-- Az AI-integrációt nem szabad közvetlenül a route-okba beépíteni.
-- Az AIService felel az API-hívásokért és a válaszok feldolgozásáért.
-- Az AI-szolgáltató az OpenRouter API.
-- Az API-kulcsot környezeti változóban kell tárolni.
-- Az API-kulcs nem kerülhet a Git repositoryba.
+## 9. Database e architettura
 
-### FR-19 – Ticket kategorizálása
+### FR-28 – SQLite
+Il progetto utilizza SQLite con cinque tabelle: `users`, `departments`, `tickets`, `ticket_events` e `audit_logs`.
 
-A rendszernek AI segítségével kategóriajavaslatot kell készítenie az új ticket leírása alapján.
+**Stato:** Implementato.
 
-- Az AI a ticket tartalmát elemzi.
-- A válasznak a rendszer által elfogadott kategóriák egyikét kell tartalmaznia.
-- Az ismeretlen vagy hibás AI-választ validálni kell.
-- Az AI javaslata nem írhatja felül a szerveroldali jogosultságokat.
+### FR-29 – Query parametrizzate
+Le query del repository utilizzano parametri SQL per i valori forniti dall'utente.
 
-### FR-20 – Prioritásjavaslat
+**Stato:** Implementato nel codice del repository.
 
-A rendszernek AI segítségével prioritásjavaslatot kell készítenie.
+### FR-30 – Isolamento dei dati
+Il member può consultare solo le proprie segnalazioni. I controlli di accesso sono eseguiti lato server.
 
-- A javaslat a ticket leírásán alapul.
-- A válasz csak a megengedett prioritásértékeket tartalmazhatja.
-- Hibás AI-válasz esetén biztonságos alapértelmezett vagy manuális érték használható.
-
-### FR-21 – Routingjavaslat
-
-A rendszernek lehetőséget kell biztosítania arra, hogy az AI javaslatot készítsen a ticket megfelelő kezelésére vagy kategóriájára.
-
-A tényleges operátorkiosztást azonban az alkalmazás saját, szerveroldali terheléselosztási szabálya végzi.
-
-### FR-22 – Lezárási összefoglaló
-
-A rendszernek AI-alapú összefoglalót kell készítenie a lezárt ticket releváns adatai alapján.
-
-- Az összefoglalónak a tickethez kell kapcsolódnia.
-- Az összefoglaló nem módosíthatja a ticket státuszát vagy jogosultságait.
-- AI-hiba esetén a lezárási folyamatnak tovább kell működnie.
-
-### FR-23 – AI-hibák kezelése
-
-A rendszernek kezelnie kell az AI-szolgáltatás hibáit.
-
-- Hálózati hiba vagy API-korlát esetén a rendszer nem omolhat össze.
-- Hibás vagy hiányos AI-választ nem szabad ellenőrzés nélkül felhasználni.
-- Az AI-hiba nem akadályozhatja meg a ticket manuális létrehozását és kezelését.
-- A rendszernek lehetőséget kell biztosítania manuális kategória- és prioritásmegadásra.
-
-## 7. Határidőkezelés
-
-### FR-24 – Alapértelmezett célidő
-
-Minden új tickethez 8 órás alapértelmezett célidőt kell rendelni.
-
-- A célidő a ticket létrehozásának időpontjától számítandó.
-- A célidő értékét a rendszer tárolja.
-- A célidő megjeleníthető a ticket részleteinél.
-- A célidő ügyintézési célérték, nem garantált valós idejű teljesítési határidő.
-
-## 8. Eseménynapló
-
-### FR-25 – Ticketesemények rögzítése
-
-A rendszernek a `ticket_events` táblában kell naplóznia a fontos ticketműveleteket.
-
-Legalább az alábbi eseményeket kell rögzíteni:
-- ticket létrehozása;
-- ticketkiosztás;
-- státuszváltozás;
-- prioritásváltozás, ha módosítás történik;
-- ticket lezárása;
-- lezárási összefoglaló elkészítése, ha sikeres.
-
-### FR-26 – Adminisztratív események rögzítése
-
-A rendszernek a külön `audit_logs` táblában kell naplóznia a fontos adminisztratív és jogosultságkezelési műveleteket.
-
-Például:
-- member operator szerepkörre emelése;
-- administrator jogosultság kiosztása;
-- egyéb jogosultságmódosítások.
-
-Az adminisztratív naplóbejegyzéseknek tartalmazniuk kell a végrehajtó felhasználót (`actor_id`), az érintett felhasználót (`target_user_id`, ha van), a művelet típusát (`action`), a részleteket és a művelet időpontját.
-
-### FR-27 – Eseménynapló megtekintése és védelme
-
-A rendszernek jogosultsághoz kell kötnie az eseménynapló megtekintését.
-
-- A ticketesemények a `ticket_events` táblából kérdezhetők le.
-- Az adminisztratív naplóbejegyzések az `audit_logs` táblából kérdezhetők le.
-- A normál administrator csak a jogosultságának megfelelő naplóbejegyzéseket tekintheti meg.
-- A normál administrator nem törölheti az `audit_logs` bejegyzéseit.
-- Mindkét naplóhoz csak megfelelő jogosultsággal lehet hozzáférni.
-
-## 9. Adatbázis és adatelkülönítés
-
-### FR-28 – SQLite adatbázis
-
-A rendszernek SQLite adatbázist kell használnia.
-
-A projekt adatmodelljének az alábbi öt, egymással kapcsolatban álló táblát kell tartalmaznia:
-- `users`
-- `departments`
-- `tickets`
-- `ticket_events` – ticketekhez kapcsolódó események
-- `audit_logs` – adminisztratív és jogosultságkezelési műveletek
-
-A táblák közötti kapcsolatokat idegen kulcsokkal kell megvalósítani, ahol azok indokoltak.
-
-### FR-29 – Paraméterezett SQL-lekérdezések
-
-Minden adatbázis-lekérdezésnél paraméterezett SQL-t kell használni.
-
-A felhasználói bemeneteket tilos közvetlenül SQL-parancsokba fűzni.
-
-### FR-30 – Felhasználói adatok elkülönítése
-
-A rendszernek szerveroldalon kell biztosítania a felhasználói adatok elkülönítését.
-
-- A ticketek tulajdonosát `user_id` alapján kell meghatározni.
-- A member csak a saját adatait és ticketjeit érheti el.
-- A tickethez való hozzáférést minden lekérdezésnél ellenőrizni kell.
-- A kliens által küldött azonosító önmagában nem jelent hozzáférési jogosultságot.
-- Az adminisztratív hozzáférés csak a meghatározott szerepkörök és jogosultságok alapján engedélyezhető.
-
-## 10. Alkalmazásarchitektúra és konfiguráció
+**Stato:** Implementato per i flussi verificati; gli scenari non coperti dai test richiedono verifica manuale.
 
 ### FR-31 – Application Factory
+L'applicazione viene creata tramite `create_app()`.
 
-Az alkalmazásnak Flask Application Factory mintát kell használnia.
+**Stato:** Implementato.
 
-- Az alkalmazás létrehozása a `create_app()` függvényen keresztül történik.
-- A konfigurációt az alkalmazás inicializálásakor kell betölteni.
+### FR-32 – Blueprint
+Le funzioni sono separate nei Blueprint `auth`, `main`, `tickets` e `admin`.
 
-### FR-32 – Blueprints
+**Stato:** Implementato.
 
-Az alkalmazás funkcionális részeit Flask Blueprints segítségével kell elkülöníteni.
+### FR-33 – Configurazione
+La configurazione utilizza variabili d'ambiente, tra cui `SECRET_KEY`, `DATABASE_PATH`, `AI_BASE_URL`, `AI_MODEL` e `AI_API_KEY`.
 
-A route-okat logikai funkciók szerint kell csoportosítani.
+**Stato:** Implementato.
 
-### FR-33 – Környezeti konfiguráció
+## 10. Funzionalità fuori dall'MVP
 
-A rendszernek támogatnia kell a környezeti változókból történő konfigurációbetöltést.
-
-- A titkos kulcsokat és API-kulcsokat `.env` fájlban vagy megfelelő környezeti változóban kell tárolni.
-- A `.env` fájlt ki kell zárni a Git verziókövetésből.
-- A projektnek biztosítania kell a szükséges konfigurációs változók dokumentálását.
-
-## 11. Funkcionális követelmények prioritása
-
-A négy napos MVP fejlesztés során az alábbi sorrend alkalmazandó.
-
-**Kritikus követelmények:**
-- FR-01 – Regisztráció
-- FR-02 – Bejelentkezés
-- FR-03 – Kijelentkezés
-- FR-04 – Jelszóhash
-- FR-05–FR-10 – Jogosultságkezelés
-- FR-11–FR-14 – Ticket létrehozása, listázása és kezelése
-- FR-28–FR-30 – Adatbázis és adatelkülönítés
-- FR-31–FR-33 – Alkalmazásarchitektúra és konfiguráció
-
-**MVP-funkciók:**
-- FR-15–FR-17 – Prioritás és automatikus kiosztás
-- FR-18–FR-23 – AI-integráció
-- FR-24 – Célidő
-- FR-25–FR-27 – Eseménynapló
-- FR-16 – Ticket lezárása
-
-## 12. Elfogadási alapelv
-
-Egy funkcionális követelmény akkor tekinthető teljesítettnek, ha:
-
-1. A funkció a meghatározott szerepkörrel használható.
-2. A szerveroldali jogosultság-ellenőrzés működik.
-3. Az adatok megfelelően mentésre és visszaolvasásra kerülnek.
-4. Hibás vagy jogosulatlan művelet esetén a rendszer megfelelően reagál.
-5. A funkcióhoz tartozó teszt sikeresen lefut, ahol tesztelés szükséges.
+Non fanno parte della versione attuale:
+- notifiche e-mail;
+- integrazioni aziendali esterne;
+- commenti tra utenti;
+- routing AI verso reparti o responsabili;
+- riepilogo AI alla chiusura;
+- interfaccia completa per la consultazione dei log amministrativi.
 
 ---
 
-**Dokumentum vége**
+**Fine del documento**
