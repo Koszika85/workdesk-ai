@@ -1,10 +1,10 @@
-"""A WorkDesk AI adatbázis-modelljeit tartalmazó modul."""
+"""Modulo contenente i modelli di dati di WorkDesk AI."""
 
 from flask_login import UserMixin
 
 
 class User(UserMixin):
-    """A rendszer felhasználóinak adatait reprezentálja."""
+    """Rappresenta i dati degli utenti del sistema."""
 
     def __init__(
         self,
@@ -16,7 +16,7 @@ class User(UserMixin):
         department_id=None,
         is_active=True,
     ):
-        """Létrehozza a felhasználó objektumát."""
+        """Crea l'oggetto utente."""
 
         self.id = id
         self.username = username
@@ -28,16 +28,16 @@ class User(UserMixin):
 
     @property
     def is_active(self):
-        """Visszaadja, hogy a felhasználói fiók aktív-e."""
+        """Restituisce un valore che indica se l'account utente è attivo."""
 
         return self._is_active
 
 
 class Department:
-    """A vállalati részlegek adatait reprezentálja."""
+    """Rappresenta i dati dei reparti aziendali."""
 
     def __init__(self, id, name, description=None):
-        """Létrehozza a részleg objektumát."""
+        """Crea l'oggetto reparto."""
 
         self.id = id
         self.name = name
@@ -45,7 +45,7 @@ class Department:
 
 
 class Ticket:
-    """A rendszerben létrehozott jegyek adatait reprezentálja."""
+    """Rappresenta i dati delle segnalazioni create nel sistema."""
 
     def __init__(
         self,
@@ -60,7 +60,7 @@ class Ticket:
         created_at=None,
         target_at=None,
     ):
-        """Létrehozza a jegy objektumát."""
+        """Crea l'oggetto segnalazione."""
 
         self.id = id
         self.title = title
@@ -75,7 +75,7 @@ class Ticket:
 
 
 class TicketEvent:
-    """A jegyekhez kapcsolódó eseményeket reprezentálja."""
+    """Rappresenta gli eventi associati alle segnalazioni."""
 
     def __init__(
         self,
@@ -86,7 +86,7 @@ class TicketEvent:
         description,
         created_at=None,
     ):
-        """Létrehozza a jegyesemény objektumát."""
+        """Crea l'oggetto evento della segnalazione."""
 
         self.id = id
         self.ticket_id = ticket_id
@@ -97,7 +97,7 @@ class TicketEvent:
 
 
 class AuditLog:
-    """A rendszer adminisztratív műveleteit naplózza."""
+    """Registra le operazioni amministrative del sistema."""
 
     def __init__(
         self,
@@ -109,7 +109,7 @@ class AuditLog:
         details=None,
         created_at=None,
     ):
-        """Létrehozza az auditnapló-bejegyzést."""
+        """Crea una voce del registro di audit."""
 
         self.id = id
         self.user_id = user_id
