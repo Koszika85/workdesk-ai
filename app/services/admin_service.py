@@ -1,6 +1,6 @@
 """Modulo per la gestione delle operazioni amministrative."""
 
-from app.repository import UserRepository
+from app.repository import AuditLogRepository, UserRepository
 
 
 class AdminService:
@@ -10,9 +10,10 @@ class AdminService:
         """Inizializza il servizio di amministrazione."""
 
         self.user_repository = UserRepository()
+        self.audit_log_repository = AuditLogRepository()
 
     def update_user_role(self, actor_id, actor_role, target_user_id, new_role):
-        """Verifica ed esegue la modifica del ruolo di un utente."""
+        """Verifica, esegue e registra la modifica del ruolo di un utente."""
 
         target_user = self.user_repository.get_by_id(target_user_id)
 
@@ -46,6 +47,16 @@ class AdminService:
         else:
             raise ValueError("Non sei autorizzato a eseguire questa operazione.")
 
+        old_role = target_user["role"]
+
         self.user_repository.update_role(target_user_id, new_role)
+
+        self.audit_log_repository.create(
+            user_id=actor_id,
+            action="user_role_updated",
+            target_type="user",
+            target_id=target_user_id,
+            details=f"Ruolo modificato da {old_role} a {new_role}.",
+        )
 
         return True
