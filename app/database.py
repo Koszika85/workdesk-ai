@@ -1,4 +1,4 @@
-"""Az SQLite-adatbázis kapcsolatainak kezelését végző modul."""
+"""Modulo per la gestione delle connessioni al database SQLite."""
 
 import sqlite3
 
@@ -6,7 +6,7 @@ from flask import current_app, g
 
 
 def get_db():
-    """Visszaadja az aktuális kéréshez tartozó adatbázis-kapcsolatot."""
+    """Restituisce la connessione al database associata alla richiesta corrente."""
 
     if "db" not in g:
         g.db = sqlite3.connect(current_app.config["DATABASE"])
@@ -17,7 +17,7 @@ def get_db():
 
 
 def close_db(error=None):
-    """Lezárja az aktuális kéréshez tartozó adatbázis-kapcsolatot."""
+    """Chiude la connessione al database associata alla richiesta corrente."""
 
     db = g.pop("db", None)
 
@@ -26,7 +26,7 @@ def close_db(error=None):
 
 
 def init_db():
-    """Létrehozza az adatbázis tábláit az SQL-séma alapján."""
+    """Crea le tabelle del database in base allo schema SQL."""
 
     db = get_db()
 
@@ -37,6 +37,6 @@ def init_db():
 
 
 def init_app(app):
-    """Regisztrálja az adatbázis-kapcsolat lezárását az alkalmazásban."""
+    """Registra nell'applicazione la chiusura della connessione al database."""
 
     app.teardown_appcontext(close_db)
