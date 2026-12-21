@@ -148,13 +148,26 @@ L'applicazione è organizzata in moduli Flask e separa le route, l'accesso ai da
 
 Il database SQLite comprende cinque tabelle principali:
 
-- `users`: account, credenziali hash e ruoli.
-- `departments`: reparti aziendali.
-- `tickets`: segnalazioni create dagli utenti.
+- `users`: account, credenziali hash, ruoli e riferimento opzionale al reparto.
+- `departments`: reparti aziendali, con nome e descrizione.
+- `tickets`: segnalazioni create dagli utenti, con riferimento opzionale al reparto.
 - `ticket_events`: eventi associati alle segnalazioni.
 - `audit_logs`: registrazioni delle operazioni amministrative.
 
 Le relazioni tra le tabelle sono definite nello schema SQL. Gli eventi relativi alle segnalazioni e le registrazioni amministrative hanno responsabilità distinte.
+
+### 9.1. Stato della gestione dei reparti
+
+La gestione dei reparti è predisposta solo parzialmente a livello di database e repository:
+
+- la tabella `departments` è definita in `app/schema.sql`;
+- il modello `Department` è presente in `app/models.py`;
+- `DepartmentRepository`, in `app/repository.py`, permette di elencare, cercare e creare reparti tramite query SQL parametrizzate;
+- i campi `department_id` sono già presenti nelle tabelle `users` e `tickets`.
+
+La gestione dei reparti non è ancora integrata nell'interfaccia amministrativa e non esiste ancora un flusso completo per assegnare e modificare il reparto degli utenti o per gestire le segnalazioni in base al reparto. La route di creazione delle segnalazioni passa attualmente il `department_id` dell'utente autenticato, ma non offre una selezione del reparto nell'interfaccia.
+
+Questa parte non deve quindi essere considerata una funzionalità completata dell'MVP.
 
 ## 10. Test e qualità del codice
 
@@ -174,10 +187,22 @@ Le funzionalità non coperte dai test automatici devono essere verificate anche 
 
 L'MVP implementa il flusso principale: registrazione e accesso, creazione delle segnalazioni, analisi AI, assegnazione automatica, gestione degli stati, consultazione delle statistiche e report Markdown. Include inoltre la registrazione delle modifiche ai ruoli nel registro amministrativo, consultabile dagli amministratori tramite l'interfaccia dedicata.
 
-Possibili sviluppi successivi, non inclusi nella versione attuale, sono:
+### Prossima attività di sviluppo: integrazione dei reparti
+
+La prossima priorità è completare l'integrazione della gestione dei reparti nell'applicazione. Le strutture di base sono già presenti nel database e nel livello repository, ma devono ancora essere collegate ai flussi applicativi e all'interfaccia.
+
+Le attività previste sono:
+
+- realizzare le funzioni amministrative per creare e consultare i reparti;
+- permettere agli amministratori di associare e modificare il reparto degli utenti;
+- integrare il reparto nella creazione e nella gestione delle segnalazioni;
+- definire e verificare le regole di accesso e di visibilità delle segnalazioni in base al reparto, se richieste dal flusso aziendale.
+
+Queste attività sono pianificate e non fanno ancora parte delle funzionalità completate dell'MVP.
+
+Altri sviluppi futuri possibili sono:
 
 - notifiche via e-mail;
 - integrazione con sistemi aziendali esterni;
-- gestione più articolata dei reparti e dei flussi di lavoro;
 - report e statistiche aggiuntivi;
 - ampliamento della suite di test automatici.
