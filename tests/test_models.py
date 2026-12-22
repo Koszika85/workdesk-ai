@@ -1,3 +1,5 @@
+"""Test dei modelli dell'applicazione."""
+
 from app.models import AuditLog, Ticket, TicketEvent, User
 
 
