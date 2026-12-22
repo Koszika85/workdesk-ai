@@ -4,7 +4,6 @@ from unittest.mock import patch
 
 from werkzeug.security import generate_password_hash
 
-from app.database import get_db
 from app.repository import TicketRepository, UserRepository
 
 
