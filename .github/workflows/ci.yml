@@ -28,7 +28,7 @@ jobs:
       - name: Run tests
         env:
           SECRET_KEY: ci-test-secret-key-not-used-in-production-123456
-        run: python -m pytest -v
+        run: python -m pytest -v --cov=app --cov-report=term-missing
       - name: Check code with Ruff
         run: ruff check .
 
