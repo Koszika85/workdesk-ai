@@ -1,238 +1,119 @@
 # WorkDesk AI – Storie utente
 
-**Versione:** 2.0  
-**Stato:** Documento di requisiti aggiornato all'MVP  
-**Progetto:** WorkDesk AI
+**Stato:** descrizione delle funzioni presenti nell'MVP e delle limitazioni note.
 
-## 1. Scopo
+## 1. Ruoli
 
-Questo documento descrive le principali esigenze degli utenti di WorkDesk AI dal punto di vista dei ruoli applicativi.
-
-Le storie sono accompagnate da una nota sullo stato: **Implementata nell'MVP** indica una funzionalità presente nel progetto; **Parziale / da verificare** indica che non è corretto considerare completato l'intero requisito.
-
-I ruoli applicativi sono `member`, `operator`, `administrator` e `master_administrator`.
+I ruoli applicativi sono member, operator, administrator e master_administrator. La registrazione pubblica assegna sempre member.
 
 ## 2. Registrazione e autenticazione
 
 ### US-01 – Registrazione pubblica
-
-**Come visitatore**, voglio registrarmi autonomamente per poter utilizzare l'applicazione.
-
-Criteri:
-- La registrazione è pubblica.
-- Sono richiesti nome utente, indirizzo e-mail e password.
-- Nome utente ed e-mail devono essere univoci.
-- La password viene memorizzata come hash.
-- Il nuovo account riceve automaticamente il ruolo `member`.
-- Il modulo non permette di scegliere un ruolo privilegiato.
-
-**Stato:** Implementata nell'MVP.
+Come visitatore voglio creare un account con username, e-mail e password.
+- Username ed e-mail sono univoci.
+- La password viene salvata come hash Werkzeug.
+- Il ruolo iniziale è member e non è selezionabile nel modulo.
+**Stato:** implementata.
 
 ### US-02 – Accesso
-
-**Come utente registrato**, voglio accedere con le mie credenziali per utilizzare le funzioni consentite dal mio ruolo.
-
-Criteri:
-- L'accesso avviene tramite e-mail e password.
-- Le credenziali vengono verificate lato server.
-- Le credenziali errate non consentono l'accesso.
-- La sessione autenticata è gestita tramite Flask-Login.
-
-**Stato:** Implementata nell'MVP.
+Come utente registrato voglio accedere con e-mail e password.
+- Le credenziali sono verificate lato server.
+- Flask-Login gestisce la sessione.
+**Stato:** implementata.
 
 ### US-03 – Disconnessione
+Come utente autenticato voglio terminare la sessione.
+- Il logout avviene tramite POST protetta da CSRF.
+**Stato:** implementata.
 
-**Come utente autenticato**, voglio disconnettermi per terminare la mia sessione.
-
-Criteri:
-- La disconnessione termina la sessione autenticata.
-- Le pagine protette richiedono nuovamente l'accesso.
-
-**Stato:** Implementata nell'MVP.
-
-## 3. Member – Utente standard
+## 3. Member
 
 ### US-04 – Creazione di una segnalazione
-
-**Come member**, voglio inviare una nuova segnalazione per comunicare un problema o una richiesta.
-
-Criteri:
-- La segnalazione contiene un titolo e una descrizione.
-- La segnalazione viene collegata all'utente autenticato.
-- Il sistema registra la data e lo stato iniziale.
-- Il servizio AI può suggerire categoria, priorità e motivazione.
-- Se l'analisi AI non è disponibile, la creazione può proseguire con i valori predefiniti.
-
-**Stato:** Implementata nell'MVP.
+- Inserimento di titolo e descrizione.
+- Il creatore è ricavato dalla sessione autenticata.
+- Il sistema registra l'evento di creazione.
+- L'AI può proporre categoria, priorità e motivazione.
+- Se l'AI fallisce, la segnalazione viene creata con categoria e motivazione non definite e priorità normal.
+**Stato:** implementata.
 
 ### US-05 – Consultazione delle proprie segnalazioni
+- Il member visualizza l'elenco delle proprie segnalazioni.
+- Il server impedisce l'accesso al dettaglio di segnalazioni appartenenti ad altri utenti.
+**Stato:** implementata.
 
-**Come member**, voglio visualizzare le mie segnalazioni per controllarne lo stato.
+### US-06 – Consultazione dello stato e della cronologia
+- Il dettaglio mostra stato, dati AI e cronologia disponibile.
+- Gli stati sono open, in_progress e closed.
+**Stato:** implementata.
 
-Criteri:
-- Il member può consultare solo le proprie segnalazioni.
-- L'elenco mostra titolo, stato, priorità e data di creazione.
-- È possibile aprire la pagina di dettaglio.
-- L'accesso a segnalazioni di altri utenti viene impedito lato server.
+## 4. Operator
 
-**Stato:** Implementata nell'MVP.
-
-### US-06 – Consultazione dello stato
-
-**Come member**, voglio conoscere lo stato della mia segnalazione.
-
-Criteri:
-- La pagina di dettaglio mostra lo stato corrente.
-- Gli eventi disponibili della segnalazione sono visualizzati nella pagina di dettaglio.
-
-**Stato:** Implementata nell'MVP per lo stato e gli eventi disponibili. Un riepilogo AI di chiusura non è previsto nella versione attuale.
-
-## 4. Operator – Operatore
-
-### US-07 – Gestione operativa delle segnalazioni
-
-**Come operator**, voglio consultare l'interfaccia operativa per seguire le segnalazioni e intervenire su quelle autorizzate.
-
-Criteri:
-- L'interfaccia operativa consente di consultare le segnalazioni secondo le regole applicative.
-- Sono disponibili ricerca per titolo e filtro per stato.
-- Sono visibili le informazioni principali della segnalazione.
-
-**Stato:** Implementata nell'MVP. La verifica di tutti i possibili scenari di accesso resta parte del controllo manuale finale.
+### US-07 – Gestione operativa
+- L'operatore accede a /tickets/manage.
+- Sono disponibili filtri per titolo, stato, priorità, creatore, operatore e date.
+- L'interfaccia attuale mostra tutte le segnalazioni, non soltanto quelle assegnate all'operatore.
+**Stato:** implementata; il filtro per assegnatario è disponibile come criterio di ricerca.
 
 ### US-08 – Modifica dello stato
+- Operator, administrator e master_administrator possono modificare lo stato.
+- Ogni modifica genera un evento status_changed.
+- closed_at viene valorizzato alla chiusura e azzerato alla riapertura.
+**Stato:** implementata.
 
-**Come operatore autorizzato**, voglio modificare lo stato di una segnalazione per indicare l'avanzamento del lavoro.
+## 5. Administrator e master administrator
 
-Criteri:
-- Le modifiche sono consentite solo ai ruoli autorizzati.
-- Gli stati applicativi sono `open`, `in_progress` e `closed`.
-- Ogni modifica genera un evento `status_changed`.
-- La data di chiusura viene aggiornata quando la segnalazione viene chiusa e azzerata quando viene riaperta.
+### US-09 – Gestione utenti e ruoli
+- Administrator può modificare i ruoli member e operator.
+- Master_administrator può assegnare member, operator e administrator.
+- Non è possibile modificare il proprio ruolo.
+- Il ruolo master_administrator non può essere modificato tramite questa funzione.
+- L'elenco utenti non espone password_hash.
+**Stato:** implementata.
 
-**Stato:** Implementata nell'MVP.
+### US-10 – Consultazione audit
+- Administrator e master_administrator possono consultare /admin/audit-logs.
+- Attualmente vengono registrate le modifiche riuscite dei ruoli utente.
+**Stato:** implementata con ambito limitato; non è un audit completo di tutte le azioni amministrative.
 
-## 5. Administrator – Amministratore
+## 6. Funzioni AI e report
 
-### US-09 – Consultazione e gestione dei ruoli utente
+### US-11 – Classificazione AI
+- AIService analizza titolo e descrizione.
+- Propone categoria e priorità tra i valori ammessi e una motivazione in italiano di massimo 30 parole.
+- Pydantic valida la struttura e i valori.
+- clean_ai_text normalizza e limita i testi inviati all'AI.
+- In caso di errore il flusso di creazione usa i valori predefiniti.
+**Stato:** implementata.
 
-**Come administrator**, voglio consultare gli utenti e assegnare il ruolo operator agli utenti member.
+### US-12 – Report
+- Il report gestionale statico mostra statistiche aggregate ed è riservato ai ruoli operativi e amministrativi.
+- Il report AI personale usa le segnalazioni dell'utente autenticato.
+**Stato:** implementata.
 
-Criteri:
-- L'elenco utenti non espone gli hash delle password.
-- L'administrator può promuovere un `member` a `operator`.
-- Non può assegnare i ruoli `administrator` o `master_administrator`.
-- Non può modificare il proprio ruolo.
-- Le operazioni amministrative previste vengono registrate secondo la logica applicativa.
+## 7. Assegnazione ed eventi
 
-**Stato:** Implementata nell'MVP per le regole di modifica dei ruoli verificate.
-
-### US-10 – Consultazione gestionale
-
-**Come utente con ruolo gestionale autorizzato**, voglio consultare le statistiche e scaricare un report per avere una panoramica delle segnalazioni.
-
-Criteri:
-- La dashboard mostra statistiche sulle segnalazioni.
-- È disponibile un report in formato Markdown.
-- Il download del report è limitato ai ruoli autorizzati.
-
-**Stato:** Implementata nell'MVP.
-
-## 6. Master Administrator – Amministratore principale
-
-### US-11 – Assegnazione del ruolo administrator
-
-**Come master_administrator**, voglio poter assegnare il ruolo administrator a un utente autorizzato.
-
-Criteri:
-- Solo il master administrator può assegnare il ruolo `administrator`.
-- La registrazione pubblica non consente di creare account amministrativi.
-- Un utente non può modificare autonomamente il proprio ruolo.
-
-**Stato:** Implementata nell'MVP per la modifica del ruolo tramite l'interfaccia amministrativa. La creazione iniziale dell'account master è predisposta nell'ambiente dimostrativo e non avviene tramite registrazione pubblica.
-
-## 7. Funzionalità AI
-
-### US-12 – Analisi automatica della segnalazione
-
-**Come utente**, voglio che il contenuto della segnalazione venga analizzato dall'AI per ricevere suggerimenti utili alla classificazione.
-
-Criteri:
-- L'AI analizza titolo e descrizione.
-- Propone una categoria.
-- Propone una priorità.
-- Restituisce una breve motivazione in italiano.
-- La risposta viene verificata prima di essere utilizzata.
-- L'AI non assegna ruoli e non può sostituire i controlli di autorizzazione del server.
-- In caso di errore AI, la segnalazione può essere creata con i valori predefiniti.
-
-**Stato:** Implementata nell'MVP. Il provider di riferimento è Ollama tramite endpoint compatibile con le API OpenAI.
-
-## 8. Assegnazione automatica
-
-### US-13 – Selezione dell'operatore
-
-**Come sistema**, voglio assegnare una nuova segnalazione a un operatore disponibile con carico di lavoro ridotto.
-
-Criteri:
+### US-13 – Assegnazione automatica
 - Vengono considerati gli operatori attivi.
-- Viene preferito l'operatore con il minor numero di segnalazioni attive.
-- In caso di parità viene considerata la data dell'ultima assegnazione.
-- L'operatore selezionato viene memorizzato nella segnalazione.
-- L'assegnazione viene registrata come evento.
+- Viene scelto l'operatore con il minor numero di segnalazioni attive.
+- In caso di parità viene considerata l'ultima assegnazione.
+- Se non esistono operatori attivi, la segnalazione resta senza assegnatario.
+**Stato:** implementata.
 
-**Stato:** Implementata nell'MVP.
+### US-14 – Obiettivo temporale
+La configurazione contiene DEFAULT_TICKET_TARGET_HOURS = 8, ma TicketService non calcola né salva target_at durante la creazione.
+**Stato:** configurazione presente, comportamento non implementato.
 
-## 9. Obiettivo temporale ed eventi
+### US-15 – Cronologia
+Sono registrati gli eventi created, assigned e status_changed.
+**Stato:** implementata per gli eventi attualmente generati.
 
-### US-14 – Obiettivo di gestione
+## 8. Funzioni non completate
 
-**Come utente**, voglio che una nuova segnalazione abbia un obiettivo temporale predefinito.
+- Gestione completa dei reparti nell'interfaccia.
+- Calcolo e salvataggio del target_at di 8 ore.
+- Audit completo di tutte le operazioni amministrative.
+- Modifica ed eliminazione complete delle segnalazioni.
+- Notifiche e-mail e integrazioni aziendali esterne.
+- Riepilogo AI di chiusura e routing AI per reparto.
 
-Criteri:
-- L'obiettivo predefinito è di 8 ore.
-- Il valore viene utilizzato per calcolare il campo `target_at`.
-
-**Stato:** Implementata nell'MVP.
-
-### US-15 – Tracciamento degli eventi
-
-**Come utente autorizzato**, voglio consultare gli eventi della segnalazione per ricostruirne la storia.
-
-Criteri:
-- La creazione della segnalazione viene registrata.
-- L'assegnazione dell'operatore viene registrata.
-- Le modifiche dello stato vengono registrate.
-- Gli eventi sono collegati alla segnalazione e, quando disponibile, all'utente che ha eseguito l'operazione.
-
-**Stato:** Implementata nell'MVP per gli eventi attualmente generati dall'applicazione.
-
-## 10. Requisiti di sicurezza comuni
-
-Tutte le funzionalità devono rispettare i seguenti principi:
-
-- Le pagine protette richiedono autenticazione.
-- Le autorizzazioni vengono verificate lato server.
-- Il member può consultare solo le proprie segnalazioni.
-- I dati inviati dal browser non sono una fonte attendibile per determinare i permessi.
-- Le query SQL utilizzano parametri.
-- Le password sono memorizzate come hash.
-- Le chiavi e le configurazioni riservate sono mantenute fuori dal repository.
-
-## 11. Funzionalità non incluse nell'MVP
-
-Le seguenti idee erano presenti nelle bozze iniziali, ma non fanno parte delle funzionalità attuali documentate:
-
-- generazione AI di un riepilogo alla chiusura;
-- commenti e conversazioni tra utenti;
-- notifiche e-mail;
-- routing AI verso reparti o responsabili;
-- gestione completa dei reparti tramite interfaccia;
-- pannello completo per la consultazione dei log amministrativi;
-- integrazioni con sistemi aziendali esterni.
-
-Queste funzionalità possono essere considerate per sviluppi futuri, ma non devono essere presentate come già implementate.
-
----
-
-**Fine del documento**
+Queste funzioni non devono essere presentate come implementate.
