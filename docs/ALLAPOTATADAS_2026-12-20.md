@@ -1,103 +1,94 @@
 # WorkDesk AI – Passaggio di consegne
 
-**Data di aggiornamento:** 21 dicembre 2026  
-**Repository:** [Koszika85/workdesk-ai](https://github.com/Koszika85/workdesk-ai)  
-**Branch:** `main`  
-**Registro attività:** `docs/FEJLESZTESI_NAPLO.md`
+**Data di aggiornamento:** 22 dicembre 2026  
+**Repository:** https://github.com/Koszika85/workdesk-ai  
+**Branch:** main  
+**Registro attività:** docs/FEJLESZTESI_NAPLO.md
 
-Questo documento riassume lo stato del progetto e le verifiche registrate. Distingue le funzionalità implementate da quelle che richiedono ancora un controllo.
+## 1. Stato sintetico
 
-## 1. Obiettivo e architettura
+WorkDesk AI è un MVP Flask/SQLite per la gestione delle segnalazioni interne. Il repository remoto main include il commit applicativo aea13a8, che integra Pydantic e la pulizia dei testi inviati all'AI.
 
-WorkDesk AI è un MVP web per la gestione delle segnalazioni interne aziendali con supporto dell'intelligenza artificiale.
+L'interfaccia e la documentazione di presentazione sono in italiano. Le spiegazioni di sviluppo per il proprietario del progetto sono in ungherese.
 
-Tecnologie principali: Python 3.12, Flask, Flask-Login, SQLite, OpenAI Python SDK e Ollama.
+## 2. Funzioni presenti
 
-Struttura: Application Factory, Blueprint, Repository e servizi applicativi.
+- Registrazione pubblica, login e logout.
+- Ruoli member, operator, administrator e master_administrator.
+- Creazione, elenco personale e dettaglio ticket.
+- Analisi AI di categoria, priorità e motivazione con validazione Pydantic.
+- Pulizia del testo inviato all'AI.
+- Assegnazione automatica agli operatori attivi con carico minore.
+- Stati open, in_progress e closed e cronologia eventi.
+- Gestione operativa con filtri per titolo, stato, priorità, creatore, operatore e date.
+- Dashboard e report gestionale statico in Markdown.
+- Report AI personale in Markdown.
+- Gestione utenti e ruoli.
+- Audit log per le modifiche riuscite dei ruoli.
+- Protezione CSRF dei moduli POST.
+- Header X-Content-Type-Options, X-Frame-Options, Referrer-Policy e Permissions-Policy.
+- Workflow GitHub Actions per pytest, Ruff e Black.
 
-## 2. Funzionalità implementate
+## 3. Regole di accesso
 
-### Autenticazione e utenti
-- Registrazione pubblica, accesso e disconnessione.
-- Flask-Login e hash delle password tramite Werkzeug.
-- Ruoli: `member`, `operator`, `administrator`, `master_administrator`.
-- I nuovi account ricevono automaticamente il ruolo `member`.
-- L'elenco amministrativo non mostra gli hash delle password.
-- L'administrator può promuovere un member a operator.
-- Il master administrator può assegnare il ruolo administrator.
-- Un utente non può modificare il proprio ruolo tramite la normale gestione utenti.
+Il member consulta esclusivamente le proprie segnalazioni. Operator, administrator e master_administrator accedono alla pagina di gestione e vedono tutte le segnalazioni; il codice non limita gli operatori ai soli ticket assegnati.
 
-### Segnalazioni
-- Creazione con titolo e descrizione.
-- Elenco personale e pagina di dettaglio.
-- Il member può consultare solo le proprie segnalazioni nei flussi verificati.
-- Interfaccia operativa disponibile tramite `/tickets/manage`.
-- Registrazione degli eventi di creazione, assegnazione e modifica dello stato.
+Administrator può modificare i ruoli member/operator. Master_administrator può assegnare anche administrator. Nessun utente può modificare il proprio ruolo tramite questa funzione; il ruolo master_administrator non è modificabile.
 
-### Analisi AI
-- Integrazione con Ollama tramite endpoint compatibile con le API OpenAI.
-- Suggerimento di categoria, priorità e breve motivazione in italiano.
-- Gestione degli errori AI senza bloccare automaticamente la creazione della segnalazione.
+## 4. Limitazioni da non presentare come funzioni completate
 
-### Assegnazione e stati
-- Assegnazione automatica agli operatori attivi.
-- Priorità all'operatore con il minor numero di segnalazioni attive.
-- In caso di parità viene considerata la data dell'ultima assegnazione.
-- Stati: `open`, `in_progress`, `closed`.
-- La modifica dello stato viene registrata in `ticket_events`.
+- DEFAULT_TICKET_TARGET_HOURS è 8, ma TicketService non calcola né salva target_at.
+- departments, Department e DepartmentRepository esistono, ma non è presente una gestione completa dei reparti nell'interfaccia.
+- audit_logs registra le modifiche riuscite dei ruoli, non tutte le operazioni amministrative.
+- La disabilitazione del pulsante di invio è soltanto lato client; manca idempotenza server-side.
+- La pulizia del testo e le istruzioni dei prompt non garantiscono protezione completa contro prompt injection.
+- Non è configurata una Content Security Policy.
+- Non sono implementate notifiche e-mail, integrazioni aziendali esterne, riepilogo AI di chiusura o routing AI verso reparti.
+- Non esiste un CRUD completo di modifica ed eliminazione dei ticket.
 
-### Dashboard e report
-- Dashboard con statistiche.
-- Report gestionale scaricabile in formato Markdown da `/dashboard/report`.
-- Il download è limitato ai ruoli autorizzati.
+## 5. Verifiche locali registrate
 
-### Invio del modulo
-- Dopo l'invio il pulsante viene disabilitato e viene mostrato un indicatore di elaborazione.
-- È una protezione lato client; non è stata implementata una protezione server-side tramite idempotency token.
+Il proprietario del progetto ha comunicato il 22 dicembre 2026:
+- python -m pytest -v: 52 test superati;
+- ruff check .: superato;
+- black --check .: 36 file invariati;
+- git diff --check: superato.
 
-## 3. Dati di test
+La coverage non è stata ricalcolata dopo gli ultimi test. Il workflow CI è configurato, ma non si dichiara qui un esito CI specifico per l'ultimo commit.
 
-L'ambiente locale di sviluppo contiene account di test per i diversi ruoli. Le credenziali non vengono riportate nella documentazione versionata.
+## 6. Configurazione locale
 
-Il database di test pytest è separato dal database locale di sviluppo.
+- Percorso: C:\\src\\Progetti_python\\workdesk-ai
+- Python: 3.12.10
+- Ambiente virtuale: .venv
+- Database locale: data/workdesk.db
+- File segreti: .env, escluso da Git
+- AI di riferimento: Ollama tramite endpoint compatibile OpenAI
 
-## 4. Controlli automatici registrati
+Non eliminare o sostituire il database locale durante la sincronizzazione Git.
 
-| Controllo | Ultimo risultato registrato |
-|---|---|
-| `ruff check .` | Superato |
-| `black --check .` | Superato, 28 file invariati |
-| `python -m pytest -v` | 5 test superati |
+## 7. Sincronizzazione dopo gli aggiornamenti documentali
 
-I test verificano alcuni flussi di registrazione, password, accesso e autorizzazioni. Non coprono tutte le funzionalità dell'applicazione.
+Quando le modifiche documentali saranno completate e pubblicate su main, aggiornare la copia locale soltanto dopo aver controllato:
 
-## 5. Punti ancora da verificare
+    git status
 
-1. Eseguire il test manuale completo dei flussi prima della presentazione.
-2. Verificare ulteriormente i casi di accesso alle segnalazioni e i permessi degli operatori.
-3. Verificare separatamente CSRF e header HTTP di sicurezza: non considerarli implementati senza una prova.
-4. Verificare la configurazione effettiva di GitHub Actions, se richiesta.
-5. Ripetere Ruff, Black e pytest dopo aver scaricato gli ultimi aggiornamenti.
+Se la working tree è pulita:
 
-## 6. Database e file locali
+    git pull --ff-only origin main
 
-Il database di sviluppo è `data/workdesk.db` e non viene caricato su GitHub.
+Quindi ripetere i controlli locali:
 
-Anche `.env`, `.venv/`, cache, bytecode e copie locali del database sono esclusi dal controllo versione. Non eliminare né sostituire il database locale durante il normale aggiornamento.
-
-## 7. Stato della documentazione su GitHub
-
-La documentazione di progetto è stata aggiornata in italiano e allineata, dove necessario, allo schema e alle funzionalità effettive dell'MVP.
-
-I documenti di pianificazione sono identificati come tali; le funzionalità non implementate sono indicate esplicitamente come future o da verificare.
-
-Le modifiche documentali e i docstring aggiornati si trovano sul branch remoto `main`. Il repository locale deve essere aggiornato con un pull prima di riprendere lo sviluppo.
+    python -m pytest -v
+    ruff check .
+    black --check .
+    git diff --check
 
 ## 8. Metodo di lavoro
 
 - Spiegazioni in ungherese.
-- Un piccolo passaggio verificabile alla volta.
-- Prima di modificare un file, controllare il contenuto esistente.
-- Docstring brevi in ungherese per moduli, classi e funzioni Python.
-- Nomi di variabili, funzioni e campi tecnici in inglese.
-- Evitare astrazioni e funzionalità non necessarie per l'MVP.
+- Un passaggio piccolo e verificabile alla volta.
+- Controllare il codice esistente prima di modificarlo.
+- Docstring brevi in italiano per moduli, classi, funzioni e metodi.
+- Identificatori tecnici e nomi dei campi in inglese.
+- Aggiornare la documentazione soltanto con comportamenti verificati.
