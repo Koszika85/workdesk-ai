@@ -1,231 +1,117 @@
 # WorkDesk AI – Installazione ed esecuzione
 
-**Versione:** 2.0  
-**Stato:** Guida aggiornata all'MVP  
-**Progetto:** WorkDesk AI  
-**Ambiente di riferimento:** Windows, Python 3.12, Flask e SQLite
+**Ambiente di riferimento:** Windows, Python 3.12, Flask e SQLite.
 
-## 1. Scopo del documento
+## 1. Prerequisiti
 
-Questa guida descrive come scaricare, configurare, installare e avviare WorkDesk AI in un ambiente di sviluppo.
+- Windows 10/11.
+- Python 3.12.
+- Git.
+- PowerShell.
+- Ollama avviato, se si utilizza il provider AI locale.
 
-## 2. Prerequisiti
+## 2. Clonare il repository
 
-Sono necessari:
+    git clone https://github.com/Koszika85/workdesk-ai.git
+    cd workdesk-ai
 
-- Windows 10 o Windows 11;
-- Python 3.12;
-- Git;
-- Visual Studio Code o un editor equivalente;
-- connessione Internet per scaricare il repository e le dipendenze;
-- Ollama installato e avviato, se si desidera utilizzare il provider AI locale configurato attualmente.
+## 3. Ambiente virtuale
 
-## 3. Clonare il repository
+    python -m venv .venv
+    .\.venv\Scripts\Activate.ps1
 
-Aprire PowerShell nella cartella in cui si desidera salvare il progetto ed eseguire:
+Verificare che il terminale mostri il prefisso (.venv).
 
-```powershell
-git clone https://github.com/Koszika85/workdesk-ai.git
-cd workdesk-ai
-```
+## 4. Dipendenze
 
-## 4. Creare e attivare l'ambiente virtuale
+    python -m pip install --upgrade pip
+    python -m pip install -r requirements.txt
 
-Ogni progetto utilizza il proprio ambiente virtuale Python.
+Le dipendenze comprendono Flask, Flask-Login, Flask-WTF, WTForms, OpenAI Python SDK, Pydantic, pytest, Ruff, Black e Waitress.
 
-Creazione:
+## 5. Configurazione
 
-```powershell
-python -m venv .venv
-```
+Creare .env nella directory principale. Esempio Ollama:
 
-Attivazione in PowerShell:
+    SECRET_KEY=replace-with-a-random-secret-at-least-32-characters
+    DATABASE_PATH=data/workdesk.db
+    AI_BASE_URL=http://localhost:11434/v1
+    AI_MODEL=gemma3:4b
+    AI_API_KEY=ollama
 
-```powershell
-.\.venv\Scripts\Activate.ps1
-```
+SECRET_KEY deve essere casuale e contenere almeno 32 caratteri. Ollama deve essere avviato e il modello configurato deve essere disponibile.
 
-Dopo l'attivazione, il prompt del terminale mostra il prefisso `(.venv)`.
+Per un provider cloud compatibile con OpenAI, configurare AI_BASE_URL, AI_MODEL e AI_API_KEY. La chiave reale deve restare soltanto nel file .env locale.
 
-Se PowerShell impedisce l'esecuzione dello script di attivazione, verificare la Execution Policy applicata al proprio account Windows. Non è necessario modificare le impostazioni globali del sistema.
+## 6. Database
 
-## 5. Installare le dipendenze
+Il database predefinito è data/workdesk.db. Il percorso può essere modificato con DATABASE_PATH.
 
-Con l'ambiente virtuale attivo, eseguire:
+Lo schema in app/schema.sql viene inizializzato durante create_app(). Le tabelle sono users, departments, tickets, ticket_events e audit_logs.
 
-```powershell
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-```
+Non eliminare o sostituire il database locale durante un normale aggiornamento Git. Il database di sviluppo non deve essere caricato su GitHub.
 
-Le dipendenze effettive e le relative versioni sono elencate in `requirements.txt`. Tra i componenti principali sono inclusi Flask, Flask-Login, python-dotenv, OpenAI Python SDK, pytest, Ruff e Black.
+Nota: DEFAULT_TICKET_TARGET_HOURS è configurato a 8, ma il flusso attuale non calcola né salva target_at alla creazione del ticket.
 
-## 6. Configurare le variabili d'ambiente
+## 7. Avvio per sviluppo
 
-Creare un file denominato `.env` nella directory principale del progetto.
+    python run.py
 
-Configurazione di esempio per Ollama:
+Aprire nel browser l'indirizzo locale mostrato nel terminale. Il server di sviluppo Flask è destinato allo sviluppo e alla dimostrazione, non alla produzione.
 
-```env
-SECRET_KEY=replace-with-a-long-random-secret
-DATABASE_PATH=data/workdesk.db
-AI_BASE_URL=http://localhost:11434/v1
-AI_MODEL=gemma3:4b
-AI_API_KEY=ollama
-```
+## 8. Avvio WSGI locale
 
-Note:
+È disponibile wsgi.py. Per avviare Waitress:
 
-- Sostituire `SECRET_KEY` con un valore casuale lungo e non prevedibile.
-- Ollama deve essere in esecuzione e il modello indicato in `AI_MODEL` deve essere già disponibile.
-- `AI_BASE_URL`, `AI_MODEL` e `AI_API_KEY` permettono di configurare un endpoint compatibile con le API OpenAI.
-- Il file `.env` contiene configurazioni locali e non deve essere caricato su GitHub.
+    waitress-serve --host=127.0.0.1 --port=8080 wsgi:app
 
-## 7. Inizializzazione del database
+Questo comando è stato verificato localmente. Non rappresenta da solo un deployment di produzione completo.
 
-L'applicazione utilizza SQLite. Il percorso predefinito del database è:
+## 9. Test e qualità
 
-```text
-data/workdesk.db
-```
+Con .venv attivo:
 
-Il database viene inizializzato automaticamente durante la creazione dell'applicazione, tramite la funzione `create_app()` e il modulo `app/database.py`. Lo schema SQL si trova in `app/schema.sql`.
+    python -m pytest -v
+    ruff check .
+    black --check .
+    git diff --check
 
-Lo schema definisce cinque tabelle:
+Ultima verifica locale comunicata il 22 dicembre 2026: 52 test superati, Ruff senza errori, Black con 36 file invariati e git diff --check senza errori. La coverage non è stata ricalcolata dopo gli ultimi test.
 
-- `users`: account, credenziali hash e ruoli;
-- `departments`: reparti aziendali;
-- `tickets`: segnalazioni;
-- `ticket_events`: eventi associati alle segnalazioni;
-- `audit_logs`: registrazioni delle operazioni amministrative.
+## 10. Aggiornare una copia locale esistente
 
-Non è necessario eseguire un comando di inizializzazione separato. Non eliminare o sostituire il database locale durante la normale installazione o l'aggiornamento del progetto.
+Prima di aggiornare:
 
-## 8. Account e ruoli
+    git status
 
-La registrazione pubblica crea automaticamente account con ruolo `member`. Il modulo di registrazione non permette di selezionare ruoli amministrativi.
+Se la working tree è pulita e il branch è main:
 
-Per la dimostrazione sono disponibili account di test già predisposti nell'ambiente di sviluppo. Le credenziali devono essere fornite separatamente e non devono essere inserite nel repository o in questa guida.
+    git pull --ff-only origin main
 
-Non è previsto in questa versione un comando pubblico di creazione del primo account `master_administrator`.
+Se ci sono modifiche locali non committate, non procedere con il pull finché non sono state controllate e salvate in modo appropriato. Non utilizzare push --force per sincronizzare il progetto.
 
-## 9. Avviare l'applicazione
+## 11. File da non versionare
 
-Dalla directory principale del progetto, con l'ambiente virtuale attivo, eseguire:
+Non caricare:
+- .env;
+- .venv/;
+- data/workdesk.db e copie di backup;
+- cache e file bytecode.
 
-```powershell
-python run.py
-```
+Controllare sempre git status prima di aggiungere file al commit.
 
-Il file `run.py` avvia il server di sviluppo Flask. Aprire nel browser l'indirizzo locale mostrato nel terminale.
+## 12. Problemi comuni
 
-**Nota:** il server integrato e la modalità debug sono destinati allo sviluppo e alla dimostrazione locale. Non utilizzare questa configurazione direttamente in produzione.
+### Modulo Python mancante
+Verificare che .venv sia attivo e reinstallare requirements.txt.
 
-## 10. Eseguire i test
+### Errore SECRET_KEY
+Verificare che .env esista e che SECRET_KEY abbia almeno 32 caratteri.
 
-Dalla directory principale del progetto:
+### Database non disponibile
+Verificare DATABASE_PATH e i permessi di scrittura della directory data.
 
-```powershell
-python -m pytest -v
-```
+### Analisi AI non disponibile
+Verificare che il provider sia avviato, che il modello esista e che AI_BASE_URL, AI_MODEL e AI_API_KEY siano corretti.
 
-I test utilizzano un database temporaneo separato da quello di sviluppo.
-
-La suite attuale contiene 5 test automatizzati e non copre ancora tutte le funzionalità. È quindi necessario affiancare ai test le verifiche manuali dei principali flussi applicativi.
-
-## 11. Controllare la qualità del codice
-
-Controllo con Ruff:
-
-```powershell
-ruff check .
-```
-
-Verifica della formattazione con Black:
-
-```powershell
-black --check .
-```
-
-Per applicare la formattazione Black, se necessario:
-
-```powershell
-black .
-```
-
-## 12. Utilizzo di Git
-
-Per controllare le modifiche locali:
-
-```powershell
-git status
-```
-
-Per aggiungere le modifiche, creare un commit e inviarlo al repository remoto:
-
-```powershell
-git add -A
-git commit -m "Describe the changes"
-git push origin main
-```
-
-Prima del commit verificare che i file locali e sensibili siano esclusi dal controllo versione. In particolare non devono essere caricati:
-
-- `.env`;
-- il database locale e le sue copie;
-- la directory `.venv`.
-
-## 13. Risoluzione dei problemi comuni
-
-### Il comando Python non viene riconosciuto
-
-Verificare che Python 3.12 sia installato e disponibile nel PATH. In Windows è possibile controllare le versioni installate con:
-
-```powershell
-py --list
-```
-
-### L'ambiente virtuale non si attiva
-
-Verificare che la directory `.venv` esista e che il comando venga eseguito dalla cartella principale del progetto. In caso di blocco da parte di PowerShell, controllare la Execution Policy dell'utente.
-
-### Manca un modulo Python
-
-Verificare che `.venv` sia attivo e reinstallare le dipendenze:
-
-```powershell
-python -m pip install -r requirements.txt
-```
-
-### Il database non viene aperto
-
-Verificare il valore di `DATABASE_PATH` nel file `.env` e che la directory di destinazione sia accessibile in scrittura. L'applicazione inizializza lo schema all'avvio.
-
-### L'analisi AI non funziona
-
-Verificare che:
-
-- Ollama sia avviato;
-- il modello configurato sia disponibile;
-- `AI_BASE_URL` punti all'endpoint corretto;
-- `AI_MODEL` corrisponda al nome del modello installato;
-- la configurazione di `AI_API_KEY` sia corretta per il provider utilizzato.
-
-Se il servizio AI non riesce a completare l'analisi, l'applicazione può comunque creare la segnalazione utilizzando i valori predefiniti previsti.
-
-## 14. Criteri di verifica dell'installazione
-
-L'installazione può considerarsi completata quando:
-
-- l'ambiente virtuale è stato creato e attivato;
-- le dipendenze sono state installate;
-- il file `.env` è configurato;
-- l'applicazione si avvia senza errori;
-- il database SQLite viene inizializzato automaticamente;
-- è possibile registrare un nuovo utente e accedere;
-- i test automatici vengono eseguiti;
-- i controlli Ruff e Black terminano senza errori.
-
----
-
-**Fine del documento**
+Se l'analisi AI fallisce, la creazione del ticket può proseguire con i valori predefiniti.
