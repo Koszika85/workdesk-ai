@@ -64,4 +64,17 @@ def create_app(config_class=Config):
     app.register_blueprint(tickets_bp, url_prefix="/tickets")
     app.register_blueprint(admin_bp, url_prefix="/admin")
 
+    @app.after_request
+    def add_security_headers(response):
+        """Aggiunge intestazioni HTTP di sicurezza."""
+
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        response.headers["Permissions-Policy"] = (
+            "camera=(), microphone=(), geolocation=()"
+        )
+
+        return response
+
     return app

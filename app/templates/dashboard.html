@@ -37,10 +37,22 @@
         </div>
     </div>
 
+    <a href="{{ url_for('main.ai_ticket_report') }}" class="btn btn-success mt-3" id="ai-report-button">
+        Genera report AI personale
+    </a>
+    <small class="text-muted d-block mt-2">
+        Genera un report AI basato sulle tue segnalazioni,
+        evidenziando problemi ricorrenti, priorità e stato.
+        Il report viene scaricato in formato Markdown.
+    </small>
+
     {% if stats %}
     <a href="{{ url_for('main.dashboard_report') }}" class="btn btn-primary mt-3">
         Scarica il report gestionale
     </a>
+
+
+
 
     <div class="row mt-4 g-3">
 
@@ -101,4 +113,16 @@
     </div>
     {% endif %}
 </div>
+<script>
+    const reportButton = document.getElementById("ai-report-button");
+
+    if (reportButton) {
+        reportButton.addEventListener("click", function () {
+            this.classList.add("disabled");
+            this.style.pointerEvents = "none";
+            this.textContent = "Generazione del report in corso...";
+            this.setAttribute("aria-disabled", "true");
+        });
+    }
+</script>
 {% endblock %}

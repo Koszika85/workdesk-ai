@@ -19,9 +19,12 @@ def test_analyze_ticket_returns_valid_result(app):
     }
     """
 
-    with app.app_context(), patch(
-        "app.services.ai_service.OpenAI",
-        return_value=mock_client,
+    with (
+        app.app_context(),
+        patch(
+            "app.services.ai_service.OpenAI",
+            return_value=mock_client,
+        ),
     ):
         service = AIService()
         result = service.analyze_ticket(
@@ -46,9 +49,12 @@ def test_analyze_ticket_rejects_invalid_category(app):
     }
     """
 
-    with app.app_context(), patch(
-        "app.services.ai_service.OpenAI",
-        return_value=mock_client,
+    with (
+        app.app_context(),
+        patch(
+            "app.services.ai_service.OpenAI",
+            return_value=mock_client,
+        ),
     ):
         service = AIService()
 
@@ -74,9 +80,12 @@ def test_analyze_ticket_rejects_invalid_priority(app):
     }
     """
 
-    with app.app_context(), patch(
-        "app.services.ai_service.OpenAI",
-        return_value=mock_client,
+    with (
+        app.app_context(),
+        patch(
+            "app.services.ai_service.OpenAI",
+            return_value=mock_client,
+        ),
     ):
         service = AIService()
 
@@ -102,9 +111,12 @@ def test_analyze_ticket_rejects_empty_reason(app):
     }
     """
 
-    with app.app_context(), patch(
-        "app.services.ai_service.OpenAI",
-        return_value=mock_client,
+    with (
+        app.app_context(),
+        patch(
+            "app.services.ai_service.OpenAI",
+            return_value=mock_client,
+        ),
     ):
         service = AIService()
 
@@ -130,9 +142,12 @@ def test_analyze_ticket_rejects_long_reason(app):
     }
     """
 
-    with app.app_context(), patch(
-        "app.services.ai_service.OpenAI",
-        return_value=mock_client,
+    with (
+        app.app_context(),
+        patch(
+            "app.services.ai_service.OpenAI",
+            return_value=mock_client,
+        ),
     ):
         service = AIService()
 
@@ -154,9 +169,12 @@ def test_analyze_ticket_rejects_invalid_json(app):
         "Questa non è una risposta JSON valida."
     )
 
-    with app.app_context(), patch(
-        "app.services.ai_service.OpenAI",
-        return_value=mock_client,
+    with (
+        app.app_context(),
+        patch(
+            "app.services.ai_service.OpenAI",
+            return_value=mock_client,
+        ),
     ):
         service = AIService()
 
@@ -181,9 +199,12 @@ def test_analyze_ticket_accepts_markdown_json(app):
 }
 ```"""
 
-    with app.app_context(), patch(
-        "app.services.ai_service.OpenAI",
-        return_value=mock_client,
+    with (
+        app.app_context(),
+        patch(
+            "app.services.ai_service.OpenAI",
+            return_value=mock_client,
+        ),
     ):
         service = AIService()
         result = service.analyze_ticket(
@@ -193,3 +214,36 @@ def test_analyze_ticket_accepts_markdown_json(app):
 
     assert result["category"] == "hardware"
     assert result["priority"] == "high"
+
+
+def test_generate_ticket_report(app):
+    """Verifica la generazione corretta del report AI."""
+
+    mock_client = MagicMock()
+    mock_client.chat.completions.create.return_value.choices[0].message.content = (
+        "# Report AI\n\nProblemi hardware ricorrenti."
+    )
+
+    tickets = [
+        {
+            "title": "Computer guasto",
+            "description": "Il computer non si avvia.",
+            "status": "open",
+            "priority": "high",
+            "category": "hardware",
+            "created_at": "2026-12-22",
+        }
+    ]
+
+    with (
+        app.app_context(),
+        patch(
+            "app.services.ai_service.OpenAI",
+            return_value=mock_client,
+        ),
+    ):
+        result = AIService().generate_ticket_report(tickets)
+
+    assert "# Report AI" in result
+    assert "Problemi hardware ricorrenti" in result
+    mock_client.chat.completions.create.assert_called_once()

@@ -72,6 +72,12 @@ class TicketService:
 
         return self.ticket_repository.get_by_creator(user_id)
 
+    def generate_user_ticket_report(self, user_id):
+        """Genera un report AI delle segnalazioni dell'utente."""
+
+        tickets = self.get_user_tickets(user_id)
+        return self.ai_service.generate_ticket_report(tickets)
+
     def get_user_ticket(self, ticket_id, user_id):
         """Recupera una segnalazione dell'utente tramite il suo ID."""
 

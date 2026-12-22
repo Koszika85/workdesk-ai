@@ -1,7 +1,8 @@
 """Modulo contenente le route della pagina principale e della dashboard."""
 
-from flask import Response, render_template
+from flask import Response, flash, redirect, render_template, url_for
 from flask_login import current_user, login_required
+from openai import OpenAIError
 
 from app.decorators import role_required
 from app.main import main_bp
@@ -62,6 +63,25 @@ def dashboard_report():
         report,
         mimetype="text/markdown",
         headers={"Content-Disposition": "attachment; filename=workdesk_report.md"},
+    )
+
+
+@main_bp.route("/dashboard/ai-report")
+@login_required
+def ai_ticket_report():
+    """Genera e scarica un report AI delle segnalazioni personali."""
+
+    try:
+        report = TicketService().generate_user_ticket_report(current_user.id)
+
+    except (OpenAIError, ValueError):
+        flash("Impossibile generare il report AI.", "danger")
+        return redirect(url_for("main.dashboard"))
+
+    return Response(
+        report,
+        mimetype="text/markdown",
+        headers={"Content-Disposition": "attachment; filename=ai_ticket_report.md"},
     )
 
 
