@@ -146,3 +146,11 @@ Questo registro descrive le attività effettivamente svolte e le verifiche docum
 - Mantenere in inglese identificatori, nomi tecnici e campi del database.
 - Evitare astrazioni non necessarie per l'MVP.
 - Registrare soltanto verifiche realmente eseguite.
+
+## Osservazioni della revisione del codice – 22 dicembre 2026
+
+- Il report AI personale elabora al massimo le 20 segnalazioni più recenti.
+- I limiti di 200/5000 caratteri riguardano il testo inviato all'AI; i valori originali salvati nel database non hanno un limite equivalente applicato da TicketService.
+- AIService chiama strip() sul contenuto della risposta di classificazione senza verificare prima che sia una stringa. Se il provider restituisce content nullo, può verificarsi un AttributeError non intercettato dal fallback di TicketService.
+- tests/test_models.py è privo di docstring a livello di modulo; va completato per rispettare la convenzione adottata nel progetto.
+- AIService contiene anche generate_user_report(), che non risulta utilizzato dal flusso delle route; il report personale effettivo passa da generate_ticket_report().
