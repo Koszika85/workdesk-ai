@@ -79,7 +79,7 @@ CSRFProtect è inizializzato globalmente e i moduli POST includono token CSRF. S
 - /dashboard/report genera un report gestionale statico basato su statistiche aggregate; accesso riservato ai ruoli operativi e amministrativi.
 - /dashboard/ai-report genera un report AI basato sulle segnalazioni dell'utente autenticato e scarica Markdown.
 
-Il report AI personale usa i dati recuperati tramite TicketService per l'ID dell'utente autenticato.
+Il report AI personale usa i dati recuperati tramite TicketService per l'ID dell'utente autenticato e include al massimo le 20 segnalazioni più recenti.
 
 ## 9. Test e qualità
 
