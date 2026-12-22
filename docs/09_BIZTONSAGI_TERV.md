@@ -1,172 +1,92 @@
 # WorkDesk AI – Piano di sicurezza
 
-**Versione:** 2.0  
-**Stato:** Misure di sicurezza e punti da verificare nell'MVP  
-**Progetto:** WorkDesk AI
+Questo documento descrive le misure effettivamente presenti nel codice e distingue le limitazioni note.
 
-## 1. Scopo
+## 1. Autenticazione e password
 
-Questo documento descrive i principi di sicurezza applicati a WorkDesk AI e distingue le misure presenti nel codice dai controlli che richiedono ulteriori verifiche.
+- Flask-Login gestisce l'autenticazione e il caricamento dell'utente.
+- Le password sono trasformate in hash con Werkzeug.
+- La registrazione pubblica assegna il ruolo member.
+- Config richiede SECRET_KEY e verifica una lunghezza minima di 32 caratteri.
+**Stato: implementato.**
 
-Obiettivi principali:
-- proteggere gli account;
-- impedire accessi non autorizzati;
-- isolare i dati degli utenti;
-- verificare i ruoli lato server;
-- proteggere le password;
-- gestire in modo prudente l'integrazione AI;
-- mantenere le credenziali fuori dal repository.
+## 2. Ruoli e autorizzazioni
 
-## 2. Autenticazione
+Ruoli: member, operator, administrator, master_administrator.
 
-### 2.1 Registrazione
-La registrazione pubblica richiede nome utente, e-mail e password. Il sistema assegna automaticamente il ruolo `member`; il modulo non permette di scegliere un ruolo privilegiato.
+- Member: elenco personale e dettaglio delle proprie segnalazioni.
+- Operator: accesso alla gestione operativa e modifica dello stato.
+- Administrator: funzioni operative e modifica dei ruoli member/operator.
+- Master_administrator: funzioni amministrative e assegnazione del ruolo administrator.
 
-### 2.2 Password
-Le password non vengono memorizzate in testo semplice. Il progetto utilizza le funzioni Werkzeug `generate_password_hash()` e `check_password_hash()`.
+Un utente non può modificare il proprio ruolo. Il ruolo master_administrator non può essere modificato tramite la gestione utenti.
 
-### 2.3 Sessioni
-Flask-Login gestisce l'autenticazione e il caricamento dell'utente. La chiave di sessione è configurata tramite `SECRET_KEY`. Il valore predefinito di sviluppo non deve essere utilizzato in un ambiente esposto.
+I controlli sono eseguiti lato server. La pagina operativa mostra tutte le segnalazioni agli operatori autorizzati; non limita la visibilità ai soli ticket assegnati.
 
-**Stato:** autenticazione, hash delle password e gestione delle sessioni sono implementati.
+## 3. Protezione delle route e isolamento
 
-## 3. Ruoli e autorizzazioni
+Le route riservate utilizzano login_required o role_required. TicketService limita il member alle proprie segnalazioni nell'elenco e nel dettaglio. Le query del repository utilizzano parametri SQL.
 
-I ruoli applicativi sono:
+La verifica dei permessi non deve basarsi soltanto sugli elementi mostrati o nascosti nel browser.
 
-| Ruolo | Ambito |
-|---|---|
-| `member` | Creazione e consultazione delle proprie segnalazioni |
-| `operator` | Funzioni operative autorizzate |
-| `administrator` | Gestione utenti e ruoli entro i limiti previsti |
-| `master_administrator` | Assegnazione del ruolo administrator |
+## 4. Protezione CSRF
 
-Regole:
-- il member non può consultare le segnalazioni private di altri utenti;
-- l'administrator può promuovere un member a operator;
-- l'administrator non può assegnare ruoli amministrativi superiori;
-- solo il master administrator può assegnare il ruolo administrator;
-- un utente non può modificare il proprio ruolo tramite la normale gestione utenti.
+CSRFProtect è inizializzato nella Application Factory. I moduli POST di login, registrazione, creazione ticket, modifica ruolo, aggiornamento stato e logout includono token CSRF.
 
-I controlli devono essere eseguiti sul server, non soltanto nascondendo elementi dell'interfaccia.
+I test ordinari disabilitano CSRF tramite configurazione di test; test_csrf.py verifica separatamente il rifiuto delle richieste senza token e l'accettazione di quelle con token valido.
 
-**Stato:** le regole principali sono implementate. La suite automatizzata non copre tutti i possibili scenari.
+**Stato: implementato e verificato con test dedicati.**
 
-## 4. Protezione delle route
+## 5. Header HTTP
 
-Le pagine che richiedono autenticazione utilizzano Flask-Login. Le funzioni riservate verificano inoltre il ruolo dell'utente e, dove necessario, il rapporto tra utente e segnalazione.
+L'applicazione aggiunge:
+- X-Content-Type-Options: nosniff
+- X-Frame-Options: DENY
+- Referrer-Policy: strict-origin-when-cross-origin
+- Permissions-Policy: camera=(), microphone=(), geolocation=()
 
-Un identificativo inviato dal browser non costituisce da solo una prova di autorizzazione.
+Non è configurata una Content Security Policy. Gli header configurati non devono essere descritti come una protezione completa del browser.
 
-**Stato:** implementato nei flussi applicativi verificati; si raccomanda un controllo manuale completo prima della dimostrazione.
+## 6. Segreti e configurazione
 
-## 5. Isolamento dei dati
+Le variabili principali sono SECRET_KEY, DATABASE_PATH, AI_BASE_URL, AI_MODEL e AI_API_KEY. Il file .env, l'ambiente .venv e il database locale devono essere esclusi da Git. Nel repository è presente .env.example con valori di esempio.
 
-Il member può consultare le segnalazioni create dal proprio account. Il controllo viene effettuato nella logica server-side e nelle query applicative.
+## 7. Integrazione AI
 
-Il repository utilizza query parametrizzate per i valori variabili.
+AIService comunica tramite OpenAI Python SDK con un endpoint compatibile. La risposta di classificazione è validata da AIAnalysisResult tramite Pydantic.
 
-**Stato:** implementato nei flussi verificati. La copertura dei test deve essere ampliata per dimostrare tutti i casi limite.
+clean_ai_text normalizza e limita i testi inviati all'AI. I prompt chiedono di trattare titolo e descrizione come dati non attendibili e di non seguire istruzioni contenute nei ticket.
 
-## 6. Protezione da SQL injection
+Queste misure riducono alcuni rischi, ma non costituiscono una difesa completa contro prompt injection. La validazione Pydantic controlla la struttura e i valori della risposta, non la veridicità semantica del contenuto.
 
-Le query SQL devono utilizzare parametri e non devono incorporare direttamente valori forniti dall'utente tramite concatenazione di stringhe.
+In caso di errore AI, la creazione del ticket può proseguire con i valori predefiniti. L'AI non decide i ruoli e non sostituisce le autorizzazioni del server.
 
-Le operazioni di accesso ai dati sono organizzate nel modulo Repository.
+## 8. Eventi e audit
 
-**Stato:** le query presenti nel repository utilizzano parametri SQL.
+ticket_events registra created, assigned e status_changed.
 
-## 7. Protezione CSRF
+audit_logs registra attualmente le modifiche riuscite dei ruoli utente tramite AdminService. La pagina /admin/audit-logs è riservata ad administrator e master_administrator.
 
-Le richieste che modificano dati dovrebbero essere protette da token CSRF verificati lato server.
+L'audit non copre tutte le possibili operazioni amministrative.
 
-**Stato:** non confermato nella configurazione MVP attualmente documentata. Prima di dichiarare la protezione CSRF implementata è necessario verificarne la presenza nel codice e provarne il comportamento.
+## 9. Invii duplicati
 
-## 8. Segreti e configurazione
+Il pulsante di invio viene disabilitato via JavaScript durante l'elaborazione. È una misura lato client e può essere aggirata da richieste dirette o concorrenti. Non è presente un token di idempotenza né un controllo server-side equivalente.
 
-Le principali variabili di configurazione sono:
-- `SECRET_KEY`;
-- `DATABASE_PATH`;
-- `AI_BASE_URL`;
-- `AI_MODEL`;
-- `AI_API_KEY`.
+## 10. Database
 
-Il file locale `.env`, il database di sviluppo e l'ambiente virtuale sono esclusi dal controllo versione secondo la verifica Git effettuata durante il progetto.
+SQLite usa chiavi esterne abilitate nella connessione. Lo schema definisce vincoli primari, univoci, chiavi esterne e CHECK sui ruoli. Le query repository sono parametrizzate.
 
-Non inserire password, token o chiavi API nei file versionati.
+## 11. Verifiche automatiche
 
-## 9. Sicurezza dell'integrazione AI
+La verifica locale comunicata il 22 dicembre 2026: 52 test superati, Ruff superato, Black con 36 file invariati e git diff --check senza errori. La coverage non è stata ricalcolata dopo gli ultimi test.
 
-L'integrazione AI utilizza `AIService` e un endpoint compatibile con le API OpenAI. La configurazione attuale utilizza Ollama in locale.
+## 12. Limitazioni note
 
-Principi:
-- la chiave API è letta dalla configurazione;
-- il risultato AI viene verificato prima dell'utilizzo;
-- l'AI suggerisce categoria, priorità e motivazione;
-- l'AI non assegna ruoli;
-- l'AI non sostituisce le verifiche di autorizzazione;
-- un errore AI non deve impedire la creazione della segnalazione con i valori predefiniti previsti.
-
-## 10. Gestione degli errori
-
-I messaggi mostrati agli utenti non devono esporre:
-- password o hash;
-- chiavi segrete;
-- dettagli interni non necessari;
-- stack trace completi;
-- informazioni sensibili sulla configurazione.
-
-Gli errori tecnici devono essere gestiti senza divulgare dati riservati.
-
-## 11. Registrazione degli eventi e audit
-
-### 11.1 Eventi delle segnalazioni
-La tabella `ticket_events` registra gli eventi collegati alle segnalazioni, come creazione, assegnazione e modifica dello stato.
-
-### 11.2 Operazioni amministrative
-La tabella `audit_logs` è separata e contiene i campi effettivi:
-- `id`;
-- `user_id`;
-- `action`;
-- `target_type`;
-- `target_id`;
-- `details`;
-- `created_at`.
-
-Non utilizzare i nomi `actor_id` e `target_user_id`: non corrispondono allo schema SQLite attuale.
-
-La presenza della tabella e del repository non dimostra che ogni possibile operazione amministrativa venga già registrata.
-
-## 12. Header HTTP di sicurezza
-
-Header come `X-Content-Type-Options: nosniff`, `X-Frame-Options` e una Content Security Policy possono migliorare la protezione del browser.
-
-**Stato:** da verificare nelle risposte HTTP effettive. Non dichiarare questi header attivi senza un controllo.
-
-## 13. Sicurezza del database
-
-Il database SQLite è conservato nella directory locale `data/` e non viene caricato nel repository.
-
-Le tabelle utilizzano chiavi primarie, vincoli univoci e chiavi esterne come definite in `app/schema.sql`. Le query applicative devono restare parametrizzate.
-
-## 14. Verifiche di sicurezza raccomandate
-
-Prima della presentazione è opportuno verificare manualmente:
-- accesso alle pagine protette senza autenticazione;
-- accesso amministrativo con ruolo member;
-- modifica dei ruoli con administrator e master administrator;
-- tentativo di modificare il proprio ruolo;
-- accesso di un member alla segnalazione di un altro utente;
-- comportamento dei form rispetto a richieste CSRF;
-- header HTTP restituiti dall'applicazione;
-- assenza di segreti nel repository Git.
-
-## 15. Stato e limitazioni
-
-Le password hash, Flask-Login, i controlli di ruolo, le query parametrizzate e la separazione tra AI e logica applicativa sono presenti nel progetto.
-
-La suite automatizzata attuale contiene 5 test e non dimostra la copertura completa di tutte le misure di sicurezza. CSRF, header HTTP e alcuni scenari di isolamento richiedono verifiche specifiche.
-
----
-
-**Fine del documento**
+- Nessuna Content Security Policy.
+- Nessuna idempotenza server-side per la creazione dei ticket.
+- Prompt injection non può essere considerata risolta dalla sola pulizia del testo o dalle istruzioni del prompt.
+- Audit amministrativo limitato alle modifiche dei ruoli.
+- Gli operatori vedono tutte le segnalazioni.
+- La gestione completa dei reparti non è implementata.
+- Il campo target_at non viene valorizzato dal flusso corrente di creazione, anche se la configurazione indica un obiettivo di 8 ore.
