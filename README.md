@@ -1,135 +1,103 @@
 # WorkDesk AI
 
-**MVP per la gestione delle segnalazioni e delle attività aziendali con supporto dell'intelligenza artificiale**
+**MVP per la gestione delle segnalazioni aziendali con supporto dell'intelligenza artificiale**
 
-WorkDesk AI è un'applicazione web sviluppata con Flask e SQLite che consente agli utenti aziendali di segnalare problemi e richieste interne.
+WorkDesk AI è un'applicazione web realizzata con Python, Flask e SQLite. Consente agli utenti di creare segnalazioni interne, seguirne lo stato e consultare la relativa cronologia. L'AI propone categoria, priorità e motivazione; le assegnazioni e le autorizzazioni restano gestite dalla logica applicativa.
 
-Il sistema utilizza l'intelligenza artificiale per classificare le segnalazioni, suggerire una priorità e facilitare l'assegnazione agli operatori e il monitoraggio delle attività.
+> **Stato:** le funzionalità principali dell'MVP sono implementate. La documentazione distingue le funzioni presenti dalle limitazioni ancora aperte.
 
-> **Stato del progetto:** le principali funzionalità dell'MVP sono implementate e verificate manualmente. Il progetto è ancora in fase di sviluppo e verifica.
+## Funzionalità
 
-## Funzionalità principali
+- Registrazione pubblica, accesso e disconnessione.
+- Ruoli: member, operator, administrator, master_administrator.
+- Creazione, elenco personale e dettaglio delle segnalazioni.
+- Analisi AI di titolo e descrizione con categoria, priorità e motivazione.
+- Validazione della risposta AI tramite Pydantic.
+- Pulizia del testo inviato all'AI, senza modificare il testo originale salvato.
+- Assegnazione automatica all'operatore attivo con il minor carico; in caso di parità viene considerata l'ultima assegnazione.
+- Stati open, in_progress e closed, con cronologia degli eventi.
+- Interfaccia operativa con filtri per titolo, stato, priorità, creatore, operatore e intervallo di date.
+- Dashboard con statistiche aggregate per gli utenti autorizzati.
+- Report gestionale statico in Markdown e report AI personale in Markdown.
+- Gestione utenti e ruoli; registro amministrativo delle modifiche ai ruoli.
+- Protezione CSRF dei moduli POST.
+- Header HTTP: X-Content-Type-Options, X-Frame-Options, Referrer-Policy e Permissions-Policy.
 
-- **Gestione degli utenti:** registrazione, accesso e disconnessione.
-- **Registro delle attività amministrative:** tracciamento delle modifiche ai ruoli e consultazione riservata agli amministratori.
-- **Ruoli e autorizzazioni:** `member`, `operator`, `administrator`, `master_administrator`.
-- **Gestione delle segnalazioni:** creazione, elenco e visualizzazione dei dettagli.
-- **Analisi AI:** suggerimento di categoria, priorità e motivazione tramite API compatibili con OpenAI.
-- **Assegnazione automatica:** selezione dell'operatore in base al numero di attività attive e alla data dell'ultima assegnazione.
-- **Gestione degli stati:** `open`, `in_progress`, `closed`.
-- **Registro degli eventi:** registrazione degli eventi di creazione, assegnazione e modifica dello stato.
-- **Interfaccia operativa:** ricerca delle segnalazioni per titolo e filtro per stato.
-- **Dashboard gestionale:** statistiche aggregate per stato e priorità, accessibili in base al ruolo.
-- **Esportazione dei report:** generazione e download di un report gestionale in formato Markdown.
-- **Protezione dell'invio:** disabilitazione del pulsante dopo il primo invio tramite JavaScript.
-- **Protezione CSRF:** verifica dei token nei moduli che inviano richieste POST.
+## Ruoli e accessi
 
-## Tecnologie utilizzate
+La registrazione pubblica assegna sempre il ruolo member. L'administrator può modificare i ruoli tra member e operator; il master_administrator può assegnare anche administrator. Non è consentito modificare il proprio ruolo né modificare il ruolo master_administrator.
 
-- Python 3.12
-- Flask 3
-- Flask-Login
-- Flask-WTF e WTForms per la protezione CSRF
+Gli operatori, gli administrator e i master_administrator possono utilizzare l'interfaccia operativa che mostra tutte le segnalazioni. Il member può consultare esclusivamente le proprie segnalazioni.
+
+## Tecnologie
+
+- Python 3.12, Flask 3, Flask-Login
+- Flask-WTF, WTForms, Werkzeug
 - SQLite
-- OpenAI Python SDK
-- Ollama tramite API compatibile con OpenAI
-- HTML, CSS e JavaScript
-- pytest
-- Ruff
-- Black
+- OpenAI Python SDK e endpoint compatibili con le API OpenAI
+- Ollama come configurazione AI locale di riferimento
+- Pydantic 2
+- Jinja2, Bootstrap, HTML, CSS e JavaScript
+- pytest, Ruff, Black
+- Waitress per l'avvio WSGI locale
 
-## Installazione e avvio
+## Installazione
 
-### 1. Clonare il repository
+Clonare il repository e creare l'ambiente virtuale:
 
-```powershell
-git clone https://github.com/Koszika85/workdesk-ai.git
-cd workdesk-ai
-```
+    git clone https://github.com/Koszika85/workdesk-ai.git
+    cd workdesk-ai
+    python -m venv .venv
+    .\.venv\Scripts\Activate.ps1
+    python -m pip install --upgrade pip
+    python -m pip install -r requirements.txt
 
-### 2. Creare e attivare l'ambiente virtuale
+Creare un file locale .env nella directory principale:
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-```
+    SECRET_KEY=replace-with-a-long-random-secret-at-least-32-characters
+    DATABASE_PATH=data/workdesk.db
+    AI_BASE_URL=http://localhost:11434/v1
+    AI_MODEL=gemma3:4b
+    AI_API_KEY=ollama
 
-### 3. Installare le dipendenze
+Ollama deve essere in esecuzione e il modello configurato deve essere disponibile. Per un provider cloud compatibile con OpenAI, modificare endpoint, modello e chiave API nel file locale .env. Non inserire mai segreti nel repository.
 
-```powershell
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-```
+Avvio per sviluppo:
 
-### 4. Configurare le variabili d'ambiente
+    python run.py
 
-Creare un file `.env` nella directory principale del progetto.
+Avvio WSGI locale con Waitress:
 
-Esempio di configurazione per Ollama:
+    waitress-serve --host=127.0.0.1 --port=8080 wsgi:app
 
-```env
-SECRET_KEY=replace-with-a-long-random-secret
-DATABASE_PATH=data/workdesk.db
-AI_BASE_URL=http://localhost:11434/v1
-AI_MODEL=gemma3:4b
-AI_API_KEY=ollama
-```
+Il comando Waitress è stato verificato localmente; non costituisce una distribuzione di produzione completa.
 
-Ollama deve essere in esecuzione e il modello indicato nella configurazione deve essere disponibile.
+## Database
 
-L'endpoint API e il modello possono essere modificati tramite le variabili d'ambiente.
+Lo schema in app/schema.sql definisce cinque tabelle: users, departments, tickets, ticket_events e audit_logs. La tabella e il repository dei reparti sono presenti, ma non esiste ancora un flusso amministrativo completo per gestirli. Il database locale predefinito è data/workdesk.db.
 
-**Sicurezza:** non pubblicare mai le chiavi segrete o il file `.env` su GitHub. Anche il database locale e le relative copie di sicurezza sono esclusi dal repository.
+## Test e qualità
 
-### 5. Avviare l'applicazione
+Ultima verifica locale comunicata il 22 dicembre 2026:
 
-```powershell
-python run.py
-```
+- python -m pytest -v: **52 test superati**.
+- ruff check .: nessun errore.
+- black --check .: 36 file invariati.
+- git diff --check: nessun errore.
 
-Aprire nel browser l'indirizzo locale indicato nel terminale.
+La copertura percentuale non è stata ricalcolata dopo l'aggiunta degli ultimi test e quindi non viene indicata come dato aggiornato.
 
-## Test e controllo della qualità del codice
+GitHub Actions esegue pytest, Ruff e Black su push e pull request verso main.
 
-L'ultima verifica registrata (22 dicembre 2026) ha prodotto i seguenti risultati:
+## Limitazioni note e sviluppi futuri
 
-- **45 test automatici superati**.
-- **86% di copertura del codice** (coverage), superiore all'obiettivo minimo dell'80%.
-- Test dedicati al flusso E2E, alla protezione Anti-IDOR, alla gestione degli errori del servizio AI e alla protezione CSRF.
-- Controlli Ruff e Black superati.
+- Il valore predefinito DEFAULT_TICKET_TARGET_HOURS = 8 è configurato, ma il flusso attuale di creazione non calcola né salva target_at.
+- La gestione completa dei reparti non è implementata nell'interfaccia.
+- L'audit log registra attualmente le modifiche riuscite dei ruoli, non tutte le operazioni amministrative.
+- La protezione dell'invio del modulo tramite JavaScript è lato client; non è presente un token di idempotenza server-side.
+- La pulizia del testo e le istruzioni nei prompt non costituiscono una protezione completa contro prompt injection.
+- Non è configurata una Content Security Policy.
+- Non sono incluse notifiche e-mail, integrazioni aziendali esterne o un workflow visuale.
+- Non sono implementate funzioni complete di modifica ed eliminazione delle segnalazioni.
 
-Eseguire i test automatici:
-
-```powershell
-python -m pytest -v
-```
-
-Verificare la copertura del codice:
-
-```powershell
-python -m pytest --cov=app --cov-report=term-missing
-```
-
-Controllare il codice con Ruff:
-
-```powershell
-ruff check .
-```
-
-Verificare la formattazione con Black:
-
-```powershell
-black --check .
-```
-
-Il repository utilizza **GitHub Actions** per eseguire automaticamente i test, il controllo Ruff e la verifica Black a ogni push e pull request verso il branch `main`. L'esecuzione CI verificata dopo l'integrazione della protezione CSRF è terminata correttamente.
-
-La copertura automatica non sostituisce la verifica manuale delle funzionalità e dell'ambiente di distribuzione.
-
-## Prossimo sviluppo
-
-La prossima attività di sviluppo prevista è l'integrazione completa della gestione dei reparti. La tabella `departments`, il modello `Department` e `DepartmentRepository` sono già presenti, ma la funzionalità non dispone ancora di un'interfaccia amministrativa né di un flusso completo per associare gli utenti e gestire i reparti. L'integrazione comprenderà la gestione dei reparti e l'utilizzo coerente di `department_id` nella gestione delle segnalazioni.
-
-## Documentazione
-
-La documentazione del progetto e il registro delle attività di sviluppo sono disponibili nella cartella `docs/`.
+Per i dettagli tecnici e lo stato delle verifiche consultare la directory docs/, in particolare FEJLESZTESI_NAPLO.md.
