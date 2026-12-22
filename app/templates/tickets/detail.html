@@ -82,6 +82,7 @@
 
             {% if current_user.role in ["operator", "administrator", "master_administrator"] %}
             <form method="POST" action="{{ url_for('tickets.update_status', ticket_id=ticket.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <label for="status">Modifica stato:</label>
 
                 <select name="status" id="status">

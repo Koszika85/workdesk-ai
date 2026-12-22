@@ -3,6 +3,7 @@
 from dotenv import load_dotenv
 from flask import Flask
 from flask_login import LoginManager
+from flask_wtf.csrf import CSRFProtect
 
 from app import database
 from app.admin import admin_bp
@@ -20,6 +21,7 @@ from app.tickets import tickets_bp
 load_dotenv()
 
 login_manager = LoginManager()
+csrf = CSRFProtect()
 
 
 @login_manager.user_loader
@@ -47,6 +49,7 @@ def create_app(config_class=Config):
 
     app = Flask(__name__)
     app.config.from_object(config_class)
+    csrf.init_app(app)
 
     database.init_app(app)
 

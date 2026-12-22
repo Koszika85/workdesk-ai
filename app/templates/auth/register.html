@@ -13,6 +13,7 @@
                     </h2>
 
                     <form method="POST" action="{{ url_for('auth.register') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <div class="mb-3">
                             <label for="username" class="form-label">
                                 Nome utente

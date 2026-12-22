@@ -41,6 +41,7 @@
 
                     {% if current_user.role == "administrator" and user["role"] in ["member", "operator"] %}
                     <form method="POST" action="{{ url_for('admin.update_user_role', user_id=user['id']) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <select name="role" class="form-select form-select-sm mb-2">
                             {% if user["role"] == "member" %}
                             <option value="operator">Operatore</option>
@@ -57,6 +58,7 @@
                     {% elif current_user.role == "master_administrator" and user["role"] in ["member", "operator",
                     "administrator"] %}
                     <form method="POST" action="{{ url_for('admin.update_user_role', user_id=user['id']) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <select name="role" class="form-select form-select-sm mb-2">
                             {% if user["role"] != "member" %}
                             <option value="member">Utente</option>

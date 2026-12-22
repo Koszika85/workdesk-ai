@@ -13,6 +13,7 @@ def app(tmp_path):
         """Configurazione dell'applicazione isolata utilizzata nei test."""
 
         TESTING = True
+        WTF_CSRF_ENABLED = False
         SECRET_KEY = "test-secret-key"
         DATABASE = str(tmp_path / "test_workdesk.db")
         AI_BASE_URL = "http://localhost:11434/v1"
