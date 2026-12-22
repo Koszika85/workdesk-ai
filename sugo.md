@@ -98,7 +98,7 @@
 | Italiano 🇮🇹 | Magyar 🇭🇺 |
 |---|---|
 | Creare e attivare un ambiente virtuale nella cartella del progetto, quindi installare le dipendenze con `python -m pip install -r requirements.txt`. | Hozz létre és aktiválj virtuális környezetet a projekt könyvtárában, majd telepítsd a függőségeket a `python -m pip install -r requirements.txt` paranccsal. |
-| In PowerShell, attivare l'ambiente con `.venv\\Scripts\\Activate.ps1`. Per l'avvio di sviluppo eseguire `python run.py`. | PowerShellben a környezet aktiválása: `.venv\\Scripts\\Activate.ps1`. Fejlesztői indításhoz futtasd a `python run.py` parancsot. |
+| In PowerShell, attivare l'ambiente con `.venv\Scripts\Activate.ps1`. Per l'avvio di sviluppo eseguire `python run.py`. | PowerShellben a környezet aktiválása: `.venv\Scripts\Activate.ps1`. Fejlesztői indításhoz futtasd a `python run.py` parancsot. |
 | Per avviare tramite Waitress: `waitress-serve --host=127.0.0.1 --port=8080 wsgi:app`. La verifica locale con Waitress non equivale a un deployment in produzione. | Waitress használatával történő indítás: `waitress-serve --host=127.0.0.1 --port=8080 wsgi:app`. A helyi Waitress-indítás ellenőrzése önmagában nem jelent éles üzemi telepítést. |
 | Aprire nel browser l'indirizzo locale configurato. Per arrestare il server: `Ctrl+C`. | Nyisd meg a böngészőben a beállított helyi címet. A szerver leállítása: `Ctrl+C`. |
 
