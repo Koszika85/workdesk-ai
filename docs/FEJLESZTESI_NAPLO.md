@@ -75,12 +75,13 @@ Questo documento registra le attività effettivamente svolte nel progetto. Le in
 - Aggiornamento del README.
 
 ### Test e qualità del codice
-Ultimi risultati registrati:
-- `python -m pytest -v`: 26 test superati nell'ultima esecuzione verificata.
+Risultati aggiornati il 22 dicembre 2026:
+- `python -m pytest -v`: 45 test superati.
+- `python -m pytest --cov=app --cov-report=term-missing`: copertura complessiva dell'86% (532 istruzioni, 74 non coperte).
 - `ruff check .`: nessun errore.
-- `black --check .`: 28 file invariati.
+- `black --check .`: tutti i 33 file Python controllati risultano già formattati.
 
-I test verificano i principali flussi di autenticazione, autorizzazione, repository, assegnazione, segnalazioni e registro amministrativo. Non costituiscono copertura completa di tutte le funzionalità.
+La suite comprende test per autenticazione, autorizzazioni, repository, assegnazione, segnalazioni, registro amministrativo, flusso E2E, fallback AI e protezione CSRF. La copertura automatica non rappresenta una verifica completa di tutte le funzionalità.
 
 ### Registro delle attività amministrative
 - Integrato `AuditLogRepository` nel servizio amministrativo per registrare le modifiche riuscite dei ruoli utente.
@@ -99,6 +100,34 @@ I test verificano i principali flussi di autenticazione, autorizzazione, reposit
 - Corrette le descrizioni non coerenti con lo schema SQLite effettivo.
 - Aggiunti docstring mancanti a moduli e configurazioni di test.
 - I docstring Python restano in ungherese, secondo la convenzione di lavoro del progetto.
+
+## 22 dicembre 2026 – Hardening, protezione CSRF e CI
+
+### Configurazione e avvio WSGI
+- Rimossa la chiave segreta predefinita di sviluppo: l'applicazione richiede una variabile `SECRET_KEY` valida e sufficientemente lunga.
+- Preparato il file locale `.env` a partire da `.env.example`; le credenziali reali restano escluse dal repository.
+- Disattivata la modalità debug nell'avvio tramite `run.py`.
+- Aggiunto `wsgi.py` come punto di ingresso WSGI.
+- Installato e verificato localmente Waitress con il comando `waitress-serve --host=127.0.0.1 --port=8080 wsgi:app`. Questa verifica locale non equivale a un deployment in produzione.
+
+### Integrazione della protezione CSRF
+- Aggiunti `Flask-WTF==1.3.0` e `WTForms==3.3.2` a `requirements.txt`.
+- Inizializzata l'estensione `CSRFProtect` nella Application Factory.
+- Inseriti i token CSRF nei moduli POST di login, registrazione, creazione segnalazione, modifica ruolo, aggiornamento stato e logout.
+- Lasciati esclusi i moduli che effettuano esclusivamente richieste GET.
+- Configurata la fixture di test ordinaria con `WTF_CSRF_ENABLED = False`, per mantenere semplici i test applicativi esistenti.
+- Creato `tests/test_csrf.py` con due verifiche dedicate: richiesta POST senza token rifiutata e richiesta POST con token valido accettata dal controllo CSRF.
+- Risultato dei test CSRF: 2 superati.
+
+### Test, qualità e integrazione continua
+- Suite completa: **45 test superati**.
+- Coverage: **86%** (532 istruzioni, 74 non coperte).
+- Ruff: nessun errore.
+- Black: nessuna riformattazione necessaria.
+- GitHub Actions configurato per eseguire pytest, Ruff e Black su push e pull request verso `main`.
+- Corretto il workflow CI fornendo una chiave segreta dedicata esclusivamente ai test; nessuna chiave di produzione è inserita nel workflow.
+- Esecuzione GitHub Actions successiva alle modifiche CSRF verificata come completata correttamente.
+- Modifiche CSRF registrate nel commit `827c4ed` (`security: add CSRF protection to forms`) e inviate al branch `main`.
 
 ## Stato attuale
 
@@ -130,10 +159,11 @@ Questa è un'attività pianificata: non deve essere indicata come funzionalità 
 - [x] Docstring mancanti individuati e integrati.
 
 ### Ancora da verificare
-- [x] Esecuzione locale di Ruff, Black e pytest dopo gli ultimi aggiornamenti: 26 test superati, Ruff senza errori e Black senza file da riformattare.
+- [x] Esecuzione locale di Ruff, Black e pytest dopo gli ultimi aggiornamenti: 45 test superati, coverage 86%, Ruff senza errori e Black senza file da riformattare.
 - [ ] Verifica manuale finale di tutti i flussi principali.
-- [ ] Controllo specifico di CSRF e header HTTP di sicurezza.
-- [ ] Verifica dell'eventuale workflow GitHub Actions.
+- [x] Protezione CSRF integrata nei moduli POST e verificata con due test dedicati.
+- [x] Workflow GitHub Actions verificato: pytest, Ruff e Black completati correttamente.
+- [ ] Verifica specifica degli header HTTP di sicurezza.
 - [x] Verifica della sincronizzazione Git locale: il branch `main` è allineato con `origin/main`. Il file `sugo.md` resta non tracciato e non è incluso nel repository.
 
 ## Regole permanenti di sviluppo
