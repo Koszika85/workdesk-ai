@@ -1,221 +1,105 @@
 # WorkDesk AI – Descrizione del progetto
 
-## 1. Obiettivo del progetto
+## 1. Obiettivo
 
-WorkDesk AI è un'applicazione web per la gestione delle segnalazioni e delle richieste interne di un'azienda.
+WorkDesk AI è un'applicazione web per la gestione delle segnalazioni interne aziendali. Centralizza la creazione, l'assegnazione e il monitoraggio delle richieste. L'intelligenza artificiale propone categoria, priorità e motivazione; le decisioni applicative e i controlli di accesso restano nel backend.
 
-L'obiettivo è centralizzare in un'unica piattaforma la creazione, l'assegnazione e il monitoraggio delle segnalazioni. L'applicazione utilizza un servizio di intelligenza artificiale per analizzare il contenuto delle richieste e suggerire una categoria e una priorità. L'assegnazione agli operatori viene invece gestita dalla logica applicativa.
+## 2. Funzionalità dell'MVP
 
-L'AI fornisce suggerimenti: le autorizzazioni e le operazioni sui dati restano sotto il controllo del server.
+- Registrazione pubblica, accesso e disconnessione.
+- Gestione dei ruoli e delle autorizzazioni lato server.
+- Creazione, elenco personale e dettaglio delle segnalazioni.
+- Analisi AI del titolo e della descrizione.
+- Validazione Pydantic della risposta di classificazione.
+- Pulizia del testo prima dell'invio al provider AI.
+- Assegnazione automatica agli operatori attivi.
+- Gestione degli stati e cronologia degli eventi.
+- Interfaccia operativa con ricerca e filtri.
+- Dashboard con statistiche aggregate.
+- Report gestionale statico e report AI personale in Markdown.
+- Gestione utenti e ruoli.
+- Registro amministrativo delle modifiche dei ruoli.
+- Protezione CSRF dei moduli POST e header HTTP di sicurezza.
 
-## 2. Funzionalità implementate nell'MVP
+## 3. Ruoli
 
-La versione attuale comprende:
+| Ruolo | Funzioni principali |
+|---|---|
+| member | Crea segnalazioni e consulta esclusivamente le proprie |
+| operator | Accede all'interfaccia operativa, consulta tutte le segnalazioni e può modificarne lo stato |
+| administrator | Funzioni operative e gestione dei ruoli member/operator |
+| master_administrator | Funzioni amministrative e assegnazione del ruolo administrator |
 
-- Registrazione pubblica degli utenti, accesso e disconnessione.
-- Gestione degli accessi basata sui ruoli.
-- Creazione delle segnalazioni e visualizzazione dei relativi dettagli.
-- Elenco delle proprie segnalazioni per gli utenti standard.
-- Analisi AI con suggerimento di categoria, priorità e breve motivazione.
-- Assegnazione automatica delle segnalazioni agli operatori.
-- Gestione dello stato delle segnalazioni.
-- Registro degli eventi relativi a creazione, assegnazione e modifica dello stato.
-- Ricerca per titolo e filtro per stato nell'interfaccia operativa.
-- Dashboard con statistiche sulle segnalazioni.
-- Esportazione di un report gestionale in formato Markdown.
-- Gestione amministrativa degli utenti e dei ruoli.
-- Registro delle operazioni amministrative: le modifiche ai ruoli vengono registrate e consultabili dagli amministratori autorizzati.
+La registrazione pubblica assegna sempre member. Non è possibile modificare il proprio ruolo né modificare il ruolo master_administrator. L'administrator non può assegnare ruoli amministrativi superiori.
 
-L'MVP non include l'invio di e-mail, l'integrazione con sistemi aziendali esterni o un editor visuale di workflow.
+## 4. Segnalazioni e assegnazione
 
-## 3. Ruoli e autorizzazioni
+Una segnalazione contiene titolo, descrizione, creatore, stato, priorità, categoria, motivazione AI, assegnatario e date. La creazione registra un evento; l'assegnazione automatica registra un evento assigned; le modifiche dello stato registrano status_changed.
 
-L'applicazione prevede quattro ruoli.
+L'assegnazione considera gli operatori attivi e preferisce quello con il minor numero di segnalazioni attive. In caso di parità viene considerata la data dell'ultima assegnazione. Se non esistono operatori attivi, la segnalazione resta senza assegnatario.
 
-### 3.1. Member
+Gli operatori autorizzati possono consultare tutte le segnalazioni nella pagina di gestione: il codice attuale non applica un filtro limitato alle sole segnalazioni assegnate all'operatore.
 
-- Può registrarsi autonomamente.
-- Può creare nuove segnalazioni.
-- Può visualizzare le proprie segnalazioni e i relativi dettagli.
-- Non può accedere alle segnalazioni di altri utenti.
+Gli stati sono open, in_progress e closed. La chiusura valorizza closed_at; la riapertura lo azzera.
 
-### 3.2. Operator
+## 5. Analisi AI
 
-- Può accedere all'interfaccia di gestione delle segnalazioni.
-- Può consultare le segnalazioni assegnate e gestirne lo stato secondo le autorizzazioni previste dall'applicazione.
+AIService comunica tramite OpenAI Python SDK con un endpoint compatibile con le API OpenAI. Il provider e il modello sono configurabili tramite AI_BASE_URL, AI_MODEL e AI_API_KEY; la configurazione di riferimento usa Ollama in locale.
 
-### 3.3. Administrator
+La classificazione propone:
+- categoria: hardware, software, network, maintenance, administration, other;
+- priorità: low, normal, high, urgent;
+- motivazione in italiano, massimo 30 parole.
 
-- Può accedere alle funzioni amministrative.
-- Può consultare l'elenco degli utenti.
-- Può promuovere un utente con ruolo `member` al ruolo `operator`.
-- Può consultare il registro delle attività amministrative.
-- Non può assegnare i ruoli `administrator` o `master_administrator`.
+AIAnalysisResult usa Pydantic per validare i campi e i valori ammessi. clean_ai_text normalizza e limita i testi inviati all'AI: titolo fino a 200 caratteri e descrizione fino a 5000. Il testo salvato nel ticket non viene riscritto dalla funzione di pulizia. Le istruzioni nei prompt chiedono al modello di trattare il contenuto delle segnalazioni come dati non attendibili; ciò non costituisce una difesa completa contro prompt injection.
 
-### 3.4. Master Administrator
+Se la classificazione fallisce o la risposta non è valida, la creazione può proseguire con categoria non definita, priorità normal e motivazione assente.
 
-- Dispone delle autorizzazioni amministrative di livello più elevato.
-- Può assegnare il ruolo `administrator` agli utenti autorizzati.
-- Può consultare il registro delle attività amministrative.
-- Non può modificare il proprio ruolo attraverso la normale gestione degli utenti.
+Sono disponibili due report distinti:
+- report gestionale statico con statistiche aggregate, accessibile ai ruoli operativi e amministrativi;
+- report AI personale, basato sulle segnalazioni dell'utente autenticato.
 
-### 3.5. Regole di registrazione e sicurezza dei ruoli
+## 6. Database e reparti
 
-- La registrazione è pubblica.
-- Ogni nuovo account riceve automaticamente il ruolo `member`.
-- Il modulo di registrazione non consente di scegliere un ruolo.
-- Un utente non può modificare autonomamente le proprie autorizzazioni.
-- Le verifiche dei ruoli vengono eseguite lato server.
-- L'accesso al registro delle attività è limitato ai ruoli `administrator` e `master_administrator`.
+Il database SQLite contiene cinque tabelle: users, departments, tickets, ticket_events e audit_logs.
 
-## 4. Gestione delle segnalazioni
+La tabella departments, il modello Department e DepartmentRepository sono presenti. La gestione completa dei reparti non è integrata nell'interfaccia amministrativa né nei flussi di assegnazione. La route di creazione passa il department_id associato all'utente, se presente, ma non offre una selezione del reparto.
 
-Gli utenti possono inviare una segnalazione indicando un titolo e una descrizione dettagliata.
+Il valore DEFAULT_TICKET_TARGET_HOURS è configurato a 8, ma il servizio di creazione attuale non calcola e non salva target_at. Il campo esiste nello schema, ma non deve essere presentato come scadenza applicata.
 
-Una segnalazione contiene, tra gli altri, i seguenti dati:
+## 7. Sicurezza
 
-- Utente che ha creato la segnalazione.
-- Titolo e descrizione.
-- Categoria suggerita dall'AI.
-- Priorità suggerita dall'AI.
-- Motivazione sintetica generata dall'AI.
-- Operatore assegnato, se disponibile.
-- Stato della segnalazione.
-- Data di creazione e scadenza prevista.
+- Password hash tramite Werkzeug.
+- Sessioni gestite da Flask-Login.
+- Controlli di ruolo e proprietà delle segnalazioni lato server.
+- Query parametrizzate nel livello Repository.
+- CSRFProtect globale e token nei moduli POST.
+- Header configurati: X-Content-Type-Options, X-Frame-Options, Referrer-Policy e Permissions-Policy.
+- SECRET_KEY obbligatoria e lunga almeno 32 caratteri.
+- .env e database locale esclusi dal repository.
 
-L'obiettivo predefinito per la gestione è di 8 ore.
+Non è configurata una Content Security Policy. Il pulsante di invio disabilitato via JavaScript è una misura lato client, non una protezione server-side contro richieste duplicate.
 
-Gli stati utilizzati internamente sono `open`, `in_progress` e `closed`; nell'interfaccia vengono mostrati con le rispettive etichette in italiano.
+audit_logs registra attualmente le modifiche riuscite dei ruoli utente; non è un audit completo di tutte le azioni amministrative.
 
-## 5. Assegnazione automatica
+## 8. Struttura tecnica
 
-Il sistema seleziona un operatore tra quelli disponibili. La scelta considera:
+Application Factory in app/__init__.py; Blueprint auth, main, tickets e admin; servizi in app/services; repository in app/repository.py; database in app/database.py e schema in app/schema.sql. L'interfaccia usa template Jinja2, Bootstrap, CSS e JavaScript.
 
-1. Il numero di segnalazioni attive assegnate a ciascun operatore: viene preferito quello con il carico minore.
-2. In caso di parità, viene considerata la data dell'ultima assegnazione, dando precedenza all'operatore che ha ricevuto un'assegnazione meno recentemente.
+## 9. Test e stato
 
-Se non sono disponibili operatori, la segnalazione rimane senza assegnatario.
+La verifica locale comunicata il 22 dicembre 2026 ha riportato 52 test superati, Ruff senza errori, Black con 36 file invariati e git diff --check senza errori. La coverage non è stata ricalcolata dopo gli ultimi test.
 
-## 6. Integrazione con l'intelligenza artificiale
+GitHub Actions è configurato per eseguire pytest, Ruff e Black su push e pull request verso main.
 
-La logica AI è separata nella classe `AIService`.
+## 10. Limitazioni e sviluppi futuri
 
-Durante la creazione di una segnalazione, il servizio AI:
+- Applicare il calcolo del target temporale di 8 ore e salvare target_at.
+- Completare la gestione dei reparti.
+- Estendere audit_logs alle altre operazioni amministrative.
+- Valutare protezione server-side contro invii duplicati.
+- Valutare una Content Security Policy.
+- Aggiungere modifica/eliminazione delle segnalazioni se richiesto.
+- Aggiungere notifiche e-mail e integrazioni esterne, se necessarie.
 
-- analizza il titolo e la descrizione;
-- propone una categoria tra `hardware`, `software`, `network`, `maintenance`, `administration` e `other`;
-- propone una priorità tra `low`, `normal`, `high` e `urgent`;
-- restituisce una breve motivazione in italiano.
-
-La risposta deve rispettare una struttura JSON e viene verificata prima di essere utilizzata. Se l'analisi AI non riesce o restituisce dati non validi, la creazione della segnalazione prosegue con i valori predefiniti previsti dall'applicazione.
-
-Il client utilizza l'SDK Python OpenAI tramite un endpoint compatibile con le API OpenAI. Il provider e il modello sono configurabili tramite variabili d'ambiente; la configurazione attuale del progetto utilizza Ollama in locale.
-
-Le credenziali e le chiavi API devono essere conservate nel file locale `.env`, che non deve essere caricato nel repository.
-
-## 7. Sicurezza e protezione dei dati
-
-L'applicazione applica le seguenti misure:
-
-- Le password vengono memorizzate sotto forma di hash sicuro tramite le funzioni di Werkzeug.
-- L'autenticazione e la gestione della sessione sono affidate a Flask-Login.
-- Le pagine e le operazioni riservate richiedono le autorizzazioni appropriate.
-- Le autorizzazioni vengono verificate lato server.
-- I moduli che inviano richieste POST sono protetti tramite token CSRF con Flask-WTF; le richieste prive di un token valido vengono rifiutate.
-- Gli utenti standard possono consultare esclusivamente le proprie segnalazioni.
-- Le query SQL utilizzano parametri, evitando la concatenazione diretta dei dati inseriti dagli utenti.
-- I dati sensibili di configurazione non vengono inseriti nel repository.
-- Il file `.env`, il database locale e l'ambiente virtuale sono esclusi dal controllo versione.
-
-## 8. Tecnologie e struttura
-
-Il progetto utilizza:
-
-- **Python 3.12** per la logica applicativa.
-- **Flask** come framework web.
-- **Flask-Login** per autenticazione e sessioni utente.
-- **Flask-WTF e WTForms** per la protezione CSRF dei moduli.
-- **SQLite** come database relazionale.
-- **OpenAI Python SDK** per comunicare con endpoint compatibili con le API OpenAI.
-- **Ollama** come provider AI locale nella configurazione attuale.
-- **HTML, CSS, Bootstrap e JavaScript** per l'interfaccia.
-- **Jinja2** per i template.
-- **pytest** per i test automatici.
-- **Ruff e Black** per il controllo e la formattazione del codice.
-- **Waitress** come server WSGI utilizzato per la verifica locale dell'avvio dell'applicazione.
-- **Git e GitHub** per il controllo versione.
-
-L'applicazione è organizzata in moduli Flask e separa le route, l'accesso ai dati e i servizi applicativi. La logica AI e quella di assegnazione sono implementate in servizi dedicati.
-
-## 9. Database
-
-Il database SQLite comprende cinque tabelle principali:
-
-- `users`: account, credenziali hash, ruoli e riferimento opzionale al reparto.
-- `departments`: reparti aziendali, con nome e descrizione.
-- `tickets`: segnalazioni create dagli utenti, con riferimento opzionale al reparto.
-- `ticket_events`: eventi associati alle segnalazioni.
-- `audit_logs`: registrazioni delle operazioni amministrative.
-
-Le relazioni tra le tabelle sono definite nello schema SQL. Gli eventi relativi alle segnalazioni e le registrazioni amministrative hanno responsabilità distinte.
-
-### 9.1. Stato della gestione dei reparti
-
-La gestione dei reparti è predisposta solo parzialmente a livello di database e repository:
-
-- la tabella `departments` è definita in `app/schema.sql`;
-- il modello `Department` è presente in `app/models.py`;
-- `DepartmentRepository`, in `app/repository.py`, permette di elencare, cercare e creare reparti tramite query SQL parametrizzate;
-- i campi `department_id` sono già presenti nelle tabelle `users` e `tickets`.
-
-La gestione dei reparti non è ancora integrata nell'interfaccia amministrativa e non esiste ancora un flusso completo per assegnare e modificare il reparto degli utenti o per gestire le segnalazioni in base al reparto. La route di creazione delle segnalazioni passa attualmente il `department_id` dell'utente autenticato, ma non offre una selezione del reparto nell'interfaccia.
-
-Questa parte non deve quindi essere considerata una funzionalità completata dell'MVP.
-
-## 10. Test e qualità del codice
-
-Il progetto include test automatici eseguiti con pytest. Nell'ultima verifica registrata il 22 dicembre 2026, la suite comprende **45 test superati** e raggiunge una copertura del codice (coverage) pari all'**86%**, superiore all'obiettivo minimo dell'80%.
-
-La suite include:
-- test dei servizi AI con risposte simulate;
-- test delle autorizzazioni e della protezione Anti-IDOR;
-- test del comportamento di fallback quando il servizio AI non è disponibile;
-- un test E2E del flusso completo di una segnalazione;
-- test CSRF che verificano il rifiuto delle richieste senza token e l'accettazione di quelle con token valido.
-
-I controlli di qualità sono:
-
-```powershell
-python -m pytest -v
-python -m pytest --cov=app --cov-report=term-missing
-ruff check .
-black --check .
-```
-
-GitHub Actions esegue automaticamente pytest, Ruff e Black a ogni push e pull request verso `main`. L'ultima esecuzione CI verificata dopo l'integrazione CSRF è terminata correttamente.
-
-La copertura automatica non rappresenta una verifica completa di tutte le funzionalità: restano necessarie le verifiche manuali e la valutazione dell'ambiente di distribuzione.
-
-## 11. Stato attuale e sviluppi futuri
-
-L'MVP implementa il flusso principale: registrazione e accesso, creazione delle segnalazioni, analisi AI, assegnazione automatica, gestione degli stati, consultazione delle statistiche e report Markdown. Include inoltre la registrazione delle modifiche ai ruoli nel registro amministrativo, consultabile dagli amministratori tramite l'interfaccia dedicata.
-
-### Prossima attività di sviluppo: integrazione dei reparti
-
-La prossima priorità è completare l'integrazione della gestione dei reparti nell'applicazione. Le strutture di base sono già presenti nel database e nel livello repository, ma devono ancora essere collegate ai flussi applicativi e all'interfaccia.
-
-Le attività previste sono:
-
-- realizzare le funzioni amministrative per creare e consultare i reparti;
-- permettere agli amministratori di associare e modificare il reparto degli utenti;
-- integrare il reparto nella creazione e nella gestione delle segnalazioni;
-- definire e verificare le regole di accesso e di visibilità delle segnalazioni in base al reparto, se richieste dal flusso aziendale.
-
-Queste attività sono pianificate e non fanno ancora parte delle funzionalità completate dell'MVP.
-
-Altri sviluppi futuri possibili sono:
-
-- notifiche via e-mail;
-- integrazione con sistemi aziendali esterni;
-- report e statistiche aggiuntivi;
-- ampliamento della suite di test automatici.
+Queste attività non sono funzionalità completate dell'MVP.
