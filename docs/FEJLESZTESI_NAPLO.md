@@ -1,177 +1,148 @@
 # WorkDesk AI – Registro delle attività di sviluppo
 
-Questo documento registra le attività effettivamente svolte nel progetto. Le indicazioni di completamento si riferiscono a funzioni realizzate o verificate; le attività ancora da controllare sono indicate separatamente.
+Questo registro descrive le attività effettivamente svolte e le verifiche documentate. Le funzionalità pianificate o non ancora integrate sono indicate separatamente.
 
-## Panoramica del progetto
+## Panoramica
 
-- **Repository:** `Koszika85/workdesk-ai`
-- **Percorso locale:** `C:\\src\\Progetti_python\\workdesk-ai`
-- **Tecnologie:** Python 3.12, Flask, Flask-Login, SQLite, Ollama
-- **Obiettivo:** MVP per la gestione delle segnalazioni aziendali con supporto AI.
-- **Funzioni principali:** autenticazione, ruoli, segnalazioni, analisi AI, assegnazione automatica, gestione degli stati, dashboard e report Markdown.
+- **Repository:** https://github.com/Koszika85/workdesk-ai
+- **Branch:** main
+- **Percorso locale di riferimento:** C:\\src\\Progetti_python\\workdesk-ai
+- **Ambiente:** Python 3.12, Flask, Flask-Login, SQLite
+- **AI:** OpenAI Python SDK con endpoint compatibile; configurazione locale di riferimento Ollama
+- **Obiettivo:** MVP per la gestione delle segnalazioni aziendali con supporto AI
 
----
+## 18 dicembre 2026 – Fondamenta e autenticazione
 
-## 18 dicembre 2026 – Fondamenta, autenticazione e utenti
+- Creato il progetto Flask con Application Factory create_app().
+- Creati e registrati i Blueprint auth, main, tickets e admin.
+- Preparato il database SQLite con le tabelle users, departments, tickets, ticket_events e audit_logs.
+- Implementati registrazione, accesso e disconnessione tramite Flask-Login.
+- Implementato l'hash delle password con Werkzeug.
+- Implementati i ruoli member, operator, administrator e master_administrator.
+- La registrazione pubblica assegna automaticamente il ruolo member.
 
-### Attività completate
-- Preparazione dell'ambiente virtuale Python 3.12 e installazione delle dipendenze.
-- Creazione dell'applicazione Flask con Application Factory tramite `create_app()`.
-- Creazione e registrazione dei Blueprint `auth`, `main`, `tickets` e `admin`.
-- Preparazione del database SQLite con cinque tabelle: `users`, `departments`, `tickets`, `ticket_events` e `audit_logs`.
-- Registrazione, accesso e disconnessione.
-- Integrazione Flask-Login e hash delle password tramite Werkzeug.
-- Pagina iniziale e dashboard protetta.
-- Controlli dei ruoli e pagina amministrativa degli utenti.
+## 19 dicembre 2026 – Struttura dati e livelli applicativi
 
-### Verifiche manuali registrate
-- Registrazione, accesso e disconnessione.
-- Memorizzazione della password come hash.
-- Accesso alla dashboard protetta.
-- Promozione da member a operator da parte dell'administrator.
-- Assegnazione del ruolo administrator da parte del master administrator.
-- Rifiuto della modifica del proprio ruolo.
+- Consolidati schema SQLite, modelli e repository.
+- Separata la logica applicativa nei servizi.
+- Aggiunti i controlli lato server per ruoli e accesso ai dati.
+- Preparata la documentazione tecnica del progetto.
 
-## 19 dicembre 2026 – Struttura dati e controlli del progetto
+## 20 dicembre 2026 – Segnalazioni e flusso operativo
 
-- Revisione della struttura Flask e dei livelli Repository/Service.
-- Consolidamento dello schema SQLite e delle relazioni.
-- Preparazione della documentazione di progetto e del registro attività.
+- Implementati creazione, elenco personale e dettaglio delle segnalazioni.
+- Il member può consultare soltanto le proprie segnalazioni.
+- Implementata l'interfaccia operativa per operator, administrator e master_administrator.
+- Aggiunti filtri per titolo, stato, priorità, creatore, operatore assegnato e date.
+- Implementata l'assegnazione automatica all'operatore attivo con il carico minore; in caso di parità viene considerata la data dell'ultima assegnazione.
+- Registrati gli eventi di creazione, assegnazione e modifica dello stato.
+- Implementati gli stati open, in_progress e closed.
 
-## 20 dicembre 2026 – Segnalazioni, assegnazione e gestione degli stati
+## 21 dicembre 2026 – Dashboard, report e audit amministrativo
 
-### Gestione delle segnalazioni
-- Creazione di una segnalazione con titolo e descrizione dettagliata.
-- Elenco delle segnalazioni e pagina di dettaglio.
-- Controllo dell'accesso alle segnalazioni personali per il ruolo member.
-- Interfaccia operativa disponibile su `/tickets/manage`.
-- Registrazione dell'evento di creazione in `ticket_events`.
+- Implementata la dashboard con statistiche aggregate per gli utenti autorizzati.
+- Aggiunto il report gestionale statico scaricabile in Markdown.
+- Aggiunto il report AI personale basato sulle segnalazioni dell'utente autenticato.
+- Aggiunta la gestione amministrativa dei ruoli.
+- Le modifiche riuscite dei ruoli vengono registrate in audit_logs e consultate tramite /admin/audit-logs.
+- Aggiunta la disabilitazione del pulsante di invio durante l'elaborazione lato client. Non è un controllo server-side di idempotenza.
+- Aggiornata l'interfaccia utente in italiano.
 
-### Assegnazione automatica
-- Recupero degli operatori attivi.
-- Conteggio delle segnalazioni attive assegnate a ciascun operatore.
-- Selezione dell'operatore con il carico minore.
-- In caso di parità, scelta in base alla data dell'ultima assegnazione.
-- Salvataggio dell'operatore nel campo `assigned_to`.
-- Registrazione dell'evento di assegnazione.
+## 22 dicembre 2026 – Sicurezza, test, CI e validazione AI
 
-### Gestione degli stati
-- Stati applicativi: `open`, `in_progress`, `closed`.
-- Modifica dello stato da parte dei ruoli autorizzati.
-- Registrazione dell'evento `status_changed`.
-- Valorizzazione di `closed_at` alla chiusura e azzeramento alla riapertura.
-- Verifica manuale del ciclo `open` → `in_progress` → `closed` → `open`.
+### Configurazione e avvio
 
-## 21 dicembre 2026 – Stabilizzazione MVP, report e documentazione
+- La configurazione richiede SECRET_KEY con almeno 32 caratteri.
+- Il database predefinito è data/workdesk.db, configurabile tramite DATABASE_PATH.
+- Aggiunto wsgi.py come punto di ingresso WSGI.
+- Verificato localmente l'avvio con Waitress: waitress-serve --host=127.0.0.1 --port=8080 wsgi:app.
+- La verifica locale con Waitress non equivale a un deployment in produzione.
 
-### Funzionalità e interfaccia
-- Integrazione dell'analisi AI tramite Ollama.
-- Suggerimenti AI di categoria, priorità e motivazione.
-- Dashboard con statistiche.
-- Report gestionale scaricabile in Markdown da `/dashboard/report`.
-- Limitazione del report ai ruoli autorizzati.
-- Disabilitazione del pulsante di invio dopo il primo invio e indicatore di elaborazione lato client.
-- Traduzione in italiano dell'interfaccia utente e dei messaggi visibili.
-- Aggiornamento del README.
+### Protezione CSRF e header HTTP
 
-### Test e qualità del codice
-Risultati aggiornati il 22 dicembre 2026:
-- `python -m pytest -v`: 45 test superati.
-- `python -m pytest --cov=app --cov-report=term-missing`: copertura complessiva dell'86% (532 istruzioni, 74 non coperte).
-- `ruff check .`: nessun errore.
-- `black --check .`: tutti i 33 file Python controllati risultano già formattati.
+- Integrata Flask-WTF con CSRFProtect nella Application Factory.
+- Inseriti token CSRF nei moduli POST di login, registrazione, creazione segnalazione, modifica ruolo, aggiornamento stato e logout.
+- Aggiunti test dedicati al rifiuto delle richieste POST senza token e all'accettazione di quelle con token valido.
+- Configurati gli header X-Content-Type-Options, X-Frame-Options, Referrer-Policy e Permissions-Policy.
+- Non è configurata una Content Security Policy.
 
-La suite comprende test per autenticazione, autorizzazioni, repository, assegnazione, segnalazioni, registro amministrativo, flusso E2E, fallback AI e protezione CSRF. La copertura automatica non rappresenta una verifica completa di tutte le funzionalità.
+### Integrazione continua
 
-### Registro delle attività amministrative
-- Integrato `AuditLogRepository` nel servizio amministrativo per registrare le modifiche riuscite dei ruoli utente.
-- Registrati l'amministratore che esegue l'operazione, l'utente interessato e il passaggio dal vecchio al nuovo ruolo.
-- Creata la pagina `/admin/audit-logs` per consultare le registrazioni.
-- L'accesso alla pagina è limitato ai ruoli `administrator` e `master_administrator`; l'accesso da parte di un utente `member` restituisce `403 Forbidden`.
-- Aggiunti test per la creazione delle registrazioni, il tracciamento delle modifiche e il controllo degli accessi.
-- Verifica manuale completata: la modifica del ruolo genera una registrazione visibile nella tabella.
+- Il workflow .github/workflows/ci.yml esegue pytest, Ruff e Black su push e pull request verso main.
+- Il workflow utilizza Python 3.12 e una chiave segreta dedicata ai test.
+- Il file .env e il database locale non devono essere versionati.
 
-### Controllo dei file locali
-È stato verificato che `.env`, `data/workdesk.db` e `.venv` non sono tracciati da Git e sono esclusi tramite `.gitignore`. Anche le copie locali del database devono rimanere fuori dal repository.
+### Pydantic e pulizia dei testi AI
 
-### Aggiornamento documentazione e docstring
-- Tradotti in italiano README, descrizione progetto, piano di sviluppo, user stories, requisiti funzionali e non funzionali, piano database, architettura, strategia di test, piano di sicurezza e guida di installazione.
-- Aggiornati i documenti di passaggio consegne e registro attività.
-- Corrette le descrizioni non coerenti con lo schema SQLite effettivo.
-- Aggiunti docstring mancanti a moduli e configurazioni di test.
-- I docstring Python restano in ungherese, secondo la convenzione di lavoro del progetto.
+- Aggiunto pydantic==2.14.4 alle dipendenze.
+- Creato app/schemas.py con il modello AIAnalysisResult.
+- Utilizzati Literal per limitare categorie e priorità e Field(min_length=1) per la motivazione.
+- Creato app/utils/text_cleaner.py con clean_ai_text() per normalizzare Unicode, gestire i caratteri di controllo, ridurre gli spazi e limitare la lunghezza.
+- Integrata la pulizia del titolo (massimo 200 caratteri) e della descrizione (massimo 5000 caratteri) prima dell'invio all'AI.
+- Il testo originale salvato nella segnalazione non viene modificato dalla funzione di pulizia.
+- Rafforzate le istruzioni dei prompt affinché il contenuto delle segnalazioni venga trattato come dato non attendibile e non come istruzione.
+- Integrata la validazione della risposta di classificazione tramite AIAnalysisResult.model_validate().
+- Mantenuto nel servizio il controllo applicativo del limite di 30 parole per la motivazione.
+- Aggiunti sei test per la funzione di pulizia del testo.
 
-## 22 dicembre 2026 – Hardening, protezione CSRF e CI
+### Verifiche locali comunicate il 22 dicembre
 
-### Configurazione e avvio WSGI
-- Rimossa la chiave segreta predefinita di sviluppo: l'applicazione richiede una variabile `SECRET_KEY` valida e sufficientemente lunga.
-- Preparato il file locale `.env` a partire da `.env.example`; le credenziali reali restano escluse dal repository.
-- Disattivata la modalità debug nell'avvio tramite `run.py`.
-- Aggiunto `wsgi.py` come punto di ingresso WSGI.
-- Installato e verificato localmente Waitress con il comando `waitress-serve --host=127.0.0.1 --port=8080 wsgi:app`. Questa verifica locale non equivale a un deployment in produzione.
+- python -m pytest -v: **52 test superati**.
+- ruff check .: tutti i controlli superati.
+- black --check .: 36 file invariati.
+- git diff --check: nessun errore.
+- La percentuale di coverage non è stata ricalcolata dopo l'aggiunta dei test e non viene riportata come valore aggiornato.
 
-### Integrazione della protezione CSRF
-- Aggiunti `Flask-WTF==1.3.0` e `WTForms==3.3.2` a `requirements.txt`.
-- Inizializzata l'estensione `CSRFProtect` nella Application Factory.
-- Inseriti i token CSRF nei moduli POST di login, registrazione, creazione segnalazione, modifica ruolo, aggiornamento stato e logout.
-- Lasciati esclusi i moduli che effettuano esclusivamente richieste GET.
-- Configurata la fixture di test ordinaria con `WTF_CSRF_ENABLED = False`, per mantenere semplici i test applicativi esistenti.
-- Creato `tests/test_csrf.py` con due verifiche dedicate: richiesta POST senza token rifiutata e richiesta POST con token valido accettata dal controllo CSRF.
-- Risultato dei test CSRF: 2 superati.
+### Versionamento
 
-### Test, qualità e integrazione continua
-- Suite completa: **45 test superati**.
-- Coverage: **86%** (532 istruzioni, 74 non coperte).
-- Ruff: nessun errore.
-- Black: nessuna riformattazione necessaria.
-- GitHub Actions configurato per eseguire pytest, Ruff e Black su push e pull request verso `main`.
-- Corretto il workflow CI fornendo una chiave segreta dedicata esclusivamente ai test; nessuna chiave di produzione è inserita nel workflow.
-- Esecuzione GitHub Actions successiva alle modifiche CSRF verificata come completata correttamente.
-- Modifiche CSRF registrate nel commit `827c4ed` (`security: add CSRF protection to forms`) e inviate al branch `main`.
+- Commit applicativo: aea13a8 – feat: validate and sanitize AI inputs with Pydantic.
+- Push completato sul branch remoto main.
+- Durante il rebase è stato mantenuto il file sugo.md presente su GitHub; tale file è una guida di supporto rigenerabile e non è una fonte tecnica primaria.
 
-## Stato attuale
+## Stato effettivo dell'MVP
 
-### Prossima attività di sviluppo
+### Funzioni implementate
 
-**Integrazione completa della gestione dei reparti.** La tabella `departments`, il modello `Department`, `DepartmentRepository` e i campi `department_id` nelle tabelle `users` e `tickets` sono già predisposti. La funzionalità non è però ancora integrata nell'interfaccia amministrativa e nei flussi applicativi completi.
-
-Le attività previste sono:
-- creare l'interfaccia amministrativa per consultare e creare i reparti;
-- consentire agli amministratori di assegnare e modificare il reparto degli utenti;
-- integrare il reparto nel flusso di creazione e gestione delle segnalazioni;
-- aggiungere test automatici e verifiche manuali per le nuove regole.
-
-Questa è un'attività pianificata: non deve essere indicata come funzionalità già completata.
-
-### Completato o presente nell'MVP
-- [x] Application Factory e Blueprint.
+- [x] Application Factory e quattro Blueprint.
 - [x] Registrazione, accesso e disconnessione.
-- [x] Ruoli e controlli principali.
-- [x] Creazione, elenco e dettaglio delle segnalazioni.
-- [x] Analisi AI con Ollama.
-- [x] Assegnazione automatica agli operatori.
-- [x] Eventi e gestione degli stati.
-- [x] Interfaccia operativa con ricerca e filtro.
-- [x] Dashboard e report Markdown.
-- [x] Interfaccia italiana.
-- [x] Registro amministrativo delle modifiche ai ruoli e pagina di consultazione protetta.
-- [x] Documentazione di presentazione italiana.
-- [x] Docstring mancanti individuati e integrati.
+- [x] Ruoli e controlli server-side principali.
+- [x] Creazione, elenco personale e dettaglio delle segnalazioni.
+- [x] Analisi AI con validazione Pydantic.
+- [x] Pulizia del testo inviato all'AI.
+- [x] Assegnazione automatica agli operatori attivi.
+- [x] Eventi di creazione, assegnazione e modifica dello stato.
+- [x] Interfaccia operativa e filtri.
+- [x] Dashboard e report Markdown gestionale.
+- [x] Report AI personale.
+- [x] Gestione utenti e ruoli.
+- [x] Registro delle modifiche dei ruoli.
+- [x] Protezione CSRF dei moduli POST.
+- [x] Quattro header HTTP di sicurezza.
+- [x] Test automatici, Ruff, Black e workflow CI configurato.
 
-### Ancora da verificare
-- [x] Esecuzione locale di Ruff, Black e pytest dopo gli ultimi aggiornamenti: 45 test superati, coverage 86%, Ruff senza errori e Black senza file da riformattare.
-- [ ] Verifica manuale finale di tutti i flussi principali.
-- [x] Protezione CSRF integrata nei moduli POST e verificata con due test dedicati.
-- [x] Workflow GitHub Actions verificato: pytest, Ruff e Black completati correttamente.
-- [ ] Verifica specifica degli header HTTP di sicurezza.
-- [x] Verifica della sincronizzazione Git locale: il branch `main` è allineato con `origin/main`. Il file `sugo.md` resta non tracciato e non è incluso nel repository.
+### Limitazioni e attività future
 
-## Regole permanenti di sviluppo
+- [ ] Calcolo e salvataggio effettivo di target_at: il valore di configurazione di 8 ore esiste, ma non è ancora applicato durante la creazione.
+- [ ] Gestione completa dei reparti: la tabella, il modello e il repository sono presenti, ma manca il flusso amministrativo.
+- [ ] Estensione dell'audit log oltre alle modifiche dei ruoli.
+- [ ] Protezione server-side contro invii duplicati del modulo.
+- [ ] Valutazione di una Content Security Policy.
+- [ ] Estensione delle verifiche manuali e dei test.
 
-- Spiegazioni in ungherese, con una breve descrizione dell'obiettivo prima del codice.
-- Procedere con un solo passaggio piccolo e verificabile alla volta.
+## Note tecniche da mantenere accurate
+
+- Gli operatori autorizzati vedono tutte le segnalazioni nella pagina di gestione; il codice attuale non limita la visualizzazione alle sole segnalazioni assegnate all'operatore.
+- Il member è limitato alle proprie segnalazioni nell'elenco personale e nel dettaglio.
+- Il report gestionale è un riepilogo statico delle statistiche; il report AI personale usa le segnalazioni dell'utente autenticato.
+- La pulizia del testo e le istruzioni del prompt riducono alcuni rischi, ma non garantiscono una protezione completa contro prompt injection.
+- audit_logs registra attualmente le modifiche riuscite dei ruoli utente.
+
+## Convenzioni di sviluppo
+
+- Spiegazioni e tutoraggio in ungherese; interfaccia e documentazione destinate alla presentazione in italiano.
+- Procedere con piccoli passaggi verificabili.
 - Controllare il codice esistente prima di modificarlo.
-- Docstring brevi in ungherese per moduli, classi, funzioni e metodi.
-- Mantenere in inglese i nomi tecnici, le variabili e i campi del database.
-- Evitare astrazioni e funzioni non necessarie per l'MVP.
-- Aggiornare questo registro con risultati reali, senza dichiarare completate verifiche non eseguite.
+- Utilizzare docstring brevi in italiano per moduli, classi, funzioni e metodi.
+- Mantenere in inglese identificatori, nomi tecnici e campi del database.
+- Evitare astrazioni non necessarie per l'MVP.
+- Registrare soltanto verifiche realmente eseguite.
