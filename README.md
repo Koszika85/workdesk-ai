@@ -102,4 +102,4 @@ GitHub Actions esegue pytest, Ruff e Black su push e pull request verso main.
 - Non sono incluse notifiche e-mail, integrazioni aziendali esterne o un workflow visuale.
 - Non sono implementate funzioni complete di modifica ed eliminazione delle segnalazioni.
 
-Per i dettagli tecnici e lo stato delle verifiche consultare la directory docs/, in particolare FEJLESZTESI_NAPLO.md.
+Per i dettagli tecnici e lo stato delle verifiche consultare la directory docs/, in particolare DIARIO_DI_SVILUPPO.md.
