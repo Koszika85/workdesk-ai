@@ -18,7 +18,7 @@ WorkDesk AI è un'applicazione web realizzata con Python, Flask e SQLite. Consen
 - Stati open, in_progress e closed, con cronologia degli eventi.
 - Interfaccia operativa con filtri per titolo, stato, priorità, creatore, operatore e intervallo di date.
 - Dashboard con statistiche aggregate per gli utenti autorizzati.
-- Report gestionale statico in Markdown e report AI personale in Markdown.
+- Report gestionale statico in Markdown e report AI personale in Markdown, basato al massimo sulle 20 segnalazioni più recenti dell'utente.
 - Gestione utenti e ruoli; registro amministrativo delle modifiche ai ruoli.
 - Protezione CSRF dei moduli POST.
 - Header HTTP: X-Content-Type-Options, X-Frame-Options, Referrer-Policy e Permissions-Policy.
@@ -96,6 +96,8 @@ GitHub Actions esegue pytest, Ruff e Black su push e pull request verso main.
 - L'audit log registra attualmente le modifiche riuscite dei ruoli, non tutte le operazioni amministrative.
 - La protezione dell'invio del modulo tramite JavaScript è lato client; non è presente un token di idempotenza server-side.
 - La pulizia del testo e le istruzioni nei prompt non costituiscono una protezione completa contro prompt injection.
+- I limiti di 200/5000 caratteri riguardano il testo inviato all'AI; il backend non applica attualmente gli stessi limiti ai testi salvati nel database.
+- Una risposta AI con contenuto nullo/non testuale non viene controllata esplicitamente prima della chiamata a strip() e può interrompere la creazione della segnalazione.
 - Non è configurata una Content Security Policy.
 - Non sono incluse notifiche e-mail, integrazioni aziendali esterne o un workflow visuale.
 - Non sono implementate funzioni complete di modifica ed eliminazione delle segnalazioni.
