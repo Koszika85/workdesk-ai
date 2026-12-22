@@ -121,6 +121,7 @@ L'applicazione applica le seguenti misure:
 - L'autenticazione e la gestione della sessione sono affidate a Flask-Login.
 - Le pagine e le operazioni riservate richiedono le autorizzazioni appropriate.
 - Le autorizzazioni vengono verificate lato server.
+- I moduli che inviano richieste POST sono protetti tramite token CSRF con Flask-WTF; le richieste prive di un token valido vengono rifiutate.
 - Gli utenti standard possono consultare esclusivamente le proprie segnalazioni.
 - Le query SQL utilizzano parametri, evitando la concatenazione diretta dei dati inseriti dagli utenti.
 - I dati sensibili di configurazione non vengono inseriti nel repository.
@@ -133,6 +134,7 @@ Il progetto utilizza:
 - **Python 3.12** per la logica applicativa.
 - **Flask** come framework web.
 - **Flask-Login** per autenticazione e sessioni utente.
+- **Flask-WTF e WTForms** per la protezione CSRF dei moduli.
 - **SQLite** come database relazionale.
 - **OpenAI Python SDK** per comunicare con endpoint compatibili con le API OpenAI.
 - **Ollama** come provider AI locale nella configurazione attuale.
@@ -140,6 +142,7 @@ Il progetto utilizza:
 - **Jinja2** per i template.
 - **pytest** per i test automatici.
 - **Ruff e Black** per il controllo e la formattazione del codice.
+- **Waitress** come server WSGI utilizzato per la verifica locale dell'avvio dell'applicazione.
 - **Git e GitHub** per il controllo versione.
 
 L'applicazione è organizzata in moduli Flask e separa le route, l'accesso ai dati e i servizi applicativi. La logica AI e quella di assegnazione sono implementate in servizi dedicati.
@@ -171,17 +174,27 @@ Questa parte non deve quindi essere considerata una funzionalità completata del
 
 ## 10. Test e qualità del codice
 
-Il progetto include test automatici eseguiti con pytest. Attualmente la suite comprende 26 test, tutti superati nell'ultima esecuzione verificata. I test coprono i principali flussi applicativi, ma non rappresentano una copertura completa di tutte le funzionalità.
+Il progetto include test automatici eseguiti con pytest. Nell'ultima verifica registrata il 22 dicembre 2026, la suite comprende **45 test superati** e raggiunge una copertura del codice (coverage) pari all'**86%**, superiore all'obiettivo minimo dell'80%.
 
-I controlli di qualità previsti durante lo sviluppo sono:
+La suite include:
+- test dei servizi AI con risposte simulate;
+- test delle autorizzazioni e della protezione Anti-IDOR;
+- test del comportamento di fallback quando il servizio AI non è disponibile;
+- un test E2E del flusso completo di una segnalazione;
+- test CSRF che verificano il rifiuto delle richieste senza token e l'accettazione di quelle con token valido.
+
+I controlli di qualità sono:
 
 ```powershell
 python -m pytest -v
+python -m pytest --cov=app --cov-report=term-missing
 ruff check .
 black --check .
 ```
 
-Le funzionalità non coperte dai test automatici devono essere verificate anche manualmente.
+GitHub Actions esegue automaticamente pytest, Ruff e Black a ogni push e pull request verso `main`. L'ultima esecuzione CI verificata dopo l'integrazione CSRF è terminata correttamente.
+
+La copertura automatica non rappresenta una verifica completa di tutte le funzionalità: restano necessarie le verifiche manuali e la valutazione dell'ambiente di distribuzione.
 
 ## 11. Stato attuale e sviluppi futuri
 
