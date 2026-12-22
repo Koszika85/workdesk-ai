@@ -85,13 +85,16 @@ Questo registro descrive le attività effettivamente svolte e le verifiche docum
 - Mantenuto nel servizio il controllo applicativo del limite di 30 parole per la motivazione.
 - Aggiunti sei test per la funzione di pulizia del testo.
 
-### Verifiche locali comunicate il 22 dicembre
+### Verifiche locali e CI del 22 dicembre
 
-- python -m pytest -v: **52 test superati**.
-- ruff check .: tutti i controlli superati.
-- black --check .: 36 file invariati.
-- git diff --check: nessun errore.
-- La percentuale di coverage non è stata ricalcolata dopo l'aggiunta dei test e non viene riportata come valore aggiornato.
+- Prima misurazione locale: python -m pytest -v --cov=app --cov-report=term-missing: **52 test superati**, copertura **84%**.
+- Aggiunto tests/test_routes.py con 14 test per le route principali: homepage, dashboard, report, ticket e gestione amministrativa.
+- Aggiunto pytest-cov==7.1.0 alle dipendenze e integrata la misurazione della copertura nel workflow CI.
+- Aggiunta la docstring di modulo a tests/test_models.py.
+- Verifica CI sul commit a64d69731654fe6896ad41bd943cbe3f7590e25b: **66 test superati**, copertura complessiva **93%**.
+- Ruff: tutti i controlli superati.
+- Black: **37 file invariati**.
+- GitHub Actions: esecuzione completata con esito positivo.
 
 ### Versionamento
 
@@ -118,7 +121,7 @@ Questo registro descrive le attività effettivamente svolte e le verifiche docum
 - [x] Registro delle modifiche dei ruoli.
 - [x] Protezione CSRF dei moduli POST.
 - [x] Quattro header HTTP di sicurezza.
-- [x] Test automatici, Ruff, Black e workflow CI configurato.
+- [x] 66 test automatici, copertura 93%, Ruff, Black e workflow CI con report coverage.
 
 ### Limitazioni e attività future
 
