@@ -1,141 +1,81 @@
 # WorkDesk AI – Requisiti non funzionali
 
-**Versione:** 2.0  
-**Stato:** Requisiti e controlli da verificare per l'MVP  
-**Progetto:** WorkDesk AI
+## 1. Sicurezza degli account
 
-## 1. Scopo
+- Le password non vengono memorizzate in testo semplice; viene utilizzato Werkzeug per generare e verificare gli hash. **Implementato.**
+- Flask-Login gestisce autenticazione e sessioni. **Implementato.**
+- SECRET_KEY è obbligatoria e deve contenere almeno 32 caratteri. **Implementato.**
+- La registrazione pubblica assegna il ruolo member; i permessi vengono verificati lato server. **Implementato.**
 
-Questo documento descrive i requisiti qualitativi relativi a sicurezza, affidabilità, prestazioni, manutenibilità e gestione dei dati. Le misure indicate come raccomandazioni non devono essere considerate automaticamente implementate.
+## 2. Protezione delle richieste
 
-## 2. Sicurezza
+- CSRFProtect è inizializzato nella Application Factory.
+- I moduli POST di login, registrazione, creazione segnalazione, modifica ruolo, aggiornamento stato e logout includono un token CSRF.
+- La suite contiene test dedicati al rifiuto delle richieste senza token e all'accettazione di richieste con token valido.
+**Stato: implementato e testato.**
 
-### NFR-01 – Protezione delle password
-- Le password non devono essere memorizzate in testo semplice.
-- Il progetto utilizza le funzioni di hash di Werkzeug.
+## 3. Header HTTP
 
-**Stato:** Implementato.
+Sono configurati:
+- X-Content-Type-Options: nosniff
+- X-Frame-Options: DENY
+- Referrer-Policy: strict-origin-when-cross-origin
+- Permissions-Policy: camera=(), microphone=(), geolocation=()
 
-### NFR-02 – Autenticazione e sessioni
-- Le pagine protette richiedono autenticazione.
-- Flask-Login gestisce l'utente autenticato.
-- La disconnessione termina la sessione.
+Non è configurata una Content Security Policy. Non dichiarare una CSP attiva.
 
-**Stato:** Implementato.
+## 4. Isolamento dei dati
 
-### NFR-03 – Autorizzazioni
-- I ruoli devono essere verificati lato server.
-- La registrazione pubblica assegna il ruolo `member`.
-- Un utente non può modificare autonomamente il proprio ruolo.
-- L'administrator non può assegnare ruoli di livello superiore.
+Il member visualizza le proprie segnalazioni nell'elenco personale e non può aprire il dettaglio di segnalazioni altrui. Il controllo viene eseguito lato server. Le query del repository utilizzano parametri SQL.
 
-**Stato:** Implementato nei flussi applicativi verificati.
+Gli utenti con ruolo operator, administrator e master_administrator possono utilizzare la gestione operativa che mostra tutte le segnalazioni. Il codice non limita gli operatori alle sole segnalazioni assegnate.
 
-### NFR-04 – Protezione CSRF
-Le richieste che modificano dati dovrebbero essere protette da token CSRF verificati lato server.
+## 5. Sicurezza dell'integrazione AI
 
-**Stato:** Da verificare. La presenza di questa misura non è confermata dalla configurazione e dalle dipendenze documentate dell'MVP.
+- Le chiamate AI sono separate dalle route tramite AIService.
+- La risposta di classificazione è validata con Pydantic.
+- Titolo e descrizione inviati al modello sono normalizzati e limitati in lunghezza.
+- I prompt chiedono di trattare i testi delle segnalazioni come dati non attendibili.
+- In caso di errore di classificazione il flusso di creazione usa valori predefiniti.
 
-### NFR-05 – Header HTTP di sicurezza
-È raccomandato configurare header come `X-Content-Type-Options: nosniff`, `X-Frame-Options` e una Content Security Policy compatibile con le risorse utilizzate.
+Queste misure non garantiscono una protezione completa contro prompt injection. Il testo pulito per l'AI non sostituisce la validazione applicativa e non modifica il testo originale del ticket.
 
-**Stato:** Da verificare nel codice e nelle risposte HTTP. Non considerare questi header implementati senza una verifica.
+## 6. Tracciabilità
 
-## 3. Protezione e isolamento dei dati
+ticket_events registra gli eventi created, assigned e status_changed.
 
-### NFR-06 – Isolamento degli utenti
-- Il member può consultare solo le proprie segnalazioni.
-- I controlli di accesso vengono eseguiti lato server.
-- Gli identificativi inviati dal browser non sostituiscono le verifiche di autorizzazione.
+audit_logs registra attualmente le modifiche riuscite dei ruoli utente. La tabella e la pagina di consultazione sono presenti, ma non viene registrata ogni possibile azione amministrativa. **Audit parziale.**
 
-**Stato:** Implementato nei flussi verificati; la copertura completa richiede test aggiuntivi.
+## 7. Affidabilità e invio dei moduli
 
-### NFR-07 – Sicurezza del database
-- Le query devono utilizzare parametri SQL.
-- Le connessioni devono essere gestite correttamente.
-- Le relazioni tra tabelle devono rispettare lo schema SQLite.
+Il pulsante di invio del ticket viene disabilitato via JavaScript dopo il primo invio e mostra un indicatore di elaborazione. È una misura lato client. Non è implementato un token di idempotenza o un controllo server-side contro richieste duplicate.
 
-**Stato:** Le query del repository sono parametrizzate e il database è gestito da un modulo dedicato. Le verifiche complete dell'integrità richiedono test specifici.
+## 8. Configurazione e dati locali
 
-### NFR-08 – Tracciabilità
-- Gli eventi delle segnalazioni sono memorizzati in `ticket_events`.
-- Le operazioni amministrative hanno una tabella separata `audit_logs`.
+Le impostazioni sono caricate da variabili d'ambiente. .env, .venv e il database locale devono restare esclusi dal repository. Il database SQLite usa chiavi esterne abilitate nella connessione.
 
-**Stato:** Le tabelle e i repository sono presenti. La registrazione di ogni possibile operazione amministrativa non è garantita.
+## 9. Prestazioni
 
-## 4. Affidabilità dell'integrazione AI
+Le chiamate AI possono essere più lente delle operazioni SQLite. Non è documentata una misurazione formale delle prestazioni né un sistema completo di monitoraggio del provider.
 
-### NFR-09 – Gestione degli errori AI
-- Gli errori del provider non devono interrompere inutilmente il flusso di creazione della segnalazione.
-- Le risposte AI devono essere controllate prima dell'utilizzo.
-- Una risposta non valida non deve essere utilizzata come dato attendibile.
+## 10. Manutenibilità e qualità
 
-**Stato:** Implementato per il flusso di analisi e creazione della segnalazione.
+Il progetto separa Blueprint, servizi, repository e accesso al database. Usa pytest, Ruff e Black. Il workflow GitHub Actions esegue questi controlli su push e pull request verso main.
 
-### NFR-10 – Separazione tra AI e regole applicative
-- L'AI fornisce suggerimenti.
-- Le autorizzazioni e le operazioni sui dati restano sotto il controllo dell'applicazione.
-- L'AIService è separato dalle route.
+Ultima verifica locale comunicata il 22 dicembre 2026:
+- 52 test superati;
+- Ruff senza errori;
+- Black: 36 file invariati;
+- git diff --check senza errori.
 
-**Stato:** Implementato.
+La percentuale di coverage non è stata ricalcolata dopo l'aggiunta degli ultimi test.
 
-### NFR-11 – Protezione delle credenziali
-- Le chiavi e i segreti non devono essere inseriti nel codice.
-- Il file `.env` deve essere escluso dal repository.
-- Il repository può contenere solo valori di esempio non segreti.
+## 11. Limitazioni note
 
-**Stato:** Il file locale `.env` e il database sono esclusi dal controllo versione secondo la verifica Git eseguita durante il progetto.
-
-## 5. Prestazioni e risorse
-
-### NFR-12 – Tempi di risposta
-Le operazioni ordinarie dovrebbero mantenere tempi di risposta adeguati in un ambiente di utilizzo limitato. Le chiamate AI possono avere tempi più lunghi rispetto alle operazioni SQLite.
-
-**Stato:** Requisito qualitativo; non è stata documentata una misurazione formale delle prestazioni.
-
-### NFR-13 – Dipendenze esterne
-L'applicazione deve gestire gli errori di connessione e le risposte non valide del provider AI.
-
-**Stato:** Gestione degli errori AI presente; non è documentato un sistema completo di monitoraggio del provider.
-
-## 6. Manutenibilità e qualità del codice
-
-### NFR-14 – Struttura modulare
-Il codice separa Blueprint, servizi, repository e accesso al database.
-
-**Stato:** Implementato.
-
-### NFR-15 – Controlli automatici
-Il progetto utilizza pytest, Ruff e Black.
-
-Comandi:
-```powershell
-python -m pytest -v
-ruff check .
-black --check .
-```
-
-**Stato verificato:** 5 test pytest superati; Ruff e Black hanno superato i controlli nell'ultima verifica registrata. La suite non rappresenta una copertura completa.
-
-### NFR-16 – Documentazione
-README e documentazione devono descrivere lo stato effettivo dell'MVP e le sue limitazioni.
-
-**Stato:** In aggiornamento per la presentazione del progetto.
-
-## 7. Configurazione e distribuzione
-
-L'applicazione viene avviata tramite il server di sviluppo Flask usando `python run.py`.
-
-Questa configurazione è destinata allo sviluppo e alla dimostrazione locale, non a un deployment di produzione.
-
-## 8. Limitazioni note
-
-- La suite automatizzata contiene 5 test.
-- La copertura dei flussi applicativi non è completa.
-- La protezione CSRF e gli header HTTP di sicurezza richiedono verifica specifica.
-- Non è documentata una misurazione formale delle prestazioni.
-- Il server Flask integrato non è una configurazione di produzione.
-
----
-
-**Fine del documento**
+- target_at non viene calcolato né salvato dal flusso corrente, nonostante la configurazione delle 8 ore.
+- Gestione dei reparti incompleta.
+- Audit amministrativo parziale.
+- Nessuna Content Security Policy.
+- Nessuna idempotenza server-side per la creazione dei ticket.
+- Nessuna misurazione formale delle prestazioni.
+- Il server di sviluppo Flask è destinato allo sviluppo; la verifica locale con Waitress non costituisce un deployment di produzione.
