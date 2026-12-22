@@ -103,3 +103,11 @@ GitHub Actions è configurato per eseguire pytest, Ruff e Black su push e pull r
 - Aggiungere notifiche e-mail e integrazioni esterne, se necessarie.
 
 Queste attività non sono funzionalità completate dell'MVP.
+
+## Nota della revisione del codice
+
+- Il report AI personale elabora al massimo le 20 segnalazioni più recenti.
+- I limiti di 200 caratteri per il titolo e 5000 per la descrizione sono applicati alla copia inviata all'AI; il backend non impone attualmente gli stessi limiti ai valori originali salvati nel database.
+- AIService non verifica esplicitamente che il contenuto della risposta AI sia una stringa prima di chiamare strip(). Un contenuto nullo può quindi generare un errore non gestito dal fallback di TicketService.
+- tests/test_models.py non contiene ancora un docstring a livello di modulo.
+- La pulizia del testo e le istruzioni dei prompt non garantiscono una protezione completa contro prompt injection.
