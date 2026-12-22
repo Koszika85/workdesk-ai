@@ -1,138 +1,104 @@
 # WorkDesk AI – Strategia di test
 
-**Versione:** 2.0  
-**Stato:** Strategia aggiornata all'MVP  
-**Progetto:** WorkDesk AI
+**Ambiente:** Python 3.12, pytest, Flask test client e SQLite temporaneo.
 
-## 1. Scopo
+## 1. Obiettivo
 
-La strategia di test definisce come verificare le funzioni principali di WorkDesk AI, con particolare attenzione ad autenticazione, autorizzazioni, isolamento dei dati, gestione delle segnalazioni e integrazione AI.
+Verificare autenticazione, autorizzazioni, isolamento dei dati, gestione delle segnalazioni, assegnazione, audit, protezione CSRF e integrazione AI senza dipendere da chiamate reali al provider durante i test automatici.
 
 ## 2. Strumenti
 
 | Strumento | Utilizzo |
 |---|---|
-| pytest | Esecuzione dei test automatizzati |
-| Flask test client | Simulazione delle richieste HTTP |
-| SQLite | Database di test |
-| unittest.mock | Sostituzione delle chiamate a servizi esterni |
-| Ruff | Controllo statico del codice |
-| Black | Verifica della formattazione |
+| pytest | Test automatici |
+| Flask test client | Simulazione richieste HTTP |
+| SQLite | Database temporaneo |
+| unittest.mock | Simulazione servizi esterni |
+| Ruff | Analisi statica |
+| Black | Verifica formattazione |
 
-## 3. Ambiente di test
+## 3. Ambiente isolato
 
-I test utilizzano una configurazione Flask separata e un database SQLite temporaneo. Il database temporaneo è distinto da `data/workdesk.db`, il database locale di sviluppo.
+tests/conftest.py crea un'applicazione tramite create_app() e usa un database temporaneo nella directory tmp_path. Il database di test è separato da data/workdesk.db.
 
-La fixture comune si trova in `tests/conftest.py`. L'applicazione viene creata tramite `create_app()` con una configurazione di test.
+La fixture comune disabilita CSRF per i test applicativi ordinari. tests/test_csrf.py verifica separatamente il comportamento della protezione CSRF reale.
 
-## 4. Organizzazione dei test
+## 4. Organizzazione
 
-La directory `tests/` contiene i file dedicati ai diversi ambiti:
+La directory tests contiene:
+- test_auth.py: registrazione e accesso;
+- test_permissions.py: accesso alle route protette;
+- test_repository.py: operazioni SQLite e query;
+- test_tickets.py: creazione, fallback AI e isolamento ticket;
+- test_ai_service.py: validazione e gestione delle risposte AI simulate;
+- test_assignment_service.py: assegnazione automatica;
+- test_audit_logs.py: registrazioni e accessi amministrativi;
+- test_csrf.py: token CSRF;
+- test_e2e.py: flusso end-to-end;
+- test_models.py: modelli;
+- test_text_cleaner.py: pulizia dei testi.
 
-- `test_auth.py`: autenticazione;
-- `test_permissions.py`: autorizzazioni;
-- `test_repository.py`: accesso ai dati;
-- `test_tickets.py`: gestione delle segnalazioni;
-- `test_ai_service.py`: analisi AI;
-- `test_audit_logs.py`: registrazione amministrativa.
+## 5. Ultima verifica disponibile
 
-Alcuni file sono predisposti per estensioni future e non contengono ancora casi di test effettivi.
+La verifica locale comunicata il 22 dicembre 2026 ha prodotto:
+- python -m pytest -v: **52 test superati**;
+- ruff check .: nessun errore;
+- black --check .: 36 file invariati;
+- git diff --check: nessun errore.
 
-## 5. Test automatizzati attualmente presenti
+La coverage non è stata ricalcolata dopo l'aggiunta dei sei test di pulizia del testo. Non riportare la precedente percentuale dell'86% come misurazione aggiornata.
 
-La suite attuale contiene **5 test automatizzati**. I casi verificati includono:
+## 6. Aree coperte
 
-- registrazione e assegnazione automatica del ruolo `member`;
-- memorizzazione della password come hash;
-- accesso con credenziali corrette;
-- rifiuto di una password errata;
-- protezione della dashboard per utenti non autenticati;
-- rifiuto dell'accesso amministrativo da parte di un member.
+La suite comprende verifiche per:
+- registrazione con ruolo member e password hash;
+- login e credenziali errate;
+- route protette e autorizzazioni;
+- isolamento del dettaglio delle segnalazioni tra member;
+- query e operazioni repository;
+- creazione ticket e fallback quando AI non è disponibile;
+- validazione di categoria, priorità, motivazione e JSON AI;
+- assegnazione automatica;
+- audit delle modifiche di ruolo;
+- protezione CSRF;
+- flusso E2E;
+- normalizzazione, rimozione caratteri di controllo, limite lunghezza e input non testuali.
 
-L'elenco dei comportamenti verificati è riportato qui per descrivere l'ambito dei test, non per affermare che ogni singolo flusso dell'applicazione sia coperto.
+La presenza di test su un'area non dimostra copertura esaustiva di ogni combinazione o scenario.
 
-## 6. Verifiche manuali raccomandate
+## 7. Esecuzione locale
 
-Poiché la copertura automatizzata è limitata, prima della dimostrazione è opportuno verificare manualmente:
+Dalla directory principale, con .venv attivo:
 
-### Autenticazione e ruoli
-- registrazione di un nuovo account;
-- accesso e disconnessione;
-- assegnazione del ruolo predefinito `member`;
-- modifica dei ruoli con account administrator e master administrator;
-- rifiuto dei tentativi di modifica del proprio ruolo.
+    python -m pytest -v
+    ruff check .
+    black --check .
+    git diff --check
 
-### Segnalazioni
-- creazione di una segnalazione;
-- consultazione dell'elenco personale;
-- apertura del dettaglio;
-- controllo della categoria, priorità e motivazione AI;
-- verifica degli eventi di creazione e assegnazione.
+Per misurare nuovamente la coverage:
 
-### Interfaccia operativa
-- accesso alla pagina di gestione;
-- ricerca per titolo;
-- filtro per stato;
-- modifica dello stato;
-- verifica della registrazione dell'evento.
+    python -m pytest --cov=app --cov-report=term-missing
 
-### Dashboard e report
-- consultazione delle statistiche;
-- download del report Markdown con un ruolo autorizzato;
-- verifica che il member non possa scaricare il report.
+La nuova misurazione deve essere eseguita dopo gli ultimi cambiamenti e il risultato va registrato con la data.
 
-## 7. Test dell'integrazione AI
+## 8. CI
 
-I test automatici dell'AI dovrebbero utilizzare mock, evitando dipendenze dalla rete, dal modello locale o da servizi a pagamento.
+.github/workflows/ci.yml esegue pytest, Ruff e Black su push e pull request verso main, usando Python 3.12 e una chiave segreta dedicata ai test.
 
-Casi raccomandati:
-- risposta JSON valida;
-- categoria non ammessa;
-- priorità non ammessa;
-- risposta malformata;
-- errore di connessione;
-- indisponibilità del provider.
+La configurazione del workflow è presente nel repository. Non dichiarare una specifica esecuzione CI riuscita senza controllarne il risultato su GitHub.
 
-Questi casi sono raccomandazioni per ampliare la suite e non devono essere considerati tutti già implementati.
+## 9. Verifiche manuali ancora raccomandate
 
-## 8. Test di sicurezza e isolamento
+- Registrazione, login e logout nell'interfaccia.
+- Modifica dei ruoli con account administrator e master_administrator.
+- Creazione ticket con provider AI disponibile e non disponibile.
+- Visibilità dei ticket per i diversi ruoli.
+- Filtri della pagina operativa.
+- Modifica dello stato e cronologia.
+- Report gestionale e report AI personale.
+- Header HTTP restituiti dall'applicazione.
+- Configurazione Ollama o del provider cloud scelto.
 
-Casi raccomandati:
-- accesso senza autenticazione a una pagina protetta;
-- member che tenta di consultare una segnalazione altrui;
-- member che tenta di accedere alle funzioni amministrative;
-- administrator che tenta di assegnare un ruolo non consentito;
-- utente che tenta di modificare il proprio ruolo;
-- verifica delle query parametrizzate.
+## 10. Limiti della suite
 
-La suite attuale non copre in modo completo tutti questi scenari.
-
-## 9. Esecuzione dei controlli
-
-Dalla directory principale del progetto, con l'ambiente virtuale attivo:
-
-```powershell
-python -m pytest -v
-ruff check .
-black --check .
-```
-
-L'ultima verifica registrata ha riportato:
-- 5 test pytest superati;
-- Ruff senza errori;
-- Black senza modifiche richieste (28 file invariati).
-
-Questi risultati si riferiscono alla verifica registrata e devono essere ripetuti dopo ulteriori modifiche al codice.
-
-## 10. Criteri di accettazione
-
-Per la presentazione dell'MVP:
-- l'applicazione deve avviarsi;
-- i flussi principali devono essere verificati manualmente;
-- i 5 test automatizzati devono superare;
-- Ruff e Black devono terminare senza errori;
-- eventuali limitazioni devono essere dichiarate con chiarezza.
-
----
-
-**Fine del documento**
+I test automatici non sostituiscono le verifiche manuali. Non è documentata una coverage aggiornata dopo gli ultimi test; non sono inoltre coperti in modo esaustivo tutti i casi di concorrenza, invio duplicato, prompt injection e deployment.
