@@ -22,12 +22,14 @@ Il sistema utilizza l'intelligenza artificiale per classificare le segnalazioni,
 - **Dashboard gestionale:** statistiche aggregate per stato e priorità, accessibili in base al ruolo.
 - **Esportazione dei report:** generazione e download di un report gestionale in formato Markdown.
 - **Protezione dell'invio:** disabilitazione del pulsante dopo il primo invio tramite JavaScript.
+- **Protezione CSRF:** verifica dei token nei moduli che inviano richieste POST.
 
 ## Tecnologie utilizzate
 
 - Python 3.12
 - Flask 3
 - Flask-Login
+- Flask-WTF e WTForms per la protezione CSRF
 - SQLite
 - OpenAI Python SDK
 - Ollama tramite API compatibile con OpenAI
@@ -89,10 +91,23 @@ Aprire nel browser l'indirizzo locale indicato nel terminale.
 
 ## Test e controllo della qualità del codice
 
+L'ultima verifica registrata (22 dicembre 2026) ha prodotto i seguenti risultati:
+
+- **45 test automatici superati**.
+- **86% di copertura del codice** (coverage), superiore all'obiettivo minimo dell'80%.
+- Test dedicati al flusso E2E, alla protezione Anti-IDOR, alla gestione degli errori del servizio AI e alla protezione CSRF.
+- Controlli Ruff e Black superati.
+
 Eseguire i test automatici:
 
 ```powershell
 python -m pytest -v
+```
+
+Verificare la copertura del codice:
+
+```powershell
+python -m pytest --cov=app --cov-report=term-missing
 ```
 
 Controllare il codice con Ruff:
@@ -107,7 +122,9 @@ Verificare la formattazione con Black:
 black --check .
 ```
 
-**Nota:** il progetto dispone attualmente di 26 test automatizzati superati. I test verificano i principali flussi applicativi, ma non coprono tutte le funzionalità. Le altre funzionalità sono state verificate anche manualmente.
+Il repository utilizza **GitHub Actions** per eseguire automaticamente i test, il controllo Ruff e la verifica Black a ogni push e pull request verso il branch `main`. L'esecuzione CI verificata dopo l'integrazione della protezione CSRF è terminata correttamente.
+
+La copertura automatica non sostituisce la verifica manuale delle funzionalità e dell'ambiente di distribuzione.
 
 ## Prossimo sviluppo
 
