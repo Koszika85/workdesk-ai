@@ -39,9 +39,9 @@ Questo documento distingue i comportamenti presenti nell'MVP dalle funzionalità
 - Suggerimento di priorità low/normal/high/urgent. **Implementato.**
 - Motivazione in italiano, massimo 30 parole. **Implementato.**
 - Validazione della risposta tramite AIAnalysisResult e Pydantic. **Implementato.**
-- Pulizia del testo prima dell'invio al modello: titolo massimo 200 caratteri e descrizione massimo 5000. **Implementato.**
+- Pulizia del testo prima dell'invio al modello: titolo massimo 200 caratteri e descrizione massimo 5000. **Implementato per il payload AI; questi limiti non sono applicati ai valori originali salvati dal backend.**
 - In caso di errore AI, creazione con categoria non definita, priorità normal e motivazione assente. **Implementato.**
-- Report AI personale in Markdown. **Implementato.**
+- Report AI personale in Markdown, basato al massimo sulle 20 segnalazioni più recenti dell'utente. **Implementato.**
 - Riepilogo AI alla chiusura e routing AI verso reparti/responsabili. **Non implementati.**
 
 ## 5. Dashboard e report
