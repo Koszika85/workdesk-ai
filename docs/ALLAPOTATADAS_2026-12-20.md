@@ -42,6 +42,9 @@ Administrator può modificare i ruoli member/operator. Master_administrator può
 - audit_logs registra le modifiche riuscite dei ruoli, non tutte le operazioni amministrative.
 - La disabilitazione del pulsante di invio è soltanto lato client; manca idempotenza server-side.
 - La pulizia del testo e le istruzioni dei prompt non garantiscono protezione completa contro prompt injection.
+- I limiti 200/5000 sono applicati soltanto al testo inviato all'AI; il backend non limita allo stesso modo i valori salvati.
+- AIService non controlla esplicitamente un contenuto nullo della risposta prima di strip(), possibile caso di errore non gestito dal fallback.
+- Il modulo tests/test_models.py è privo di docstring a livello di modulo.
 - Non è configurata una Content Security Policy.
 - Non sono implementate notifiche e-mail, integrazioni aziendali esterne, riepilogo AI di chiusura o routing AI verso reparti.
 - Non esiste un CRUD completo di modifica ed eliminazione dei ticket.
