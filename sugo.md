@@ -13,36 +13,36 @@
 | Italiano 🇮🇹 | Magyar 🇭🇺 |
 |---|---|
 | WorkDesk AI è un'applicazione web per gestire segnalazioni e richieste di supporto interno. Gli utenti creano ticket e ne seguono lo stato; gli operatori gestiscono i ticket assegnati; gli amministratori svolgono attività di supervisione. | A WorkDesk AI belső hibabejelentések és támogatási kérések kezelésére szolgáló webalkalmazás. A felhasználók ticketeket hoznak létre és követik azok állapotát; az operátorok kezelik a hozzájuk rendelt ticketeket; az adminisztrátorok felügyeleti feladatokat látnak el. |
-| Il progetto utilizza Python, Flask e SQLite. Le funzioni AI comunicano tramite un'API compatibile con OpenAI; nell'ambiente di sviluppo corrente viene utilizzato Ollama. | A projekt Python, Flask és SQLite technológiákat használ. Az AI-funkciók OpenAI-kompatibilis API-n keresztül működnek; a jelenlegi fejlesztői környezetben az Ollama szolgáltatást használjuk. |
+| Il progetto è sviluppato con Python, Flask e SQLite. Le funzioni AI utilizzano un'API compatibile con OpenAI; nell'ambiente attuale il provider configurato è Ollama. | A projekt Python, Flask és SQLite használatával készült. Az AI-funkciók OpenAI-kompatibilis API-n keresztül működnek; a jelenlegi környezetben az Ollama a beállított szolgáltató. |
 
 ## 2. Registrazione e accesso / Regisztráció és bejelentkezés
 
 | Italiano 🇮🇹 | Magyar 🇭🇺 |
 |---|---|
 | 1. Aprire la pagina di registrazione.<br>2. Creare un account.<br>3. Accedere dalla pagina di login.<br>4. Utilizzare logout per terminare la sessione. | 1. Nyisd meg a regisztrációs oldalt.<br>2. Hozz létre egy felhasználói fiókot.<br>3. Jelentkezz be a login oldalon.<br>4. A munkamenet lezárásához használd a kijelentkezést. |
-| La registrazione pubblica assegna automaticamente il ruolo `member`. L'utente non può scegliere un ruolo privilegiato. | A nyilvános regisztráció automatikusan a `member` szerepkört állítja be. A felhasználó nem választhat magának magasabb jogosultságot. |
+| La registrazione pubblica assegna automaticamente il ruolo `member`. L'utente non può scegliere un ruolo amministrativo. | A nyilvános regisztráció automatikusan a `member` szerepkört állítja be. A felhasználó nem választhat magának adminisztrátori jogosultságot. |
 
 ## 3. Ruoli e autorizzazioni / Szerepkörök és jogosultságok
 
 | Italiano 🇮🇹 | Magyar 🇭🇺 |
 |---|---|
-| **`member`** – crea ticket e consulta le proprie segnalazioni.<br><br>**`operator`** – gestisce i ticket assegnati e ne aggiorna lo stato.<br><br>**`administrator`** – accede alle funzioni amministrative e di supervisione.<br><br>**`master_administrator`** – può gestire anche ruoli amministrativi superiori secondo le regole applicative. | **`member`** – ticketet hoz létre, és megtekinti a saját bejelentéseit.<br><br>**`operator`** – kezeli a hozzá rendelt ticketeket, és módosítja azok állapotát.<br><br>**`administrator`** – eléri az adminisztrációs és felügyeleti funkciókat.<br><br>**`master_administrator`** – az alkalmazás szabályai szerint magasabb szintű adminisztrátori szerepköröket is kezelhet. |
-| Le autorizzazioni vengono controllate sul server. Nascondere un pulsante nell'interfaccia non è una misura di sicurezza sufficiente. | A jogosultságokat a szerver ellenőrzi. Egy gomb elrejtése a felületen önmagában nem jelent megfelelő biztonsági védelmet. |
+| **`member`** – crea ticket e consulta le proprie segnalazioni.<br><br>**`operator`** – gestisce i ticket assegnati e ne aggiorna lo stato.<br><br>**`administrator`** – accede alle funzioni amministrative disponibili.<br><br>**`master_administrator`** – dispone delle autorizzazioni amministrative più ampie previste dall'applicazione. | **`member`** – ticketet hoz létre, és megtekinti a saját bejelentéseit.<br><br>**`operator`** – kezeli a hozzá rendelt ticketeket, és módosítja azok állapotát.<br><br>**`administrator`** – eléri az alkalmazásban rendelkezésre álló adminisztrációs funkciókat.<br><br>**`master_administrator`** – az alkalmazásban meghatározott legmagasabb adminisztrátori jogosultságokkal rendelkezik. |
+| Le autorizzazioni vengono verificate dall'applicazione sul server. | A jogosultságokat az alkalmazás szerveroldalon ellenőrzi. |
 
 ## 4. Creazione e classificazione dei ticket / Ticket létrehozása és kategorizálása
 
 | Italiano 🇮🇹 | Magyar 🇭🇺 |
 |---|---|
-| Un utente autenticato crea una segnalazione inserendo titolo e descrizione del problema. | A bejelentkezett felhasználó a probléma címének és leírásának megadásával hozhat létre hibabejelentést. |
+| Un utente autenticato crea una segnalazione inserendo il titolo e la descrizione del problema. | A bejelentkezett felhasználó a probléma címének és leírásának megadásával hozhat létre hibabejelentést. |
 | L'AI può proporre una categoria: `hardware`, `software`, `network`, `maintenance`, `administration`, `other`. | Az AI kategóriát javasolhat: `hardware`, `software`, `network`, `maintenance`, `administration`, `other`. |
 | L'AI può proporre una priorità: `low`, `normal`, `high`, `urgent`. | Az AI prioritást javasolhat: `low`, `normal`, `high`, `urgent`. |
-| Se il servizio AI non è disponibile o restituisce un errore gestibile, è previsto un comportamento di fallback: la creazione del ticket non dipende esclusivamente dal modello. | Ha az AI-szolgáltatás nem érhető el vagy kezelhető hibát ad, az alkalmazás tartalék működésre vált. A ticket létrehozása nem függhet kizárólag az AI-modell elérhetőségétől. |
+| Se il servizio AI non è disponibile, l'applicazione prevede un comportamento alternativo per non dipendere esclusivamente dal modello. | Ha az AI-szolgáltatás nem érhető el, az alkalmazás tartalék működést használ, így a ticketkezelés nem függ kizárólag a modelltől. |
 
 ## 5. Assegnazione automatica / Automatikus operátorkiosztás
 
 | Italiano 🇮🇹 | Magyar 🇭🇺 |
 |---|---|
-| Il sistema preferisce l'operatore con il minor numero di ticket attivi. In caso di parità, favorisce quello assegnato meno recentemente. | A rendszer azt az operátort részesíti előnyben, akinek a legkevesebb aktív ticketje van. Egyenlőség esetén az kapja a ticketet, akinek régebben volt az utolsó kiosztása. |
+| Il sistema assegna il ticket all'operatore con il minor numero di ticket attivi. In caso di parità, preferisce quello assegnato meno recentemente. | A rendszer annak az operátornak osztja ki a ticketet, akinek a legkevesebb aktív ticketje van. Egyenlőség esetén az kapja, akinek régebben volt az utolsó kiosztása. |
 | Se non ci sono operatori disponibili, il ticket rimane senza assegnatario. | Ha nincs elérhető operátor, a ticket kiosztás nélkül marad. |
 
 ## 6. Stati e cronologia / Állapotok és eseménytörténet
@@ -50,103 +50,86 @@
 | Italiano 🇮🇹 | Magyar 🇭🇺 |
 |---|---|
 | `open` – ticket aperto.<br>`in_progress` – ticket in lavorazione.<br>`closed` – ticket chiuso. | `open` – nyitott ticket.<br>`in_progress` – folyamatban lévő ticket.<br>`closed` – lezárt ticket. |
-| Gli eventi principali, come creazione, assegnazione e aggiornamenti di stato supportati, vengono registrati nella cronologia del ticket. | A rendszer rögzíti a fontos eseményeket, például a létrehozást, a kiosztást és a támogatott állapotváltozásokat. |
+| Gli eventi principali, come la creazione, l'assegnazione e i cambiamenti di stato supportati, vengono registrati nella cronologia del ticket. | A rendszer rögzíti a fontos eseményeket, például a létrehozást, a kiosztást és a támogatott állapotváltozásokat. |
 
 ## 7. Ricerca e filtri / Keresés és szűrés
 
 | Italiano 🇮🇹 | Magyar 🇭🇺 |
 |---|---|
-| Le pagine di consultazione offrono la ricerca e i filtri disponibili nell'interfaccia per individuare più facilmente i ticket. | A listázó oldalak keresési és szűrési lehetőségeket biztosítanak, hogy a ticketek könnyebben megtalálhatók legyenek. |
+| Le pagine di consultazione offrono la ricerca e i filtri disponibili per individuare più facilmente i ticket. | A listázó oldalak keresési és szűrési lehetőségeket biztosítanak, hogy a ticketek könnyebben megtalálhatók legyenek. |
 
 ## 8. Dashboard e report / Dashboard és riportok
 
 | Italiano 🇮🇹 | Magyar 🇭🇺 |
 |---|---|
 | La dashboard mostra le statistiche disponibili: totale ticket, aperti, in lavorazione, chiusi, urgenti e ad alta priorità. | A dashboard megjeleníti az elérhető statisztikákat: összes ticket, nyitott, folyamatban lévő, lezárt, sürgős és magas prioritású ticketek. |
-| Gli utenti autorizzati possono usare **Scarica il report gestionale** per scaricare un riepilogo Markdown generato dall'applicazione. Non è il report AI personale. | A megfelelő jogosultsággal rendelkező felhasználók a **Scarica il report gestionale** gombbal tölthetik le az alkalmazás által készített Markdown vezetői összesítést. Ez nem azonos a személyes AI-riporttal. |
+| Gli utenti autorizzati possono usare **Scarica il report gestionale** per scaricare un riepilogo in formato Markdown generato dall'applicazione. | A megfelelő jogosultsággal rendelkező felhasználók a **Scarica il report gestionale** gombbal tölthetik le az alkalmazás által készített Markdown-összesítést. |
 
 ## 9. Report AI personale / Személyes AI-riport
 
 | Italiano 🇮🇹 | Magyar 🇭🇺 |
 |---|---|
 | Il pulsante **Genera report AI personale** crea un report Markdown basato esclusivamente sui ticket dell'utente autenticato. | A **Genera report AI personale** gomb Markdown-riportot készít, kizárólag a bejelentkezett felhasználó saját ticketjeiből. |
-| Il report elabora al massimo 20 ticket, riassume problemi ricorrenti, priorità e stati e viene scaricato come `ai_ticket_report.md`. | A riport legfeljebb 20 ticketet dolgoz fel, összefoglalja a visszatérő problémákat, prioritásokat és állapotokat, majd `ai_ticket_report.md` néven töltődik le. |
-| La generazione può richiedere tempo. Dopo il clic il pulsante mostra lo stato di elaborazione e viene disabilitato nel browser per evitare clic ripetuti. È una protezione dell'interfaccia, non un meccanismo server-side di idempotenza o concorrenza. | A generálás időt vehet igénybe. Kattintás után a gomb feldolgozási állapotot jelez, és a böngészőben letiltja az ismételt kattintást. Ez csak felületi védelem, nem szerveroldali idempotencia- vagy párhuzamosság-kezelés. |
+| Il report elabora al massimo 20 ticket, riassume i problemi ricorrenti, le priorità e gli stati e viene scaricato come `ai_ticket_report.md`. | A riport legfeljebb 20 ticketet dolgoz fel, összefoglalja a visszatérő problémákat, prioritásokat és állapotokat, majd `ai_ticket_report.md` néven töltődik le. |
+| Durante la generazione il pulsante mostra che l'elaborazione è in corso e viene temporaneamente disabilitato. | A generálás közben a gomb jelzi a feldolgozást, és átmenetileg letiltja az újabb kattintást. |
 
 ## 10. Audit amministrativo / Adminisztrátori auditnapló
 
 | Italiano 🇮🇹 | Magyar 🇭🇺 |
 |---|---|
-| Le operazioni amministrative supportate vengono registrate nell'audit log per mantenere una traccia delle modifiche rilevanti. | A támogatott adminisztratív műveletek bekerülnek az auditnaplóba, így a fontos módosítások visszakövethetők. |
+| Le operazioni amministrative supportate vengono registrate nell'audit log per consentire di consultare le modifiche rilevanti. | A támogatott adminisztratív műveletek bekerülnek az auditnaplóba, így a fontos módosítások visszakövethetők. |
 
 ---
 
-# GUIDA TECNICA / TECHNIKAI ÚTMUTATÓ
+# NOTE TECNICHE / TECHNIKAI ÁTTEKINTÉS
 
-## 11. Architettura / Architektúra
-
-| Italiano 🇮🇹 | Magyar 🇭🇺 |
-|---|---|
-| Il progetto utilizza il pattern **Application Factory** e i **Blueprint Flask** per separare le aree funzionali. La struttura comprende autenticazione, pagine principali, funzioni AI/ticket, servizi, repository, modelli, template e test. | A projekt az **Application Factory** mintát és a **Flask Blueprint** modulokat használja a funkciók szétválasztására. A struktúra hitelesítési, főoldali, AI/ticket modulokat, service, repository, model, template és teszt rétegeket tartalmaz. |
-| Tecnologie principali: Flask, SQLite, Flask-Login, Flask-WTF/CSRFProtect, API AI compatibile con OpenAI, pytest, Ruff, Black e GitHub Actions. | Főbb technológiák: Flask, SQLite, Flask-Login, Flask-WTF/CSRFProtect, OpenAI-kompatibilis AI API, pytest, Ruff, Black és GitHub Actions. |
-
-## 12. Avvio in sviluppo / Fejlesztői indítás
+## 11. Struttura dell'applicazione / Az alkalmazás felépítése
 
 | Italiano 🇮🇹 | Magyar 🇭🇺 |
 |---|---|
-| Aprire PowerShell nella cartella del progetto, attivare l'ambiente virtuale ed eseguire: | Nyiss PowerShellt a projekt könyvtárában, aktiváld a virtuális környezetet, majd futtasd: |
-| ` .venv\\Scripts\\Activate.ps1 `<br>`python run.py` | ` .venv\\Scripts\\Activate.ps1 `<br>`python run.py` |
-| Aprire nel browser l'indirizzo locale indicato da Flask. Per arrestare il server: `Ctrl+C`. Se il browser mostra una versione precedente, riavviare il server e aggiornare con `Ctrl+F5`. | Nyisd meg a böngészőben a Flask által jelzett helyi címet. A szerver leállítása: `Ctrl+C`. Ha a böngésző a régi változatot mutatja, indítsd újra a szervert, majd frissíts `Ctrl+F5`-tel. |
+| Il progetto utilizza **Application Factory** e **Blueprint Flask** per organizzare le diverse aree dell'applicazione. Il codice è suddiviso in moduli con responsabilità distinte, ad esempio autenticazione, ticket, servizi, accesso ai dati, template e test. | A projekt **Application Factory** mintát és **Flask Blueprint** modulokat használ az alkalmazás különböző részeinek rendezésére. A kód elkülönített feladatú modulokra oszlik, például hitelesítésre, ticketkezelésre, szolgáltatásokra, adatelérésre, sablonokra és tesztekre. |
+| Tecnologie principali: Python, Flask, SQLite, Flask-Login, Flask-WTF, pytest, Ruff e Black. Per le funzioni AI viene utilizzata un'API compatibile con OpenAI. | Főbb technológiák: Python, Flask, SQLite, Flask-Login, Flask-WTF, pytest, Ruff és Black. Az AI-funkciók OpenAI-kompatibilis API-t használnak. |
 
-## 13. Waitress / Waitress indítása
-
-| Italiano 🇮🇹 | Magyar 🇭🇺 |
-|---|---|
-| Per una prova locale con un server WSGI: | Helyi WSGI-próbához: |
-| `waitress-serve --host=127.0.0.1 --port=8080 wsgi:app` | `waitress-serve --host=127.0.0.1 --port=8080 wsgi:app` |
-| È una configurazione di prova locale. Per la pubblicazione servono anche HTTPS, configurazione di rete, gestione dei segreti e hardening. | Ez helyi tesztelésre szolgál. Nyilvános üzemeltetéshez HTTPS, hálózati konfiguráció, titokkezelés és további szerverhardening szükséges. |
-
-## 14. Configurazione e segreti / Konfiguráció és titkok
+## 12. Avvio in ambiente di sviluppo / Indítás fejlesztői környezetben
 
 | Italiano 🇮🇹 | Magyar 🇭🇺 |
 |---|---|
-| La configurazione usa variabili d'ambiente e il file locale `.env`. Il file `.env` non deve essere caricato su GitHub; il repository contiene un file di esempio. | A konfiguráció környezeti változókat és a helyi `.env` fájlt használja. A `.env` fájlt nem szabad GitHubra feltölteni; a repository tartalmaz mintafájlt. |
-| Non inserire nel codice o nei documenti chiavi API, password, SECRET_KEY effettiva o token. La configurazione controlla la presenza di una chiave segreta valida all'avvio. | Ne tegyél a kódba vagy dokumentációba API-kulcsot, jelszót, tényleges SECRET_KEY értéket vagy tokent. Az alkalmazás induláskor ellenőrzi a titkos kulcs meglétét. |
+| Aprire PowerShell nella cartella del progetto, attivare l'ambiente virtuale ed eseguire `python run.py`. | Nyiss PowerShellt a projekt könyvtárában, aktiváld a virtuális környezetet, majd futtasd a `python run.py` parancsot. |
+| Per attivare l'ambiente virtuale in PowerShell: `.venv\\Scripts\\Activate.ps1`. | A virtuális környezet aktiválása PowerShellben: `.venv\\Scripts\\Activate.ps1`. |
+| Aprire nel browser l'indirizzo locale indicato da Flask. Per arrestare il server: `Ctrl+C`. | Nyisd meg a böngészőben a Flask által jelzett helyi címet. A szerver leállítása: `Ctrl+C`. |
 
-## 15. Sicurezza / Biztonság
-
-| Italiano 🇮🇹 | Magyar 🇭🇺 |
-|---|---|
-| Misure implementate: hash delle password con Werkzeug; autenticazione e protezione delle route con Flask-Login; autorizzazioni lato server; query SQL parametrizzate; isolamento dei ticket per utente e controlli Anti-IDOR; protezione CSRF dei form; header HTTP di sicurezza; audit log delle operazioni amministrative supportate. | Megvalósított védelmek: jelszóhash-elés Werkzeug segítségével; hitelesítés és route-védelem Flask-Login használatával; szerveroldali jogosultság-ellenőrzés; paraméterezett SQL; felhasználónkénti ticket-adatelkülönítés és Anti-IDOR ellenőrzés; CSRF-védelem; HTTP biztonsági headerek; auditnapló a támogatott adminisztratív műveletekhez. |
-| La sicurezza viene verificata anche tramite test automatici, non soltanto tramite l'interfaccia. | A biztonságot automatizált tesztekkel is ellenőrizzük, nem csak a felhasználói felület alapján. |
-
-## 16. Test e qualità / Tesztek és kódminőség
+## 13. Configurazione / Konfiguráció
 
 | Italiano 🇮🇹 | Magyar 🇭🇺 |
 |---|---|
-| Eseguire dalla cartella principale del progetto: | A projekt gyökérkönyvtárából futtasd: |
-| `python -m pytest -v`<br>`ruff check .`<br>`black --check .`<br>`git diff --check` | `python -m pytest -v`<br>`ruff check .`<br>`black --check .`<br>`git diff --check` |
-| Ultimo controllo locale registrato il 22/12/2026: **46 test superati**; Ruff: **All checks passed**; Black: **33 file invariati**; `git diff --check`: nessun errore. | A 2026.12.22-én rögzített legutóbbi helyi ellenőrzés: **46 sikeres teszt**; Ruff: **All checks passed**; Black: **33 fájl változatlan**; `git diff --check`: nincs hiba. |
-| Questi sono risultati locali. Non confermano automaticamente il risultato di GitHub Actions per ogni commit. | Ezek helyi futtatási eredmények. Nem bizonyítják automatikusan, hogy minden commit GitHub Actions folyamata is sikeres volt. |
+| La configurazione utilizza variabili d'ambiente e un file locale `.env`. Il file `.env` contiene valori riservati e non deve essere caricato su GitHub. Il repository include un file di esempio. | A konfiguráció környezeti változókat és egy helyi `.env` fájlt használ. A `.env` bizalmas értékeket tartalmaz, ezért nem szabad GitHubra feltölteni. A repository tartalmaz egy mintafájlt. |
+| Non inserire nel codice o nei documenti chiavi API, password o token reali. | Ne helyezz el a kódban vagy a dokumentációban valódi API-kulcsokat, jelszavakat vagy tokeneket. |
 
-## 17. Stato GitHub / GitHub-állapot
+## 14. Sicurezza e protezione dei dati / Biztonság és adatvédelem
 
 | Italiano 🇮🇹 | Magyar 🇭🇺 |
 |---|---|
-| Il commit `c3bbed3` (`feat: add personal AI ticket report and security headers`) è stato caricato sul branch remoto `main`. Il workflow GitHub Actions relativo a quel commit non è stato confermato al momento della redazione. | A `c3bbed3` commit (`feat: add personal AI ticket report and security headers`) felkerült a távoli `main` ágra. A dokumentum készítésekor az ehhez a commithez tartozó GitHub Actions futás eredményét nem erősítettük meg. |
-| Questa guida è stata aggiornata con un commit separato sullo stesso branch. | Ez az útmutató külön dokumentációs commitként került fel ugyanarra az ágra. |
+| L'applicazione utilizza password protette tramite hash, autenticazione, controlli dei ruoli, query SQL parametrizzate e protezione CSRF dei moduli. Gli utenti possono accedere soltanto ai ticket consentiti dal proprio account e ruolo. | Az alkalmazás hash-elt jelszavakat, hitelesítést, szerepkör-ellenőrzést, paraméterezett SQL-lekérdezéseket és CSRF-védelmet használ. A felhasználók csak a fiókjuk és szerepkörük szerint engedélyezett ticketekhez férhetnek hozzá. |
+| Sono inoltre configurati header HTTP di sicurezza e la registrazione delle operazioni amministrative supportate. | Az alkalmazás biztonsági HTTP-headereket is beállít, és naplózza a támogatott adminisztratív műveleteket. |
+
+## 15. Test e qualità del codice / Tesztelés és kódminőség
+
+| Italiano 🇮🇹 | Magyar 🇭🇺 |
+|---|---|
+| Per eseguire i test e i controlli dalla cartella principale del progetto: | A tesztek és ellenőrzések futtatása a projekt gyökérkönyvtárából: |
+| `python -m pytest -v`<br>`ruff check .`<br>`black --check .` | `python -m pytest -v`<br>`ruff check .`<br>`black --check .` |
+| Ultimo controllo locale registrato il 22/12/2026: **46 test superati**; Ruff: **All checks passed**; Black: **33 file invariati**. | A 2026.12.22-én rögzített legutóbbi helyi ellenőrzés: **46 sikeres teszt**; Ruff: **All checks passed**; Black: **33 fájl változatlan**. |
+| I risultati indicano lo stato dei controlli eseguiti localmente in quella data. | Az eredmények az adott napon helyben lefuttatott ellenőrzések állapotát mutatják. |
 
 ---
 
-# LIMITI E SVILUPPI FUTURI / KORLÁTOK ÉS KÉSŐBBI FEJLESZTÉSEK
+# FUNZIONI DA COMPLETARE / KÉSŐBBI FEJLESZTÉSEK
 
 | Italiano 🇮🇹 | Magyar 🇭🇺 |
 |---|---|
-| **Modifica ed eliminazione dei ticket:** il flusso CRUD completo di update/delete non è ancora implementato in tutte le parti richieste. | **Ticket módosítása és törlése:** a teljes CRUD update/delete folyamat még nincs minden szükséges ponton megvalósítva. |
-| **JSON strutturato per l'AI:** l'integrazione esplicita di `response_format={"type":"json_object"}` per la classificazione non è ancora completata. | **Strukturált JSON AI-válasz:** a kategorizálásnál a `response_format={"type":"json_object"}` explicit integrációja még nem készült el. |
-| **Gestione dei reparti:** la tabella `departments`, il modello e il repository esistono, ma il flusso amministrativo completo non è integrato. La struttura viene mantenuta per sviluppi futuri. | **Részlegkezelés:** a `departments` tábla, modell és repository létezik, de a teljes adminisztrációs folyamat még nincs integrálva. Az adatbázisstruktúrát megtartjuk későbbi fejlesztéshez. |
-| **Email:** notifiche e flussi email non fanno parte dell'MVP corrente. | **E-mail:** az e-mailes értesítések és folyamatok nem részei a jelenlegi MVP-nek. |
-| **Idempotenza del report:** il pulsante limita i clic ripetuti nel browser, ma non esiste un controllo server-side dedicato. | **A riport idempotenciája:** a gomb a böngészőben akadályozza az ismételt kattintást, de külön szerveroldali védelem nem készült. |
+| Alcune funzioni possono essere ampliate in una versione successiva: modifica ed eliminazione complete dei ticket, gestione amministrativa dei reparti e ulteriori miglioramenti della classificazione AI. | Néhány funkció egy későbbi verzióban bővíthető: a ticketek teljes körű módosítása és törlése, a részlegek adminisztratív kezelése, valamint az AI-kategorizálás további fejlesztése. |
+| La tabella `departments`, il modello e il repository sono già presenti, ma la gestione completa dei reparti non è ancora disponibile nell'interfaccia. La struttura viene conservata per sviluppi futuri. | A `departments` tábla, modell és repository már létezik, de a részlegek teljes körű kezelése még nem érhető el a felületen. Az adatbázisstruktúrát megtartjuk későbbi fejlesztéshez. |
+| Le notifiche e i flussi email non fanno parte della versione attuale. | Az e-mailes értesítések és folyamatok nem részei a jelenlegi verziónak. |
 
 ---
 
@@ -154,7 +137,7 @@
 
 | Italiano 🇮🇹 | Magyar 🇭🇺 |
 |---|---|
-| WorkDesk AI è un'applicazione web Flask per la gestione dei ticket di supporto interno. Include autenticazione e ruoli, gestione e assegnazione dei ticket, classificazione assistita dall'AI, cronologia degli eventi, ricerca e filtri, dashboard e report Markdown. Il progetto presta attenzione alla modularità, alla sicurezza, ai test automatici e alla qualità del codice. Il report AI personale analizza esclusivamente i ticket dell'utente autenticato. Il CRUD completo di modifica/eliminazione, la gestione completa dei reparti e il JSON strutturato per la classificazione AI restano sviluppi futuri. | A WorkDesk AI egy Flask-alapú webalkalmazás belső támogatási ticketek kezelésére. Tartalmaz hitelesítést és szerepköröket, ticketkezelést és automatikus kiosztást, AI-alapú kategorizálást, eseménytörténetet, keresést és szűrést, dashboardot és Markdown-riportokat. A projekt a modularitásra, biztonságra, automatizált tesztelésre és kódminőségre épít. A személyes AI-riport kizárólag a bejelentkezett felhasználó saját ticketjeit elemzi. A teljes módosítás/törlés CRUD, a részlegkezelés és a strukturált JSON AI-válasz későbbi fejlesztés marad. |
+| WorkDesk AI è un'applicazione web Flask per la gestione dei ticket di supporto interno. Include registrazione e accesso, ruoli utente, creazione e assegnazione dei ticket, classificazione assistita dall'AI, cronologia degli eventi, ricerca, dashboard e report. Il progetto utilizza una struttura modulare, un database SQLite e test automatici. | A WorkDesk AI egy Flask-alapú webalkalmazás belső támogatási ticketek kezelésére. Tartalmaz regisztrációt és bejelentkezést, felhasználói szerepköröket, ticketlétrehozást és -kiosztást, AI-alapú kategorizálást, eseménytörténetet, keresést, dashboardot és riportokat. A projekt moduláris felépítést, SQLite-adatbázist és automatizált teszteket használ. |
 
 ---
 
