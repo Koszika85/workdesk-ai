@@ -3,7 +3,9 @@
 from unittest.mock import MagicMock, patch
 
 import pytest
+from openai import OpenAIError
 
+from app.database import get_db
 from app.services.ticket_service import TicketService
 
 
@@ -115,3 +117,125 @@ def test_create_ticket_without_ai_result(app):
         )
 
         mock_assignment.return_value.assign_ticket.assert_called_once_with(124)
+
+
+def test_member_cannot_access_another_users_ticket(client, app):
+    """Verifica che un utente non possa accedere alla segnalazione altrui."""
+
+    # Registrazione del primo utente
+    client.post(
+        "/auth/register",
+        data={
+            "username": "utente1",
+            "email": "utente1@example.com",
+            "password": "Teszt123!",
+            "password_confirm": "Teszt123!",
+        },
+    )
+
+    # Accesso del primo utente
+    client.post(
+        "/auth/login",
+        data={
+            "email": "utente1@example.com",
+            "password": "Teszt123!",
+        },
+    )
+
+    # Creazione della segnalazione senza chiamate AI reali
+    with (
+        patch(
+            "app.services.ticket_service.AIService.analyze_ticket",
+            return_value={
+                "category": "IT",
+                "priority": "normal",
+                "reason": "Analisi di prova.",
+            },
+        ),
+        patch("app.services.ticket_service.AssignmentService.assign_ticket"),
+    ):
+        response = client.post(
+            "/tickets/create",
+            data={
+                "title": "Ticket privato",
+                "description": "Questa segnalazione appartiene al primo utente.",
+            },
+        )
+
+    assert response.status_code == 302
+
+    # Recupero dell'ID della segnalazione creata
+    with app.app_context():
+        db = get_db()
+        ticket = db.execute(
+            "SELECT id FROM tickets WHERE title = ?",
+            ("Ticket privato",),
+        ).fetchone()
+
+        assert ticket is not None
+        ticket_id = ticket["id"]
+
+    # Disconnessione del primo utente
+    client.post("/auth/logout")
+
+    # Registrazione del secondo utente
+    client.post(
+        "/auth/register",
+        data={
+            "username": "utente2",
+            "email": "utente2@example.com",
+            "password": "Teszt123!",
+            "password_confirm": "Teszt123!",
+        },
+    )
+
+    # Accesso del secondo utente
+    client.post(
+        "/auth/login",
+        data={
+            "email": "utente2@example.com",
+            "password": "Teszt123!",
+        },
+    )
+
+    # Tentativo di accesso alla segnalazione del primo utente
+    response = client.get(f"/tickets/{ticket_id}")
+
+    assert response.status_code == 404
+
+
+@patch("app.services.ticket_service.AssignmentService")
+def test_create_ticket_when_ai_is_unavailable(mock_assignment, app):
+    """Verifica la creazione della segnalazione quando l'AI non è disponibile."""
+
+    with app.app_context():
+        service = TicketService()
+
+        service.ai_service.analyze_ticket = MagicMock(
+            side_effect=OpenAIError("Connessione AI non disponibile.")
+        )
+
+        service.ticket_repository.create = MagicMock(return_value=125)
+        service.event_repository.create = MagicMock()
+
+        ticket_id = service.create_ticket(
+            title="Problema di rete",
+            description="La connessione aziendale non funziona.",
+            user_id=1,
+        )
+
+        assert ticket_id == 125
+
+        service.ticket_repository.create.assert_called_once_with(
+            title="Problema di rete",
+            description="La connessione aziendale non funziona.",
+            created_by=1,
+            department_id=None,
+            priority="normal",
+            category=None,
+            ai_reason=None,
+        )
+
+        service.event_repository.create.assert_called_once()
+
+        mock_assignment.return_value.assign_ticket.assert_called_once_with(125)
