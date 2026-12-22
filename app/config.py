@@ -3,13 +3,22 @@
 import os
 from pathlib import Path
 
+from dotenv import load_dotenv
+
+load_dotenv()
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
 class Config:
     """Gestisce le impostazioni di configurazione centrali di WorkDesk AI."""
 
-    SECRET_KEY = os.getenv("SECRET_KEY", "dev-key-change-me")
+    SECRET_KEY = os.getenv("SECRET_KEY")
+    if not SECRET_KEY or len(SECRET_KEY) < 32:
+        raise RuntimeError(
+            "SECRET_KEY mancante o troppo corta. "
+            "Configurare una chiave sicura nel file .env."
+        )
 
     DATABASE = os.getenv(
         "DATABASE_PATH",
