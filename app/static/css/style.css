@@ -1,138 +1,2018 @@
-/* Alapbeállítások */
+/* WorkDesk AI - Industrial Dark Theme */
 
 :root {
-    --primary: #172b4d;
-    --primary-light: #243f68;
-    --accent: #3b82f6;
-    --background: #f3f6fb;
-    --text: #263445;
-    --border: #e2e8f0;
+    --background: #151a20;
+    --surface: #202830;
+    --surface-light: #27323c;
+    --sidebar: #11171d;
+    --border: #394650;
+    --text: #e5edf2;
+    --text-muted: #9eabb6;
+    --accent: #2589c7;
+    --accent-hover: #329edc;
+    --success: #54b58b;
+    --warning: #d49a38;
+    --danger: #dc626b;
+}
+
+/* Alapbeállítások */
+
+* {
+    box-sizing: border-box;
 }
 
 body {
-    background-color: var(--background);
-    color: var(--text);
-    font-family: Arial, sans-serif;
+    margin: 0;
     min-height: 100vh;
+    background:
+        radial-gradient(ellipse at 75% 0%, rgba(37, 137, 199, 0.07), transparent 40%),
+        var(--background);
+    color: var(--text);
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+/* Fő elrendezés */
+
+.app-layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.app-sidebar {
+    width: 255px;
+    min-width: 255px;
+    display: flex;
+    flex-direction: column;
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+    padding: 22px 15px 15px;
+}
+
+.app-main {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+}
+
+.app-content {
+    width: 100%;
+    max-width: 1550px;
+    margin: 0 auto;
+    padding: 32px;
+    flex: 1;
+}
+
+/* Márka */
+
+.sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 7px 28px;
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    color: var(--text);
+    text-decoration: none;
+}
+
+.sidebar-brand:hover {
+    color: white;
+}
+
+.brand-mark {
+    width: 39px;
+    height: 39px;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    background: linear-gradient(145deg, #329edc, #17618f);
+    color: white;
+    font-size: 1.3rem;
+    font-weight: 800;
+    box-shadow: 0 3px 12px rgba(37, 137, 199, 0.2);
+}
+
+.sidebar-brand strong {
+    display: block;
+    font-size: 1.05rem;
+    letter-spacing: 0.2px;
+}
+
+.sidebar-brand small {
+    display: block;
+    margin-top: 2px;
+    color: var(--text-muted);
+    font-size: 0.58rem;
+    letter-spacing: 1.1px;
 }
 
 /* Navigáció */
 
-.app-navbar {
-    background: var(--primary);
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
-    padding: 14px 0;
+.sidebar-section-label {
+    padding: 17px 11px 8px;
+    color: #71808c;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 1.2px;
 }
 
-.app-navbar .navbar-brand {
-    font-size: 1.35rem;
-    letter-spacing: 0.3px;
-    margin-right: 35px;
+.sidebar-navigation {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
 }
 
-.app-navbar .nav-link {
-    color: #cbd5e1;
-    padding: 10px 13px;
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 12px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    color: #aab6c0;
+    font-size: 0.88rem;
+    text-decoration: none;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.sidebar-link:hover {
+    color: white;
+    background: var(--surface);
+}
+
+.sidebar-link.active {
+    color: #ffffff;
+    background: rgba(37, 137, 199, 0.16);
+    border-color: rgba(37, 137, 199, 0.3);
+}
+
+.sidebar-icon {
+    width: 21px;
+    color: #7e9aaa;
+    text-align: center;
+    font-size: 1.1rem;
+}
+
+.sidebar-link.active .sidebar-icon {
+    color: #65b8e8;
+}
+
+/* Felhasználói panel */
+
+.sidebar-footer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: auto;
+    padding: 17px 7px 5px;
+    border-top: 1px solid var(--border);
+}
+
+.user-avatar {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--surface-light);
+    border: 1px solid var(--border);
+    color: #65b8e8;
+    font-weight: 700;
+}
+
+.user-information {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+}
+
+.user-information strong {
+    overflow: hidden;
+    color: var(--text);
+    font-size: 0.82rem;
+    text-overflow: ellipsis;
+}
+
+.user-information small {
+    color: var(--text-muted);
+    font-size: 0.7rem;
+}
+
+.logout-button {
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--border);
     border-radius: 6px;
-    margin: 0 2px;
-    transition: background-color 0.2s, color 0.2s;
+    background: var(--surface);
+    color: var(--text-muted);
 }
 
-.app-navbar .nav-link:hover {
-    color: #ffffff;
-    background-color: var(--primary-light);
+.logout-button:hover {
+    border-color: var(--accent);
+    color: white;
 }
 
-.app-navbar .nav-link.active {
-    color: #ffffff;
-    background-color: var(--primary-light);
-    font-weight: 600;
+/* Felső fejléc */
+
+.app-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 58px;
+    padding: 0 32px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(17, 23, 29, 0.75);
 }
 
-.user-role {
-    color: #a9bad0;
-    font-size: 0.8rem;
+.topbar-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #aab6c0;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 1px;
 }
 
-/* Fő tartalom */
+.status-indicator {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--success);
+    box-shadow: 0 0 8px rgba(84, 181, 139, 0.5);
+}
 
-main.container {
-    max-width: 1200px;
-    padding-top: 32px !important;
-    padding-bottom: 40px !important;
+.topbar-label {
+    color: #71808c;
+    font-size: 0.68rem;
+    letter-spacing: 1px;
+}
+
+/* Címek és szövegek */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    color: var(--text);
+    font-weight: 650;
+}
+
+h1 {
+    margin-bottom: 10px;
+    font-size: clamp(1.6rem, 3vw, 2rem);
+}
+
+p,
+label {
+    color: var(--text);
+}
+
+.text-muted,
+small.text-muted {
+    color: var(--text-muted) !important;
 }
 
 /* Kártyák */
 
 .card {
+    overflow: hidden;
     border: 1px solid var(--border);
     border-radius: 10px;
-    box-shadow: 0 3px 12px rgba(20, 40, 70, 0.04);
+    background: linear-gradient(145deg, #252e37, #1d252d);
+    color: var(--text);
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.12);
 }
 
 .card-header {
-    background-color: #ffffff;
     border-bottom: 1px solid var(--border);
-    font-weight: 600;
+    background: rgba(255, 255, 255, 0.025);
+    color: var(--text);
+    font-weight: 650;
+}
+
+.card-body {
+    color: var(--text);
+}
+
+.card-title {
+    color: var(--text);
 }
 
 /* Gombok */
 
+.btn {
+    border-radius: 6px;
+    font-weight: 600;
+    transition: background 0.2s, border-color 0.2s;
+}
+
 .btn-primary {
-    background-color: var(--accent);
     border-color: var(--accent);
+    background: var(--accent);
+    color: white;
 }
 
 .btn-primary:hover {
-    background-color: #2563eb;
-    border-color: #2563eb;
+    border-color: var(--accent-hover);
+    background: var(--accent-hover);
 }
 
-.btn {
-    border-radius: 6px;
+.btn-success {
+    border-color: #318b68;
+    background: #318b68;
+}
+
+.btn-success:hover {
+    border-color: #3ca47c;
+    background: #3ca47c;
+}
+
+.btn-secondary {
+    border-color: #53616d;
+    background: #46535e;
+}
+
+.btn-secondary:hover {
+    border-color: #687986;
+    background: #53616d;
+}
+
+.btn-outline-light {
+    border-color: var(--border);
+    color: var(--text);
+}
+
+.btn-outline-light:hover {
+    background: var(--surface-light);
+    color: white;
 }
 
 /* Űrlapok */
 
 .form-control,
-.form-select {
-    border: 1px solid #cbd5e1;
+.form-select,
+select,
+textarea {
+    border: 1px solid var(--border);
     border-radius: 6px;
-    padding: 10px 12px;
+    background-color: #171f26;
+    color: var(--text);
+}
+
+.form-control,
+.form-select {
+    padding: 9px 11px;
+}
+
+.form-control::placeholder {
+    color: #71808c;
 }
 
 .form-control:focus,
-.form-select:focus {
+.form-select:focus,
+select:focus,
+textarea:focus {
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+    background-color: #1b252e;
+    color: white;
+    box-shadow: 0 0 0 3px rgba(37, 137, 199, 0.16);
+}
+
+.form-select option,
+select option {
+    background: #202830;
+    color: var(--text);
+}
+
+.form-label {
+    color: #bdc8d0;
+    font-weight: 600;
 }
 
 /* Táblázatok */
 
 .table {
+    margin-bottom: 0;
+    color: var(--text);
     vertical-align: middle;
+    --bs-table-color: var(--text);
+    --bs-table-bg: transparent;
+    --bs-table-border-color: var(--border);
+    --bs-table-striped-bg: rgba(255, 255, 255, 0.025);
+    --bs-table-striped-color: var(--text);
+    --bs-table-hover-bg: rgba(37, 137, 199, 0.08);
+    --bs-table-hover-color: white;
 }
 
 .table thead th {
-    background-color: #f1f5f9;
-    color: #475569;
-    font-size: 0.85rem;
+    border-bottom: 1px solid var(--border);
+    background: #252e37;
+    color: #aebbc5;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.6px;
     text-transform: uppercase;
-    letter-spacing: 0.3px;
+}
+
+.table td,
+.table th {
+    border-color: var(--border);
+}
+
+.table a {
+    color: #65b8e8;
+    text-decoration: none;
+}
+
+.table a:hover {
+    color: white;
+    text-decoration: underline;
+}
+
+/* Listaelemek */
+
+.list-group-item {
+    border-color: var(--border);
+    background: var(--surface);
+    color: var(--text);
+}
+
+/* Jelölők */
+
+.badge {
+    font-weight: 650;
+    letter-spacing: 0.2px;
+}
+
+/* Elválasztók */
+
+hr {
+    border-color: var(--border);
+    opacity: 1;
+}
+
+.border-primary {
+    border-color: rgba(37, 137, 199, 0.65) !important;
+}
+
+.border-warning {
+    border-color: rgba(212, 154, 56, 0.65) !important;
+}
+
+.border-info {
+    border-color: rgba(101, 184, 232, 0.65) !important;
+}
+
+.border-success {
+    border-color: rgba(84, 181, 139, 0.65) !important;
+}
+
+.border-danger {
+    border-color: rgba(220, 98, 107, 0.65) !important;
+}
+
+/* Üzenetek */
+
+.alert {
+    border-radius: 8px;
+}
+
+.alert .btn-close {
+    filter: invert(1);
+}
+
+/* Mobil navigáció */
+
+.sidebar-toggle {
+    display: none;
+    width: 38px;
+    height: 35px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+}
+
+.sidebar-toggle .navbar-toggler-icon {
+    width: 19px;
+    height: 19px;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='%2365b8e8' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+    opacity: 1;
+}
+
+/* Lábléc */
+
+.app-footer {
+    display: flex;
+    justify-content: space-between;
+    padding: 17px 32px;
+    border-top: 1px solid var(--border);
+    color: #71808c;
+    font-size: 0.63rem;
+    letter-spacing: 1px;
+}
+
+/* Reszponzív megjelenés */
+
+@media (max-width: 991px) {
+
+    .app-layout {
+        flex-direction: column;
+    }
+
+    .app-sidebar {
+        width: 100%;
+        min-width: 0;
+        padding: 12px 15px;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-header {
+        padding-bottom: 5px;
+    }
+
+    .sidebar-toggle {
+        display: block;
+    }
+
+    .sidebar-navigation {
+        padding-top: 12px;
+    }
+
+    .sidebar-footer {
+        margin-top: 15px;
+    }
+
+    .app-content {
+        padding: 22px 16px;
+    }
+
+    .app-topbar {
+        min-height: 45px;
+        padding: 0 17px;
+    }
+
+    .app-footer {
+        padding: 15px 17px;
+    }
+}
+
+@media (max-width: 575px) {
+
+    .topbar-label {
+        display: none;
+    }
+
+    .app-content {
+        padding: 18px 12px;
+    }
+
+    .app-footer {
+        gap: 10px;
+        font-size: 0.55rem;
+    }
+}
+
+/* Ticket státusz módosítása */
+
+.status-update-form {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 18px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: rgba(17, 23, 29, 0.45);
+}
+
+.status-control {
+    width: 240px;
+    max-width: 100%;
+}
+
+.status-control .form-label {
+    margin-bottom: 7px;
+    font-size: 0.85rem;
+}
+
+.status-update-form .btn {
+    min-height: 40px;
+}
+
+@media (max-width: 575px) {
+    .status-update-form {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .status-control {
+        width: 100%;
+    }
+
+    .status-update-form .btn {
+        width: 100%;
+    }
+}
+
+
+/* Ticketlista - Industrial Dark */
+
+.ticket-list-page {
+    width: 100%;
+}
+
+.page-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 26px;
+}
+
+.page-heading h1 {
+    margin-top: 5px;
+}
+
+.page-heading p {
+    margin-bottom: 0;
+}
+
+.section-eyebrow {
+    color: #65b8e8;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+}
+
+.ticket-list-panel {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: linear-gradient(145deg, #252e37, #1d252d);
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.12);
+}
+
+.panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--border);
+}
+
+.panel-heading h5 {
+    margin: 0;
+    font-size: 0.95rem;
+}
+
+.panel-indicator {
+    padding: 5px 9px;
+    border: 1px solid rgba(37, 137, 199, 0.35);
+    border-radius: 5px;
+    background: rgba(37, 137, 199, 0.1);
+    color: #65b8e8;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.ticket-list-table {
+    min-width: 650px;
+}
+
+.ticket-list-table thead th {
+    padding: 14px 18px;
+}
+
+.ticket-list-table tbody td {
+    padding: 16px 18px;
+}
+
+.ticket-list-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.ticket-id {
+    color: #8193a1;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.ticket-title-link {
+    color: #65b8e8;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.ticket-title-link:hover {
+    color: white;
+}
+
+.ticket-date {
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    white-space: nowrap;
+}
+
+/* Státuszjelölők */
+
+.ticket-status,
+.ticket-priority {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 9px;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.status-open {
+    border-color: rgba(101, 184, 232, 0.3);
+    background: rgba(101, 184, 232, 0.1);
+    color: #78c4ef;
+}
+
+.status-progress {
+    border-color: rgba(212, 154, 56, 0.3);
+    background: rgba(212, 154, 56, 0.1);
+    color: #e4b75f;
+}
+
+.status-closed {
+    border-color: rgba(84, 181, 139, 0.3);
+    background: rgba(84, 181, 139, 0.1);
+    color: #72cba4;
+}
+
+/* Prioritásjelölők */
+
+.priority-urgent {
+    border-color: rgba(220, 98, 107, 0.35);
+    background: rgba(220, 98, 107, 0.12);
+    color: #f08a91;
+}
+
+.priority-high {
+    border-color: rgba(212, 154, 56, 0.35);
+    background: rgba(212, 154, 56, 0.12);
+    color: #e4b75f;
+}
+
+.priority-medium {
+    border-color: rgba(101, 184, 232, 0.3);
+    background: rgba(101, 184, 232, 0.1);
+    color: #78c4ef;
+}
+
+.priority-low {
+    border-color: rgba(84, 181, 139, 0.3);
+    background: rgba(84, 181, 139, 0.1);
+    color: #72cba4;
+}
+
+/* Üres lista */
+
+.ticket-empty-state {
+    padding: 55px 20px;
+    text-align: center;
+}
+
+.empty-state-icon {
+    margin-bottom: 12px;
+    color: #65b8e8;
+    font-size: 2.5rem;
+}
+
+.ticket-empty-state h5 {
+    margin-bottom: 8px;
+}
+
+.ticket-empty-state p {
+    margin-bottom: 20px;
+    color: var(--text-muted);
 }
 
 /* Mobilnézet */
 
-@media (max-width: 991px) {
-    .app-navbar .navbar-nav {
-        padding-top: 10px;
+@media (max-width: 700px) {
+    .page-heading {
+        align-items: flex-start;
+        flex-direction: column;
     }
 
-    .app-navbar .nav-link {
-        margin: 2px 0;
+    .page-heading .btn {
+        width: 100%;
     }
 
-    .app-navbar .navbar-text {
-        padding: 10px 0;
+    .panel-heading {
+        padding: 15px;
     }
+
+    .ticket-list-table thead th,
+    .ticket-list-table tbody td {
+        padding: 12px;
+    }
+}
+
+
+/* Ticket részletező oldal - Industrial Dark */
+
+.ticket-detail-page {
+    width: 100%;
+}
+
+.ticket-detail-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(280px, 0.8fr);
+    gap: 20px;
+    margin-bottom: 22px;
+}
+
+.ticket-detail-panel {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: linear-gradient(145deg, #252e37, #1d252d);
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.12);
+}
+
+.detail-panel-body {
+    padding: 22px;
+}
+
+.ticket-detail-title {
+    margin-bottom: 22px;
+    font-size: 1.45rem;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+
+.ticket-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+}
+
+.ticket-meta-item,
+.ai-detail-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.ticket-meta-item span,
+.ai-detail-item>span,
+.ai-reason>span,
+.ticket-current-status>span:first-child {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+}
+
+.ticket-meta-item strong,
+.ai-detail-item strong {
+    color: var(--text);
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+}
+
+.ticket-description {
+    padding: 22px 0;
+}
+
+.ticket-description h6 {
+    margin-bottom: 10px;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.ticket-description p {
+    margin: 0;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.ticket-current-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 0;
+    border-top: 1px solid var(--border);
+}
+
+.ai-analysis-panel {
+    border-color: rgba(37, 137, 199, 0.35);
+}
+
+.ai-analysis-panel .panel-heading {
+    background: rgba(37, 137, 199, 0.07);
+}
+
+.ai-detail-item {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.ai-detail-item .ticket-priority {
+    align-self: flex-start;
+}
+
+.ai-reason {
+    margin-top: 18px;
+    padding: 14px;
+    border-left: 3px solid var(--accent);
+    border-radius: 4px;
+    background: rgba(17, 23, 29, 0.45);
+}
+
+.ai-reason p {
+    margin: 8px 0 0;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.ticket-history-panel {
+    margin-bottom: 20px;
+}
+
+.ticket-event-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.ticket-event {
+    display: flex;
+    gap: 14px;
+    padding: 15px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.ticket-event:last-child {
+    border-bottom: 0;
+}
+
+.event-marker {
+    flex: 0 0 10px;
+    width: 10px;
+    height: 10px;
+    margin-top: 5px;
+    border: 2px solid #65b8e8;
+    border-radius: 50%;
+    background: rgba(37, 137, 199, 0.2);
+}
+
+.event-content {
+    min-width: 0;
+}
+
+.event-content strong {
+    color: var(--text);
+    font-size: 0.9rem;
+}
+
+.event-content p {
+    margin: 5px 0;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.event-content small {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+}
+
+.detail-back-button {
+    margin-top: 4px;
+}
+
+@media (max-width: 900px) {
+    .ticket-detail-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 575px) {
+    .detail-panel-body {
+        padding: 16px;
+    }
+
+    .ticket-meta-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .ticket-current-status {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .detail-back-button {
+        width: 100%;
+        white-space: normal;
+    }
+}
+
+
+
+/* Ticketkezelő oldal - Industrial Dark */
+
+.ticket-manage-page {
+    width: 100%;
+}
+
+.manage-panel {
+    margin-bottom: 22px;
+}
+
+.manage-filter-form {
+    padding: 22px;
+}
+
+.manage-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.manage-filter-field {
+    min-width: 0;
+}
+
+.manage-filter-field label {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    font-weight: 650;
+}
+
+.manage-filter-field .form-control,
+.manage-filter-field .form-select {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    font-size: 0.85rem;
+}
+
+.manage-filter-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+}
+
+.manage-filter-actions .btn {
+    min-width: 130px;
+}
+
+.manage-results-panel {
+    margin-bottom: 20px;
+}
+
+.manage-tickets-table {
+    width: 100%;
+    min-width: 900px;
+    margin-bottom: 0;
+    table-layout: auto;
+    font-size: 0.84rem;
+}
+
+.manage-tickets-table thead th {
+    padding: 15px 13px;
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.manage-tickets-table tbody td {
+    padding: 15px 13px;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+}
+
+.manage-tickets-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.manage-tickets-table td:first-child {
+    white-space: nowrap;
+}
+
+.manage-tickets-table .ticket-title-link {
+    display: inline-block;
+    max-width: 260px;
+}
+
+.manage-tickets-table .ticket-date {
+    white-space: nowrap;
+}
+
+/* Reszponzív szűrők */
+
+@media (max-width: 1100px) {
+    .manage-filter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 575px) {
+    .manage-filter-form {
+        padding: 16px;
+    }
+
+    .manage-filter-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .manage-filter-actions {
+        flex-direction: column;
+    }
+
+    .manage-filter-actions .btn {
+        width: 100%;
+    }
+
+    .manage-tickets-table {
+        min-width: 900px;
+        font-size: 0.78rem;
+    }
+
+    .manage-tickets-table thead th,
+    .manage-tickets-table tbody td {
+        padding: 12px 10px;
+    }
+}
+
+
+/* Dashboard - Industrial Dark */
+
+.dashboard-page {
+    width: 100%;
+}
+
+.dashboard-user-panel {
+    margin-bottom: 22px;
+}
+
+.dashboard-user-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.dashboard-user-item {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.dashboard-user-item span {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: 650;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+}
+
+.dashboard-user-item strong {
+    color: var(--text);
+    font-size: 0.95rem;
+    overflow-wrap: anywhere;
+}
+
+.dashboard-reports {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 30px;
+}
+
+.dashboard-report-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+    min-width: 0;
+    padding: 22px;
+    border: 1px solid rgba(37, 137, 199, 0.35);
+    border-radius: 10px;
+    background: linear-gradient(145deg, #252f39, #1d252d);
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.12);
+}
+
+.management-report-card {
+    border-color: var(--border);
+}
+
+.report-card-label {
+    color: #65b8e8;
+    font-size: 0.67rem;
+    font-weight: 750;
+    letter-spacing: 1.3px;
+}
+
+.report-card-content h5 {
+    margin: 9px 0;
+    font-size: 1.05rem;
+}
+
+.report-card-content p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    line-height: 1.6;
+}
+
+.dashboard-report-button {
+    align-self: flex-start;
+}
+
+.dashboard-stats-section {
+    margin-top: 10px;
+}
+
+.dashboard-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 18px;
+}
+
+.dashboard-section-heading h4 {
+    margin: 6px 0 0;
+    font-size: 1.1rem;
+}
+
+.dashboard-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.dashboard-stat-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    padding: 20px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    background: linear-gradient(145deg, #252e37, #1d252d);
+}
+
+.dashboard-stat-card>span {
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    font-weight: 650;
+}
+
+.dashboard-stat-card strong {
+    color: var(--text);
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+.dashboard-stat-card small {
+    color: var(--text-muted);
+    font-size: 0.72rem;
+}
+
+.stat-total {
+    border-left-color: #65b8e8;
+}
+
+.stat-open {
+    border-left-color: #d4a44f;
+}
+
+.stat-progress {
+    border-left-color: #65b8e8;
+}
+
+.stat-closed {
+    border-left-color: #54b58b;
+}
+
+.stat-urgent {
+    border-left-color: #dc626b;
+}
+
+.stat-high {
+    border-left-color: #d4a44f;
+}
+
+/* Dashboard responsive */
+
+@media (max-width: 900px) {
+    .dashboard-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+    .dashboard-reports {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-user-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .dashboard-report-button {
+        width: 100%;
+        text-align: center;
+    }
+}
+
+@media (max-width: 450px) {
+    .dashboard-stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .dashboard-stat-card {
+        padding: 17px;
+    }
+}
+
+
+/* Nuova segnalazione - Industrial Dark */
+
+.ticket-create-page {
+    width: 100%;
+}
+
+.ticket-create-panel {
+    max-width: 900px;
+}
+
+.ticket-create-intro {
+    margin-bottom: 26px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+}
+
+.ticket-create-intro h5 {
+    margin-bottom: 8px;
+    font-size: 1.05rem;
+}
+
+.ticket-create-intro p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.87rem;
+    line-height: 1.6;
+}
+
+.ticket-create-form .form-label {
+    display: block;
+    margin-bottom: 9px;
+    color: var(--text);
+    font-size: 0.85rem;
+    font-weight: 650;
+}
+
+.ticket-create-form .form-control {
+    min-height: 44px;
+    padding: 11px 13px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background-color: #171e25;
+    color: var(--text);
+    font-size: 0.9rem;
+}
+
+.ticket-create-form textarea.form-control {
+    min-height: 170px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+.ticket-create-form .form-control::placeholder {
+    color: #788895;
+    opacity: 1;
+}
+
+.ticket-create-form .form-control:focus {
+    border-color: var(--accent);
+    background-color: #171e25;
+    color: var(--text);
+    box-shadow: 0 0 0 3px rgba(37, 137, 199, 0.15);
+}
+
+.ticket-create-form .form-text {
+    margin-top: 7px;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+}
+
+.ticket-create-actions {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+}
+
+.ticket-create-actions .btn {
+    min-width: 190px;
+    min-height: 43px;
+}
+
+.ticket-create-actions .btn:disabled {
+    opacity: 0.7;
+    cursor: wait;
+}
+
+@media (max-width: 575px) {
+    .ticket-create-panel .detail-panel-body {
+        padding: 16px;
+    }
+
+    .ticket-create-actions {
+        display: block;
+    }
+
+    .ticket-create-actions .btn {
+        width: 100%;
+    }
+}
+
+
+/* Authentication pages - Industrial Dark */
+
+.auth-page {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    width: 100%;
+    padding: 45px 16px;
+}
+
+.auth-panel {
+    width: 100%;
+    max-width: 460px;
+    padding: 36px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: linear-gradient(145deg,
+            rgba(39, 50, 60, 0.96),
+            rgba(28, 36, 44, 0.98));
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.22);
+}
+
+.auth-brand-mark {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    height: 54px;
+    margin: 0 auto 22px;
+    border: 1px solid rgba(37, 137, 199, 0.55);
+    border-radius: 9px;
+    background: rgba(37, 137, 199, 0.12);
+    color: #65b8e8;
+    font-size: 1.7rem;
+    font-weight: 800;
+}
+
+.auth-title {
+    margin: 14px 0 8px;
+    color: var(--text);
+    font-size: 1.8rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.auth-subtitle {
+    margin-bottom: 30px;
+    color: var(--text-muted);
+    font-size: 0.87rem;
+    line-height: 1.6;
+    text-align: center;
+}
+
+.auth-form .form-label {
+    color: var(--text);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.auth-form .form-control {
+    min-height: 45px;
+    padding: 11px 13px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background-color: #171e25;
+    color: var(--text);
+}
+
+.auth-form .form-control:focus {
+    border-color: var(--accent);
+    background-color: #171e25;
+    color: var(--text);
+    box-shadow: 0 0 0 3px rgba(37, 137, 199, 0.15);
+}
+
+.auth-submit {
+    min-height: 45px;
+    font-weight: 650;
+}
+
+.auth-footer {
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    text-align: center;
+}
+
+.auth-footer a {
+    margin-left: 4px;
+    color: #65b8e8;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.auth-footer a:hover {
+    color: #91d0f5;
+    text-decoration: underline;
+}
+
+@media (max-width: 575px) {
+    .auth-page {
+        padding: 20px 8px;
+    }
+
+    .auth-panel {
+        padding: 25px 20px;
+    }
+}
+
+
+/* Admin users - Industrial Dark */
+
+.admin-users-page {
+    width: 100%;
+}
+
+.admin-users-table {
+    min-width: 850px;
+    margin-bottom: 0;
+    vertical-align: middle;
+}
+
+.admin-users-table th {
+    padding: 15px 14px;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.admin-users-table td {
+    padding: 15px 14px;
+    color: var(--text);
+    font-size: 0.86rem;
+}
+
+.admin-users-table .admin-username {
+    font-weight: 650;
+}
+
+.user-role-badge,
+.user-active-badge,
+.user-inactive-badge {
+    display: inline-block;
+    padding: 5px 9px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    font-size: 0.75rem;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.role-member {
+    background: rgba(158, 171, 182, 0.1);
+    color: #b8c4ce;
+}
+
+.role-operator {
+    background: rgba(37, 137, 199, 0.12);
+    border-color: rgba(37, 137, 199, 0.3);
+    color: #65b8e8;
+}
+
+.role-administrator {
+    background: rgba(174, 139, 65, 0.12);
+    border-color: rgba(174, 139, 65, 0.3);
+    color: #d7b76b;
+}
+
+.role-master_administrator {
+    background: rgba(151, 105, 190, 0.13);
+    border-color: rgba(151, 105, 190, 0.35);
+    color: #c6a0e8;
+}
+
+.user-active-badge {
+    background: rgba(54, 160, 112, 0.12);
+    border-color: rgba(54, 160, 112, 0.3);
+    color: #72d3a4;
+}
+
+.user-inactive-badge {
+    background: rgba(190, 85, 85, 0.12);
+    border-color: rgba(190, 85, 85, 0.3);
+    color: #e58b8b;
+}
+
+.role-update-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 210px;
+}
+
+.role-update-form .form-select {
+    min-width: 125px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+    border-color: var(--border);
+    background-color: #171e25;
+    color: var(--text);
+    font-size: 0.8rem;
+}
+
+.role-update-form .btn {
+    white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+    .admin-users-page .page-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .admin-users-table {
+        min-width: 800px;
+    }
+}
+
+
+/* Audit logs - Industrial Dark */
+
+.audit-logs-page {
+    width: 100%;
+}
+
+.audit-logs-table {
+    min-width: 950px;
+    margin-bottom: 0;
+    vertical-align: middle;
+}
+
+.audit-logs-table th {
+    padding: 15px 13px;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.audit-logs-table td {
+    padding: 14px 13px;
+    color: var(--text);
+    font-size: 0.84rem;
+    vertical-align: middle;
+}
+
+.audit-date {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    white-space: nowrap;
+}
+
+.audit-username {
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.audit-action {
+    display: inline-block;
+    padding: 5px 9px;
+    border: 1px solid rgba(37, 137, 199, 0.3);
+    border-radius: 5px;
+    background: rgba(37, 137, 199, 0.1);
+    color: #65b8e8;
+    font-size: 0.76rem;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+
+.audit-target {
+    color: #c1ccd5;
+    font-size: 0.8rem;
+    white-space: nowrap;
+}
+
+.audit-details {
+    min-width: 220px;
+    max-width: 420px;
+    color: var(--text-muted) !important;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 767px) {
+    .audit-logs-page .page-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .audit-logs-table {
+        min-width: 950px;
+    }
+}
+
+
+/* Landing page - Industrial Dark */
+
+.landing-page {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: calc(100vh - 190px);
+    padding: 30px 12px;
+}
+
+.landing-hero {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    max-width: 1050px;
+    min-height: 530px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background:
+        linear-gradient(135deg, rgba(37, 137, 199, 0.07), transparent 45%),
+        linear-gradient(145deg, #27323c, #1a222a 70%);
+    box-shadow: 0 22px 55px rgba(0, 0, 0, 0.25);
+}
+
+.landing-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 720px;
+    padding: 55px 30px;
+    text-align: center;
+}
+
+.landing-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 76px;
+    height: 76px;
+    margin-bottom: 27px;
+    border: 1px solid rgba(37, 137, 199, 0.55);
+    border-radius: 12px;
+    background: rgba(37, 137, 199, 0.12);
+    color: #65b8e8;
+    font-size: 2.5rem;
+    font-weight: 800;
+    box-shadow: 0 0 35px rgba(37, 137, 199, 0.1);
+}
+
+.landing-title {
+    margin: 20px 0;
+    color: var(--text);
+    font-size: clamp(2.8rem, 7vw, 4.5rem);
+    font-weight: 800;
+    letter-spacing: -0.045em;
+}
+
+.landing-title span {
+    color: #65b8e8;
+}
+
+.landing-divider {
+    width: 65px;
+    height: 3px;
+    margin: 5px 0 24px;
+    border-radius: 3px;
+    background: var(--accent);
+}
+
+.landing-lead {
+    max-width: 610px;
+    margin-bottom: 14px;
+    color: var(--text);
+    font-size: 1.15rem;
+    font-weight: 500;
+    line-height: 1.7;
+}
+
+.landing-description {
+    max-width: 560px;
+    margin-bottom: 30px;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    line-height: 1.7;
+}
+
+.landing-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.landing-actions .btn {
+    min-width: 155px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.landing-footer {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 45px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+}
+
+.landing-status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #54c58b;
+    box-shadow: 0 0 9px rgba(84, 197, 139, 0.6);
+}
+
+.landing-decoration {
+    position: absolute;
+    border: 1px solid rgba(101, 184, 232, 0.07);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.landing-decoration-one {
+    width: 420px;
+    height: 420px;
+    top: -230px;
+    right: -120px;
+}
+
+.landing-decoration-two {
+    width: 580px;
+    height: 580px;
+    bottom: -390px;
+    left: -180px;
+}
+
+@media (max-width: 575px) {
+    .landing-page {
+        min-height: auto;
+        padding: 15px 0;
+    }
+
+    .landing-hero {
+        min-height: 490px;
+    }
+
+    .landing-content {
+        padding: 40px 20px;
+    }
+
+    .landing-logo {
+        width: 64px;
+        height: 64px;
+        font-size: 2.1rem;
+    }
+
+    .landing-lead {
+        font-size: 1rem;
+    }
+
+    .landing-actions {
+        width: 100%;
+        flex-direction: column;
+    }
+
+    .landing-actions .btn {
+        width: 100%;
+    }
+}
+
+/* Sidebar responsive visibility fix */
+
+@media (min-width: 992px) {
+
+    .sidebar-navigation,
+    .sidebar-navigation.collapse,
+    .sidebar-navigation.collapsing {
+        display: block !important;
+        height: auto !important;
+        visibility: visible !important;
+    }
+
+    .sidebar-toggle {
+        display: none !important;
+    }
+}
+
+
+/* Flash notification close button visibility */
+
+.alert .btn-close {
+    filter: invert(1) grayscale(100%) brightness(1.8);
+    opacity: 0.9;
+    transition: opacity 0.2s ease;
+}
+
+.alert .btn-close:hover {
+    opacity: 1;
+}
+
+.alert .btn-close:focus {
+    box-shadow: 0 0 0 3px rgb(0, 0, 0);
+}
+
+
+
+/* Flash notification - custom close icon */
+
+.app-content .alert .btn-close {
+    filter: none !important;
+    opacity: 1 !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 6L18 18M18 6L6 18' stroke='%2365b8e8' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E") !important;
+    background-size: 16px 16px;
+}
+
+.app-content .alert .btn-close:hover {
+    background-color: rgba(101, 184, 232, 0.12);
+    border-radius: 4px;
 }

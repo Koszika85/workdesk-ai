@@ -3,26 +3,55 @@
 {% block title %}Pagina iniziale - WorkDesk AI{% endblock %}
 
 {% block content %}
-<div class="text-center py-5">
-    <h1 class="display-4">WorkDesk AI</h1>
+<div class="landing-page">
 
-    <p class="lead mt-3">
-        Comunicazione aziendale e gestione intelligente delle attività in un'unica piattaforma.
-    </p>
+    <div class="landing-hero">
 
-    <p class="text-muted">
-        Gestisci le segnalazioni, monitora le attività e collabora
-        in modo più efficiente con il tuo team.
-    </p>
+        <div class="landing-decoration landing-decoration-one"></div>
+        <div class="landing-decoration landing-decoration-two"></div>
 
-    <div class="mt-4">
-        <a href="{{ url_for('auth.register') }}" class="btn btn-primary me-2">
-            Registrati
-        </a>
+        <div class="landing-content">
 
-        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-secondary">
-            Accedi
-        </a>
+            <div class="landing-logo">W</div>
+
+            <div class="section-eyebrow">
+                INTELLIGENT WORKSPACE / MANAGEMENT SYSTEM
+            </div>
+
+            <h1 class="landing-title">
+                WorkDesk <span>AI</span>
+            </h1>
+
+            <div class="landing-divider"></div>
+
+            <p class="landing-lead">
+                Comunicazione aziendale e gestione intelligente
+                delle attività in un'unica piattaforma.
+            </p>
+
+            <p class="landing-description">
+                Gestisci le segnalazioni, monitora le attività e collabora
+                in modo più efficiente con il tuo team.
+            </p>
+
+            <div class="landing-actions">
+                <a href="{{ url_for('auth.register') }}" class="btn btn-primary">
+                    Crea un account
+                </a>
+
+                <a href="{{ url_for('auth.login') }}" class="btn btn-outline-secondary">
+                    Accedi
+                </a>
+            </div>
+
+            <div class="landing-footer">
+                <span>SYSTEM STATUS</span>
+                <span class="landing-status-dot"></span>
+                <span>OPERATIONAL</span>
+            </div>
+
+        </div>
     </div>
+
 </div>
 {% endblock %}

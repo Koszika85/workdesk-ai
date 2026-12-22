@@ -3,32 +3,93 @@
 {% block title %}Dettagli della segnalazione - WorkDesk AI{% endblock %}
 
 {% block content %}
-<div class="container mt-4">
-    <h1>Dettagli della segnalazione</h1>
+<div class="ticket-detail-page">
 
-    <div class="card mt-3">
-        <div class="card-body">
-            <h2 class="card-title">{{ ticket["title"] }}</h2>
+    <div class="page-heading">
+        <div>
+            <div class="section-eyebrow">WORKSPACE / TICKETS / #{{ ticket["id"] }}</div>
+            <h1>Dettagli della segnalazione</h1>
+            <p class="text-muted">Informazioni, analisi AI e cronologia.</p>
+        </div>
+    </div>
 
-            <p class="text-muted">
-                ID: {{ ticket["id"] }}
-            </p>
-            <p>
-                <strong>Creato da:</strong>
-                {{ ticket["creator_username"] }}
-            </p>
-            <p>
-                <strong>Assegnata a:</strong>
-                {{ ticket["assigned_operator_username"] or "Non ancora assegnata" }}
-            </p>
-            <p>{{ ticket["description"] }}</p>
+    <div class="ticket-detail-grid">
 
-            <div class="card mt-3 mb-3 border-primary">
-                <div class="card-body">
-                    <h5 class="card-title">Analisi AI</h5>
+        <section class="ticket-detail-panel">
+            <div class="panel-heading">
+                <h5>Informazioni sulla segnalazione</h5>
+                <span class="panel-indicator">#{{ ticket["id"] }}</span>
+            </div>
 
-                    <p class="mb-2">
-                        <strong>Categoria:</strong>
+            <div class="detail-panel-body">
+                <h2 class="ticket-detail-title">{{ ticket["title"] }}</h2>
+
+                <div class="ticket-meta-grid">
+                    <div class="ticket-meta-item">
+                        <span>Creato da</span>
+                        <strong>{{ ticket["creator_username"] }}</strong>
+                    </div>
+                    <div class="ticket-meta-item">
+                        <span>Assegnata a</span>
+                        <strong>{{ ticket["assigned_operator_username"] or "Non ancora assegnata" }}</strong>
+                    </div>
+                    <div class="ticket-meta-item">
+                        <span>Data di creazione</span>
+                        <strong>{{ ticket["created_at"] }}</strong>
+                    </div>
+                </div>
+
+                <div class="ticket-description">
+                    <h6>Descrizione</h6>
+                    <p>{{ ticket["description"] }}</p>
+                </div>
+
+                <div class="ticket-current-status">
+                    <span>Stato attuale</span>
+                    {% if ticket["status"] == "open" %}
+                    <span class="ticket-status status-open">Aperta</span>
+                    {% elif ticket["status"] == "in_progress" %}
+                    <span class="ticket-status status-progress">In lavorazione</span>
+                    {% elif ticket["status"] == "closed" %}
+                    <span class="ticket-status status-closed">Chiusa</span>
+                    {% else %}
+                    <span class="ticket-status">{{ ticket["status"] }}</span>
+                    {% endif %}
+                </div>
+
+                {% if current_user.role in ["operator", "administrator", "master_administrator"] %}
+                <form method="POST" action="{{ url_for('tickets.update_status', ticket_id=ticket.id) }}"
+                    class="status-update-form">
+
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <div class="status-control">
+                        <label for="status" class="form-label">Modifica stato</label>
+                        <select name="status" id="status" class="form-select">
+                            <option value="open" {% if ticket["status"]=="open" %}selected{% endif %}>Aperta</option>
+                            <option value="in_progress" {% if ticket["status"]=="in_progress" %}selected{% endif %}>In
+                                lavorazione</option>
+                            <option value="closed" {% if ticket["status"]=="closed" %}selected{% endif %}>Chiusa
+                            </option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Salva stato</button>
+                </form>
+                {% endif %}
+            </div>
+        </section>
+
+        <section class="ticket-detail-panel ai-analysis-panel">
+            <div class="panel-heading">
+                <h5>Analisi AI</h5>
+                <span class="panel-indicator">AI ENGINE</span>
+            </div>
+
+            <div class="detail-panel-body">
+                <div class="ai-detail-item">
+                    <span>Categoria</span>
+                    <strong>
                         {% if ticket["category"] == "hardware" %}
                         Hardware
                         {% elif ticket["category"] == "software" %}
@@ -42,109 +103,79 @@
                         {% else %}
                         Altro
                         {% endif %}
-                    </p>
+                    </strong>
+                </div>
 
-                    <p class="mb-0">
-                        <strong>Priorità:</strong>
-
-                        {% if ticket["priority"] == "urgent" %}
-                        <span class="badge bg-danger">Urgente</span>
-                        {% elif ticket["priority"] == "high" %}
-                        <span class="badge bg-warning text-dark">Alta</span>
-                        {% elif ticket["priority"] == "normal" %}
-                        <span class="badge bg-info text-dark">Normale</span>
-                        {% else %}
-                        <span class="badge bg-success">Bassa</span>
-                        {% endif %}
-                    </p>
-
-                    {% if ticket["ai_reason"] %}
-                    <p class="mt-3 mb-0">
-                        <strong>Motivazione dell'AI:</strong>
-                        {{ ticket["ai_reason"] }}
-                    </p>
+                <div class="ai-detail-item">
+                    <span>Priorità</span>
+                    {% if ticket["priority"] == "urgent" %}
+                    <span class="ticket-priority priority-urgent">Urgente</span>
+                    {% elif ticket["priority"] == "high" %}
+                    <span class="ticket-priority priority-high">Alta</span>
+                    {% elif ticket["priority"] == "normal" %}
+                    <span class="ticket-priority priority-medium">Normale</span>
+                    {% else %}
+                    <span class="ticket-priority priority-low">Bassa</span>
                     {% endif %}
                 </div>
+
+                {% if ticket["ai_reason"] %}
+                <div class="ai-reason">
+                    <span>Motivazione dell'AI</span>
+                    <p>{{ ticket["ai_reason"] }}</p>
+                </div>
+                {% endif %}
             </div>
+        </section>
 
-            <hr>
-
-            <p>
-                <strong>Stato:</strong>
-                {{
-                {
-                'open': 'Aperta',
-                'in_progress': 'In lavorazione',
-                'closed': 'Chiusa'
-                }.get(ticket["status"], ticket["status"])
-                }}
-            </p>
-
-            {% if current_user.role in ["operator", "administrator", "master_administrator"] %}
-            <form method="POST" action="{{ url_for('tickets.update_status', ticket_id=ticket.id) }}">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <label for="status">Modifica stato:</label>
-
-                <select name="status" id="status">
-                    <option value="open">Aperta</option>
-                    <option value="in_progress">In lavorazione</option>
-                    <option value="closed">Chiusa</option>
-                </select>
-
-                <button type="submit">Salva stato</button>
-            </form>
-            {% endif %}
-
-            <p><strong>Priorità:</strong>
-                {{
-                {
-                'low': 'Bassa',
-                'medium': 'Media',
-                'normal': 'Normale',
-                'high': 'Alta',
-                'urgent': 'Urgente'
-                }.get(ticket["priority"], ticket["priority"])
-                }}
-            </p>
-
-            <p><strong>Data di creazione:</strong> {{ ticket["created_at"] }}</p>
-        </div>
     </div>
 
-    <h3 class="mt-4">Cronologia degli eventi</h3>
+    <section class="ticket-detail-panel ticket-history-panel">
+        <div class="panel-heading">
+            <h5>Cronologia degli eventi</h5>
+            <span class="panel-indicator">ACTIVITY LOG</span>
+        </div>
 
-    {% if events %}
-    <ul class="list-group">
-        {% for event in events %}
-        <li class="list-group-item">
-            <strong>
-                {{
-                {
-                'created': 'Creata',
-                'assigned': 'Assegnata',
-                'status_changed': 'Stato modificato'
-                }.get(event["event_type"], event["event_type"])
-                }}
-            </strong>
-            <p class="mb-1">{{ event["description"] }}</p>
-            <small class="text-muted">
-                {{ event["created_at"] }}
-            </small>
-        </li>
-        {% endfor %}
-    </ul>
-    {% else %}
-    <p>Non sono ancora stati registrati eventi.</p>
-    {% endif %}
+        <div class="detail-panel-body">
+            {% if events %}
+            <div class="ticket-event-list">
+                {% for event in events %}
+                <div class="ticket-event">
+                    <div class="event-marker"></div>
+                    <div class="event-content">
+                        <strong>
+                            {{
+                            {
+                            'created': 'Creata',
+                            'assigned': 'Assegnata',
+                            'status_changed': 'Stato modificato'
+                            }.get(event["event_type"], event["event_type"])
+                            }}
+                        </strong>
+                        <p>{{ event["description"] }}</p>
+                        <small>{{ event["created_at"] }}</small>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="ticket-empty-state">
+                <h5>Nessun evento registrato</h5>
+                <p>Non sono ancora stati registrati eventi.</p>
+            </div>
+            {% endif %}
+        </div>
+    </section>
 
     {% if current_user.role in ["operator", "administrator", "master_administrator"] %}
-    <a href="{{ url_for('tickets.manage_tickets') }}" class="btn btn-secondary mt-3">
-        Torna alla gestione delle segnalazioni
+    <a href="{{ url_for('tickets.manage_tickets') }}" class="btn btn-secondary detail-back-button">
+        ← Torna alla gestione delle segnalazioni
     </a>
     {% else %}
-    <a href="{{ url_for('tickets.ticket_list') }}" class="btn btn-secondary mt-3">
-        Torna alle mie segnalazioni
+    <a href="{{ url_for('tickets.ticket_list') }}" class="btn btn-secondary detail-back-button">
+        ← Torna alle mie segnalazioni
     </a>
     {% endif %}
+
 </div>
 {% endblock %}

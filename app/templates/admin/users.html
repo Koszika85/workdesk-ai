@@ -3,91 +3,141 @@
 {% block title %}Gestione utenti - WorkDesk AI{% endblock %}
 
 {% block content %}
-<div class="container mt-4">
-    <h1>Gestione utenti</h1>
+<div class="admin-users-page">
 
-    <table class="table table-striped">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Nome utente</th>
-                <th>E-mail</th>
-                <th>Ruolo</th>
-                <th>Attivo</th>
-                <th>Azioni</th>
-            </tr>
-        </thead>
+    <div class="page-heading">
+        <div>
+            <div class="section-eyebrow">MANAGEMENT / USERS</div>
+            <h1>Gestione utenti</h1>
+            <p class="text-muted">
+                Visualizza gli utenti registrati e gestisci i loro ruoli.
+            </p>
+        </div>
 
-        <tbody>
-            {% for user in users %}
-            <tr>
-                <td>{{ user["id"] }}</td>
-                <td>{{ user["username"] }}</td>
-                <td>{{ user["email"] }}</td>
-                <td>
-                    {{
-                    {
-                    'member': 'Utente',
-                    'operator': 'Operatore',
-                    'administrator': 'Amministratore',
-                    'master_administrator': 'Amministratore principale'
-                    }.get(user["role"], user["role"])
-                    }}
-                </td>
-                <td>{{ "Sì" if user["is_active"] else "No" }}</td>
+        <div class="panel-indicator">USER MANAGEMENT</div>
+    </div>
 
-                <td>
-                    {% if user["id"] != current_user.id and user["role"] != "master_administrator" %}
+    <div class="ticket-list-panel">
 
-                    {% if current_user.role == "administrator" and user["role"] in ["member", "operator"] %}
-                    <form method="POST" action="{{ url_for('admin.update_user_role', user_id=user['id']) }}">
-                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                        <select name="role" class="form-select form-select-sm mb-2">
-                            {% if user["role"] == "member" %}
-                            <option value="operator">Operatore</option>
+        <div class="panel-heading">
+            <h5>Elenco utenti</h5>
+            <span class="panel-indicator">ACCESS CONTROL</span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover admin-users-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nome utente</th>
+                        <th>E-mail</th>
+                        <th>Ruolo</th>
+                        <th>Attivo</th>
+                        <th>Azioni</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td>
+                            <span class="ticket-id">#{{ user["id"] }}</span>
+                        </td>
+
+                        <td class="admin-username">
+                            {{ user["username"] }}
+                        </td>
+
+                        <td>{{ user["email"] }}</td>
+
+                        <td>
+                            {% set role_labels = {
+                            'member': 'Utente',
+                            'operator': 'Operatore',
+                            'administrator': 'Amministratore',
+                            'master_administrator': 'Amministratore principale'
+                            } %}
+
+                            <span class="user-role-badge role-{{ user['role'] }}">
+                                {{ role_labels.get(user["role"], user["role"]) }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {% if user["is_active"] %}
+                            <span class="user-active-badge">Attivo</span>
                             {% else %}
-                            <option value="member">Utente</option>
+                            <span class="user-inactive-badge">Non attivo</span>
                             {% endif %}
-                        </select>
+                        </td>
 
-                        <button type="submit" class="btn btn-primary btn-sm">
-                            Modifica
-                        </button>
-                    </form>
+                        <td class="admin-user-actions">
+                            {% if user["id"] != current_user.id and user["role"] != "master_administrator" %}
 
-                    {% elif current_user.role == "master_administrator" and user["role"] in ["member", "operator",
-                    "administrator"] %}
-                    <form method="POST" action="{{ url_for('admin.update_user_role', user_id=user['id']) }}">
-                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                        <select name="role" class="form-select form-select-sm mb-2">
-                            {% if user["role"] != "member" %}
-                            <option value="member">Utente</option>
+                            {% if current_user.role == "administrator" and user["role"] in ["member", "operator"] %}
+                            <form method="POST" action="{{ url_for('admin.update_user_role', user_id=user['id']) }}"
+                                class="role-update-form">
+
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                                <select name="role" class="form-select form-select-sm">
+                                    {% if user["role"] == "member" %}
+                                    <option value="operator">Operatore</option>
+                                    {% else %}
+                                    <option value="member">Utente</option>
+                                    {% endif %}
+                                </select>
+
+                                <button type="submit" class="btn btn-primary btn-sm">
+                                    Modifica
+                                </button>
+                            </form>
+
+                            {% elif current_user.role == "master_administrator" and user["role"] in ["member",
+                            "operator", "administrator"] %}
+                            <form method="POST" action="{{ url_for('admin.update_user_role', user_id=user['id']) }}"
+                                class="role-update-form">
+
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                                <select name="role" class="form-select form-select-sm">
+                                    {% if user["role"] != "member" %}
+                                    <option value="member">Utente</option>
+                                    {% endif %}
+
+                                    {% if user["role"] != "operator" %}
+                                    <option value="operator">Operatore</option>
+                                    {% endif %}
+
+                                    {% if user["role"] != "administrator" %}
+                                    <option value="administrator">Amministratore</option>
+                                    {% endif %}
+                                </select>
+
+                                <button type="submit" class="btn btn-primary btn-sm">
+                                    Modifica
+                                </button>
+                            </form>
                             {% endif %}
 
-                            {% if user["role"] != "operator" %}
-                            <option value="operator">Operatore</option>
                             {% endif %}
+                        </td>
+                    </tr>
 
-                            {% if user["role"] != "administrator" %}
-                            <option value="administrator">Amministratore</option>
-                            {% endif %}
-                        </select>
+                    {% else %}
+                    <tr>
+                        <td colspan="6">
+                            <div class="ticket-empty-state">
+                                <h5>Nessun utente registrato</h5>
+                                <p>Non sono presenti utenti nella piattaforma.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
 
-                        <button type="submit" class="btn btn-primary btn-sm">
-                            Modifica
-                        </button>
-                    </form>
-                    {% endif %}
-
-                    {% endif %}
-                </td>
-            </tr>
-            {% else %}
-            <tr>
-                <td colspan="6">Nessun utente registrato.</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+    </div>
 </div>
 {% endblock %}

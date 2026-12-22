@@ -3,116 +3,140 @@
 {% block title %}Dashboard - WorkDesk AI{% endblock %}
 
 {% block content %}
-<div class="container">
-    <div class="mb-4">
-        <h1>Dashboard</h1>
-        <p class="text-muted">
-            Benvenuto, {{ user.username }}!
-        </p>
-    </div>
+<div class="dashboard-page">
 
-    <div class="card shadow-sm">
-        <div class="card-body">
-            <h3 class="card-title"><strong>Dati utente</strong></h3>
-
-            <p class="mb-1">
-                <strong>Nome utente:</strong> {{ user.username }}
-            </p>
-
-            <p class="mb-1">
-                <strong>E-mail:</strong> {{ user.email }}
-            </p>
-
-            <p class="mb-0">
-                <strong>Ruolo:</strong>
-                {{
-                {
-                'member': 'Utente',
-                'operator': 'Operatore',
-                'administrator': 'Amministratore',
-                'master_administrator': 'Amministratore principale'
-                }.get(user.role, user.role)
-                }}
-            </p>
+    <div class="page-heading">
+        <div>
+            <div class="section-eyebrow">WORKSPACE / OVERVIEW</div>
+            <h1>Dashboard</h1>
+            <p class="text-muted">Benvenuto, {{ user.username }}!</p>
         </div>
     </div>
 
-    <a href="{{ url_for('main.ai_ticket_report') }}" class="btn btn-success mt-3" id="ai-report-button">
-        Genera report AI personale
-    </a>
-    <small class="text-muted d-block mt-2">
-        Genera un report AI basato sulle tue segnalazioni,
-        evidenziando problemi ricorrenti, priorità e stato.
-        Il report viene scaricato in formato Markdown.
-    </small>
+    <section class="ticket-detail-panel dashboard-user-panel">
+        <div class="panel-heading">
+            <h5>Dati utente</h5>
+            <span class="panel-indicator">USER PROFILE</span>
+        </div>
+
+        <div class="detail-panel-body">
+            <div class="dashboard-user-grid">
+
+                <div class="dashboard-user-item">
+                    <span>Nome utente</span>
+                    <strong>{{ user.username }}</strong>
+                </div>
+
+                <div class="dashboard-user-item">
+                    <span>E-mail</span>
+                    <strong>{{ user.email }}</strong>
+                </div>
+
+                <div class="dashboard-user-item">
+                    <span>Ruolo</span>
+                    <strong>
+                        {{
+                        {
+                        'member': 'Utente',
+                        'operator': 'Operatore',
+                        'administrator': 'Amministratore',
+                        'master_administrator': 'Amministratore principale'
+                        }.get(user.role, user.role)
+                        }}
+                    </strong>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <section class="dashboard-reports">
+        <div class="dashboard-report-card">
+            <div class="report-card-content">
+                <span class="report-card-label">AI PERSONAL REPORT</span>
+                <h5>Report AI personale</h5>
+                <p>
+                    Genera un report basato sulle tue segnalazioni,
+                    evidenziando problemi ricorrenti, priorità e stato.
+                    Il report viene scaricato in formato Markdown.
+                </p>
+            </div>
+
+            <a href="{{ url_for('main.ai_ticket_report') }}" class="btn btn-primary dashboard-report-button"
+                id="ai-report-button">
+                Genera report AI personale
+            </a>
+        </div>
+
+        {% if stats %}
+        <div class="dashboard-report-card management-report-card">
+            <div class="report-card-content">
+                <span class="report-card-label">MANAGEMENT REPORT</span>
+                <h5>Report gestionale</h5>
+                <p>Scarica il riepilogo delle segnalazioni e delle statistiche operative.</p>
+            </div>
+
+            <a href="{{ url_for('main.dashboard_report') }}" class="btn btn-secondary dashboard-report-button">
+                Scarica il report gestionale
+            </a>
+        </div>
+        {% endif %}
+    </section>
 
     {% if stats %}
-    <a href="{{ url_for('main.dashboard_report') }}" class="btn btn-primary mt-3">
-        Scarica il report gestionale
-    </a>
-
-
-
-
-    <div class="row mt-4 g-3">
-
-        <div class="col-md-4">
-            <div class="card shadow-sm border-primary">
-                <div class="card-body text-center">
-                    <h6>Segnalazioni totali</h6>
-                    <h2>{{ stats["total"] }}</h2>
-                </div>
+    <section class="dashboard-stats-section">
+        <div class="dashboard-section-heading">
+            <div>
+                <div class="section-eyebrow">SYSTEM MONITORING</div>
+                <h4>Statistiche delle segnalazioni</h4>
             </div>
+            <span class="panel-indicator">LIVE DATA</span>
         </div>
 
-        <div class="col-md-4">
-            <div class="card shadow-sm border-warning">
-                <div class="card-body text-center">
-                    <h6>Aperte</h6>
-                    <h2>{{ stats["open"] or 0 }}</h2>
-                </div>
-            </div>
-        </div>
+        <div class="dashboard-stats-grid">
 
-        <div class="col-md-4">
-            <div class="card shadow-sm border-info">
-                <div class="card-body text-center">
-                    <h6>In lavorazione</h6>
-                    <h2>{{ stats["in_progress"] or 0 }}</h2>
-                </div>
+            <div class="dashboard-stat-card stat-total">
+                <span>Segnalazioni totali</span>
+                <strong>{{ stats["total"] }}</strong>
+                <small>Totale registrato</small>
             </div>
-        </div>
 
-        <div class="col-md-4">
-            <div class="card shadow-sm border-success">
-                <div class="card-body text-center">
-                    <h6>Chiuse</h6>
-                    <h2>{{ stats["closed"] or 0 }}</h2>
-                </div>
+            <div class="dashboard-stat-card stat-open">
+                <span>Aperte</span>
+                <strong>{{ stats["open"] or 0 }}</strong>
+                <small>In attesa di gestione</small>
             </div>
-        </div>
 
-        <div class="col-md-4">
-            <div class="card shadow-sm border-danger">
-                <div class="card-body text-center">
-                    <h6>Urgenti</h6>
-                    <h2>{{ stats["urgent"] or 0 }}</h2>
-                </div>
+            <div class="dashboard-stat-card stat-progress">
+                <span>In lavorazione</span>
+                <strong>{{ stats["in_progress"] or 0 }}</strong>
+                <small>Attualmente gestite</small>
             </div>
-        </div>
 
-        <div class="col-md-4">
-            <div class="card shadow-sm border-warning">
-                <div class="card-body text-center">
-                    <h6>Priorità alta</h6>
-                    <h2>{{ stats["high"] or 0 }}</h2>
-                </div>
+            <div class="dashboard-stat-card stat-closed">
+                <span>Chiuse</span>
+                <strong>{{ stats["closed"] or 0 }}</strong>
+                <small>Completate</small>
             </div>
-        </div>
 
-    </div>
+            <div class="dashboard-stat-card stat-urgent">
+                <span>Urgenti</span>
+                <strong>{{ stats["urgent"] or 0 }}</strong>
+                <small>Priorità critica</small>
+            </div>
+
+            <div class="dashboard-stat-card stat-high">
+                <span>Priorità alta</span>
+                <strong>{{ stats["high"] or 0 }}</strong>
+                <small>Richiedono attenzione</small>
+            </div>
+
+        </div>
+    </section>
     {% endif %}
+
 </div>
+
 <script>
     const reportButton = document.getElementById("ai-report-button");
 

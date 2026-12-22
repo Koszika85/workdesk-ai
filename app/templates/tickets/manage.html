@@ -3,187 +3,179 @@
 {% block title %}Gestione segnalazioni - WorkDesk AI{% endblock %}
 
 {% block content %}
-<div class="container-fluid mt-4 px-3">
-    <style>
-        .manage-tickets-table {
-            width: 100%;
-            table-layout: fixed;
-            font-size: 0.875rem;
-        }
+<div class="ticket-manage-page">
 
-        .manage-tickets-table th,
-        .manage-tickets-table td {
-            overflow-wrap: anywhere;
-            vertical-align: middle;
-        }
+    <div class="page-heading">
+        <div>
+            <div class="section-eyebrow">MANAGEMENT / WORKSPACE</div>
+            <h1>Gestione segnalazioni</h1>
+            <p class="text-muted">Ricerca, filtra e monitora tutte le segnalazioni.</p>
+        </div>
+    </div>
 
-        .manage-tickets-table .filter-heading {
-            display: flex;
-            align-items: flex-end;
-            min-height: 2.5rem;
-            margin-bottom: 0.5rem;
-        }
+    <section class="ticket-detail-panel manage-panel">
 
-        .manage-tickets-table .filter-control {
-            display: block;
-            width: 100%;
-            min-width: 0;
-            height: 31px;
-            box-sizing: border-box;
-            margin-top: 0 !important;
-            padding: 0.25rem 1.5rem 0.25rem 0.4rem;
-            font-size: 0.75rem;
-            line-height: 1.2;
-        }
+        <div class="panel-heading">
+            <h5>Filtri e ricerca</h5>
+            <span class="panel-indicator">TICKET CONTROL</span>
+        </div>
 
-        .manage-tickets-table .date-filters {
-            position: relative;
-            top: -11px;
-            display: flex;
-            gap: 0.25rem;
-            min-width: 0;
-        }
+        <form method="GET" class="manage-filter-form">
 
-        .manage-tickets-table select.filter-control {
-            padding-right: 1.35rem;
-            text-overflow: ellipsis;
-        }
+            <div class="manage-filter-grid">
 
-        .manage-tickets-table .date-filters>div {
-            flex: 1 1 0;
-            min-width: 0;
-        }
+                <div class="manage-filter-field">
+                    <label for="search">Titolo</label>
+                    <input type="text" class="form-control" id="search" name="search" value="{{ search }}"
+                        placeholder="Cerca titolo...">
+                </div>
 
-        .manage-tickets-table input[type="date"] {
-            min-width: 0;
-            font-size: 0.68rem;
-            padding: 0.2rem;
-        }
+                <div class="manage-filter-field">
+                    <label for="status">Stato</label>
+                    <select class="form-select" id="status" name="status">
+                        <option value="">Tutti</option>
+                        <option value="open" {% if selected_status=="open" %}selected{% endif %}>Aperta</option>
+                        <option value="in_progress" {% if selected_status=="in_progress" %}selected{% endif %}>In
+                            lavorazione</option>
+                        <option value="closed" {% if selected_status=="closed" %}selected{% endif %}>Chiusa</option>
+                    </select>
+                </div>
 
-        @media (max-width: 900px) {
-            .manage-tickets-table {
-                font-size: 0.78rem;
-            }
-        }
-    </style>
-    <h1>Gestione segnalazioni</h1>
+                <div class="manage-filter-field">
+                    <label for="priority">Priorità</label>
+                    <select class="form-select" id="priority" name="priority">
+                        <option value="">Tutte</option>
+                        <option value="low" {% if selected_priority=="low" %}selected{% endif %}>Bassa</option>
+                        <option value="medium" {% if selected_priority=="medium" %}selected{% endif %}>Media</option>
+                        <option value="normal" {% if selected_priority=="normal" %}selected{% endif %}>Normale</option>
+                        <option value="high" {% if selected_priority=="high" %}selected{% endif %}>Alta</option>
+                        <option value="urgent" {% if selected_priority=="urgent" %}selected{% endif %}>Urgente</option>
+                    </select>
+                </div>
 
-    <form method="GET">
-        <div class="d-flex gap-2 mb-3">
-            <button type="submit" class="btn btn-primary btn-sm">Applica filtri</button>
-            <a href="{{ url_for('tickets.manage_tickets') }}" class="btn btn-secondary btn-sm">Azzera filtri</a>
+                <div class="manage-filter-field">
+                    <label for="creator_id">Creato da</label>
+                    <select class="form-select" id="creator_id" name="creator_id">
+                        <option value="">Tutti</option>
+                        {% for user in users %}
+                        <option value="{{ user['id'] }}" {% if selected_creator|string==user['id']|string %}selected{%
+                            endif %}>
+                            {{ user["username"] }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="manage-filter-field">
+                    <label for="operator_id">Operatore assegnato</label>
+                    <select class="form-select" id="operator_id" name="operator_id">
+                        <option value="">Tutti</option>
+                        {% for operator in operators %}
+                        <option value="{{ operator['id'] }}" {% if selected_operator|string==operator['id']|string
+                            %}selected{% endif %}>
+                            {{ operator["username"] }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="manage-filter-field">
+                    <label for="date_from">Data di creazione - Da</label>
+                    <input type="date" class="form-control" id="date_from" name="date_from" value="{{ date_from }}">
+                </div>
+
+                <div class="manage-filter-field">
+                    <label for="date_to">Data di creazione - A</label>
+                    <input type="date" class="form-control" id="date_to" name="date_to" value="{{ date_to }}">
+                </div>
+
+            </div>
+
+            <div class="manage-filter-actions">
+                <button type="submit" class="btn btn-primary">Applica filtri</button>
+                <a href="{{ url_for('tickets.manage_tickets') }}" class="btn btn-secondary">Azzera filtri</a>
+            </div>
+
+        </form>
+    </section>
+
+    <section class="ticket-detail-panel manage-results-panel">
+
+        <div class="panel-heading">
+            <h5>Elenco segnalazioni</h5>
+            <span class="panel-indicator">RESULTS</span>
         </div>
 
         <div class="table-responsive">
-            <table class="table table-striped table-hover align-middle manage-tickets-table">
-                <colgroup>
-                    <col style="width: 5%;">
-                    <col style="width: 22%;">
-                    <col style="width: 12%;">
-                    <col style="width: 10%;">
-                    <col style="width: 11%;">
-                    <col style="width: 14%;">
-                    <col style="width: 26%;">
-                </colgroup>
+            <table class="table table-hover align-middle manage-tickets-table">
                 <thead>
                     <tr>
-                        <th scope="col">ID</th>
-                        <th scope="col">
-                            <div class="filter-heading">Titolo</div>
-                            <input type="text" class="form-control form-control-sm filter-control mt-2" name="search"
-                                value="{{ search }}" placeholder="Cerca titolo..." aria-label="Cerca per titolo">
-                        </th>
-                        <th scope="col">
-                            <div class="filter-heading">Stato</div>
-                            <select class="form-select form-select-sm filter-control mt-2" name="status"
-                                aria-label="Filtra per stato">
-                                <option value="">Tutti</option>
-                                <option value="open" {% if selected_status=="open" %}selected{% endif %}>Aperta</option>
-                                <option value="in_progress" {% if selected_status=="in_progress" %}selected{% endif %}>
-                                    In lavorazione</option>
-                                <option value="closed" {% if selected_status=="closed" %}selected{% endif %}>Chiusa
-                                </option>
-                            </select>
-                        </th>
-                        <th scope="col">
-                            <div class="filter-heading">Priorità</div>
-                            <select class="form-select form-select-sm filter-control mt-2" name="priority"
-                                aria-label="Filtra per priorità">
-                                <option value="">Tutte</option>
-                                <option value="low" {% if selected_priority=="low" %}selected{% endif %}>Bassa</option>
-                                <option value="medium" {% if selected_priority=="medium" %}selected{% endif %}>Media
-                                </option>
-                                <option value="normal" {% if selected_priority=="normal" %}selected{% endif %}>Normale
-                                </option>
-                                <option value="high" {% if selected_priority=="high" %}selected{% endif %}>Alta</option>
-                                <option value="urgent" {% if selected_priority=="urgent" %}selected{% endif %}>Urgente
-                                </option>
-                            </select>
-                        </th>
-                        <th scope="col">
-                            <div class="filter-heading">Creato da</div>
-                            <select class="form-select form-select-sm filter-control mt-2" name="creator_id"
-                                aria-label="Filtra per creatore">
-                                <option value="">Tutti</option>
-                                {% for user in users %}
-                                <option value="{{ user['id'] }}" {% if selected_creator|string==user['id']|string
-                                    %}selected{% endif %}>{{ user["username"] }}</option>
-                                {% endfor %}
-                            </select>
-                        </th>
-                        <th scope="col">
-                            <div class="filter-heading">Operatore assegnato</div>
-                            <select class="form-select form-select-sm filter-control mt-2" name="operator_id"
-                                aria-label="Filtra per operatore assegnato">
-                                <option value="">Tutti</option>
-                                {% for operator in operators %}
-                                <option value="{{ operator['id'] }}" {% if
-                                    selected_operator|string==operator['id']|string %}selected{% endif %}>{{
-                                    operator["username"] }}</option>
-                                {% endfor %}
-                            </select>
-                        </th>
-                        <th scope="col">
-                            <div class="filter-heading">Data di creazione</div>
-                            <div class="date-filters mt-2">
-                                <div class="flex-fill">
-                                    <label for="date_from" class="form-label small mb-1">Da</label>
-                                    <input type="date" class="form-control form-control-sm filter-control"
-                                        id="date_from" name="date_from" value="{{ date_from }}"
-                                        aria-label="Data di creazione da">
-                                </div>
-                                <div class="flex-fill">
-                                    <label for="date_to" class="form-label small mb-1">A</label>
-                                    <input type="date" class="form-control form-control-sm filter-control" id="date_to"
-                                        name="date_to" value="{{ date_to }}" aria-label="Data di creazione a">
-                                </div>
-                            </div>
-                        </th>
+                        <th>ID</th>
+                        <th>Titolo</th>
+                        <th>Stato</th>
+                        <th>Priorità</th>
+                        <th>Creato da</th>
+                        <th>Operatore assegnato</th>
+                        <th>Data di creazione</th>
                     </tr>
                 </thead>
+
                 <tbody>
                     {% for ticket in tickets %}
                     <tr>
-                        <td>{{ ticket["id"] }}</td>
-                        <td><a href="{{ url_for('tickets.ticket_detail', ticket_id=ticket['id']) }}">{{ ticket["title"]
-                                }}</a></td>
-                        <td>{{ {'open': 'Aperta', 'in_progress': 'In lavorazione', 'closed':
-                            'Chiusa'}.get(ticket["status"], ticket["status"]) }}</td>
-                        <td>{{ {'low': 'Bassa', 'medium': 'Media', 'normal': 'Normale', 'high': 'Alta', 'urgent':
-                            'Urgente'}.get(ticket["priority"], ticket["priority"]) }}</td>
+                        <td><span class="ticket-id">#{{ ticket["id"] }}</span></td>
+
+                        <td>
+                            <a class="ticket-title-link"
+                                href="{{ url_for('tickets.ticket_detail', ticket_id=ticket['id']) }}">
+                                {{ ticket["title"] }}
+                            </a>
+                        </td>
+
+                        <td>
+                            {% if ticket["status"] == "open" %}
+                            <span class="ticket-status status-open">Aperta</span>
+                            {% elif ticket["status"] == "in_progress" %}
+                            <span class="ticket-status status-progress">In lavorazione</span>
+                            {% elif ticket["status"] == "closed" %}
+                            <span class="ticket-status status-closed">Chiusa</span>
+                            {% else %}
+                            <span class="ticket-status">{{ ticket["status"] }}</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if ticket["priority"] == "urgent" %}
+                            <span class="ticket-priority priority-urgent">Urgente</span>
+                            {% elif ticket["priority"] == "high" %}
+                            <span class="ticket-priority priority-high">Alta</span>
+                            {% elif ticket["priority"] == "medium" %}
+                            <span class="ticket-priority priority-medium">Media</span>
+                            {% elif ticket["priority"] == "normal" %}
+                            <span class="ticket-priority priority-medium">Normale</span>
+                            {% elif ticket["priority"] == "low" %}
+                            <span class="ticket-priority priority-low">Bassa</span>
+                            {% else %}
+                            <span class="ticket-priority">{{ ticket["priority"] }}</span>
+                            {% endif %}
+                        </td>
+
                         <td>{{ ticket["creator_username"] }}</td>
                         <td>{{ ticket["assigned_operator_username"] or "Non assegnato" }}</td>
-                        <td>{{ ticket["created_at"] }}</td>
+                        <td><span class="ticket-date">{{ ticket["created_at"] }}</span></td>
                     </tr>
                     {% else %}
                     <tr>
-                        <td colspan="7" class="text-center text-muted py-4">Non sono state trovate segnalazioni
-                            corrispondenti ai criteri di ricerca.</td>
+                        <td colspan="7" class="text-center text-muted py-4">
+                            Non sono state trovate segnalazioni corrispondenti ai criteri di ricerca.
+                        </td>
                     </tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
-    </form>
+
+    </section>
+
 </div>
 {% endblock %}

@@ -3,59 +3,100 @@
 {% block title %}Le mie segnalazioni - WorkDesk AI{% endblock %}
 
 {% block content %}
-<div class="container mt-4">
-    <h1>Le mie segnalazioni</h1>
+<div class="ticket-list-page">
 
-    <a href="{{ url_for('tickets.create_ticket') }}" class="btn btn-primary mb-3">
-        Nuova segnalazione
-    </a>
+    <div class="page-heading">
+        <div>
+            <div class="section-eyebrow">WORKSPACE / TICKETS</div>
+            <h1>Le mie segnalazioni</h1>
+            <p class="text-muted">Gestione e monitoraggio delle tue richieste.</p>
+        </div>
 
-    {% if tickets %}
-    <table class="table table-striped">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Titolo</th>
-                <th>Stato</th>
-                <th>Priorità</th>
-                <th>Data di creazione</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for ticket in tickets %}
-            <tr>
-                <td>{{ ticket["id"] }}</td>
-                <td>
-                    <a href="{{ url_for('tickets.ticket_detail', ticket_id=ticket['id']) }}">
-                        {{ ticket["title"] }}
-                    </a>
-                </td>
-                <td>
-                    {{
-                    {
-                    'open': 'Aperta',
-                    'in_progress': 'In lavorazione',
-                    'closed': 'Chiusa'
-                    }.get(ticket["status"], ticket["status"])
-                    }}
-                </td>
-                <td>
-                    {{
-                    {
-                    'low': 'Bassa',
-                    'medium': 'Media',
-                    'high': 'Alta',
-                    'urgent': 'Urgente'
-                    }.get(ticket["priority"], ticket["priority"])
-                    }}
-                </td>
-                <td>{{ ticket["created_at"] }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-    {% else %}
-    <p>Non hai ancora creato nessuna segnalazione.</p>
-    {% endif %}
+        <a href="{{ url_for('tickets.create_ticket') }}" class="btn btn-primary">
+            + Nuova segnalazione
+        </a>
+    </div>
+
+    <div class="ticket-list-panel">
+
+        <div class="panel-heading">
+            <h5>Elenco segnalazioni</h5>
+            <span class="panel-indicator">TICKET</span>
+        </div>
+
+        {% if tickets %}
+        <div class="table-responsive">
+            <table class="table table-hover ticket-list-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Titolo</th>
+                        <th>Stato</th>
+                        <th>Priorità</th>
+                        <th>Data di creazione</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for ticket in tickets %}
+                    <tr>
+                        <td>
+                            <span class="ticket-id">#{{ ticket["id"] }}</span>
+                        </td>
+
+                        <td>
+                            <a class="ticket-title-link"
+                                href="{{ url_for('tickets.ticket_detail', ticket_id=ticket['id']) }}">
+                                {{ ticket["title"] }}
+                            </a>
+                        </td>
+
+                        <td>
+                            {% if ticket["status"] == "open" %}
+                            <span class="ticket-status status-open">Aperta</span>
+                            {% elif ticket["status"] == "in_progress" %}
+                            <span class="ticket-status status-progress">In lavorazione</span>
+                            {% elif ticket["status"] == "closed" %}
+                            <span class="ticket-status status-closed">Chiusa</span>
+                            {% else %}
+                            <span class="ticket-status">{{ ticket["status"] }}</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if ticket["priority"] == "urgent" %}
+                            <span class="ticket-priority priority-urgent">Urgente</span>
+                            {% elif ticket["priority"] == "high" %}
+                            <span class="ticket-priority priority-high">Alta</span>
+                            {% elif ticket["priority"] == "medium" %}
+                            <span class="ticket-priority priority-medium">Media</span>
+                            {% elif ticket["priority"] == "low" %}
+                            <span class="ticket-priority priority-low">Bassa</span>
+                            {% else %}
+                            <span class="ticket-priority">{{ ticket["priority"] }}</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <span class="ticket-date">{{ ticket["created_at"] }}</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+        <div class="ticket-empty-state">
+            <div class="empty-state-icon">▤</div>
+            <h5>Nessuna segnalazione</h5>
+            <p>Non hai ancora creato nessuna segnalazione.</p>
+            <a href="{{ url_for('tickets.create_ticket') }}" class="btn btn-primary">
+                Crea una segnalazione
+            </a>
+        </div>
+        {% endif %}
+
+    </div>
 </div>
 {% endblock %}

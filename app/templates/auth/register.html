@@ -3,60 +3,67 @@
 {% block title %}Registrazione - WorkDesk AI{% endblock %}
 
 {% block content %}
-<div class="container mt-5">
-    <div class="row justify-content-center">
-        <div class="col-md-6">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <h2 class="card-title text-center mb-4">
-                        Registrazione
-                    </h2>
+<div class="auth-page">
 
-                    <form method="POST" action="{{ url_for('auth.register') }}">
-                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                        <div class="mb-3">
-                            <label for="username" class="form-label">
-                                Nome utente
-                            </label>
-                            <input type="text" class="form-control" id="username" name="username" required>
-                        </div>
+    <div class="auth-panel">
 
-                        <div class="mb-3">
-                            <label for="email" class="form-label">
-                                Indirizzo e-mail
-                            </label>
-                            <input type="email" class="form-control" id="email" name="email" required>
-                        </div>
+        <div class="auth-brand-mark">W</div>
 
-                        <div class="mb-3">
-                            <label for="password" class="form-label">
-                                Password
-                            </label>
-                            <input type="password" class="form-control" id="password" name="password" required>
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="password_confirm" class="form-label">
-                                Conferma password
-                            </label>
-                            <input type="password" class="form-control" id="password_confirm" name="password_confirm"
-                                required>
-                        </div>
-
-                        <button type="submit" class="btn btn-primary w-100">
-                            Registrati
-                        </button>
-                    </form>
-
-                    <p class="text-center mt-3 mb-0">
-                        Hai già un account?
-                        <a href="{{ url_for('auth.login') }}">
-                            Accedi
-                        </a>
-                    </p>
-                </div>
-            </div>
+        <div class="section-eyebrow text-center">
+            WORKDESK AI / REGISTRAZIONE
         </div>
+
+        <h1 class="auth-title">Crea un account</h1>
+
+        <p class="auth-subtitle">
+            Registrati per accedere alla piattaforma WorkDesk AI.
+        </p>
+
+        <form method="POST" action="{{ url_for('auth.register') }}" class="auth-form">
+
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="mb-3">
+                <label for="username" class="form-label">
+                    Nome utente
+                </label>
+                <input type="text" class="form-control" id="username" name="username" autocomplete="username" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="email" class="form-label">
+                    Indirizzo e-mail
+                </label>
+                <input type="email" class="form-control" id="email" name="email" autocomplete="email" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="password" class="form-label">
+                    Password
+                </label>
+                <input type="password" class="form-control" id="password" name="password" autocomplete="new-password"
+                    required>
+            </div>
+
+            <div class="mb-4">
+                <label for="password_confirm" class="form-label">
+                    Conferma password
+                </label>
+                <input type="password" class="form-control" id="password_confirm" name="password_confirm"
+                    autocomplete="new-password" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary auth-submit">
+                Registrati
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            Hai già un account?
+            <a href="{{ url_for('auth.login') }}">Accedi</a>
+        </div>
+
     </div>
+
 </div>
 {% endblock %}

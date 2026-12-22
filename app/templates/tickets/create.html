@@ -3,29 +3,64 @@
 {% block title %}Nuova segnalazione - WorkDesk AI{% endblock %}
 
 {% block content %}
-<div class="container mt-4">
-    <h1>Nuova segnalazione</h1>
+<div class="ticket-create-page">
 
-    <form method="POST" id="ticket-form">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <div class="mb-3">
-            <label for="title" class="form-label">
-                Titolo della segnalazione
-            </label>
-            <input type="text" class="form-control" id="title" name="title" required maxlength="200">
+    <div class="page-heading">
+        <div>
+            <div class="section-eyebrow">WORKSPACE / TICKETS / NEW</div>
+            <h1>Nuova segnalazione</h1>
+            <p class="text-muted">Descrivi il problema per avviare l'analisi e la gestione.</p>
+        </div>
+    </div>
+
+    <section class="ticket-detail-panel ticket-create-panel">
+
+        <div class="panel-heading">
+            <h5>Dettagli della segnalazione</h5>
+            <span class="panel-indicator">NEW TICKET</span>
         </div>
 
-        <div class="mb-3">
-            <label for="description" class="form-label">
-                Descrizione dettagliata
-            </label>
-            <textarea class="form-control" id="description" name="description" rows="5" required></textarea>
-        </div>
+        <div class="detail-panel-body">
 
-        <button type="submit" class="btn btn-primary" id="submit-button">
-            Invia segnalazione
-        </button>
-    </form>
+            <div class="ticket-create-intro">
+                <h5>Invia una nuova richiesta</h5>
+                <p>
+                    Inserisci un titolo chiaro e una descrizione dettagliata.
+                    Il sistema analizzerà automaticamente la segnalazione.
+                </p>
+            </div>
+
+            <form method="POST" id="ticket-form" class="ticket-create-form">
+
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="mb-4">
+                    <label for="title" class="form-label">
+                        Titolo della segnalazione
+                    </label>
+                    <input type="text" class="form-control" id="title" name="title" required maxlength="200"
+                        placeholder="Es. Problema con il computer">
+                    <div class="form-text">Massimo 200 caratteri.</div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="description" class="form-label">
+                        Descrizione dettagliata
+                    </label>
+                    <textarea class="form-control" id="description" name="description" rows="7" required
+                        placeholder="Descrivi il problema, quando si verifica e quali operazioni hai già provato..."></textarea>
+                </div>
+
+                <div class="ticket-create-actions">
+                    <button type="submit" class="btn btn-primary" id="submit-button">
+                        Invia segnalazione
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </section>
+
 </div>
 
 <script>
